@@ -1,0 +1,71 @@
+name: Deploy Quarto site to GitHub Pages
+
+# Basado en .github/workflows/deploy.yml de la Parte 1 (Curso de Estadística
+# Básica, commit 2ccde83): se dispara solo con un push a main (al integrar un
+# PR) y publica el libro en la rama gh-pages con quarto-dev/quarto-actions.
+# Diferencias:
+#   - el checkout no descarga los objetos LFS del material original (Bloque *);
+#   - el libro se renderiza en un paso propio y se comprueba con el mismo
+#     criterio que ci-check.yml (.github/scripts/comprobar_sitio.py);
+#   - la acción de publicación recibe render: false, de modo que publica
+#     exactamente el _book/ que acaba de comprobarse, sin volver a renderizar.
+#
+# Requisitos de GitHub (no los crea este archivo):
+#   - El GITHUB_TOKEN necesita contents: write para empujar a gh-pages; se pide
+#     abajo, en el propio workflow.
+#   - GitHub Pages debe servir la rama gh-pages, carpeta / (Settings › Pages).
+#     La primera ejecución crea la rama; si Pages no queda activado, se
+#     configura a mano esa fuente.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+# Un solo despliegue a la vez; uno nuevo espera a que termine el anterior.
+concurrency:
+  group: deploy-gh-pages
+  cancel-in-progress: false
+
+jobs:
+  build-deploy:
+    # Doble garantía: aunque se añadan otros disparadores, solo publica main.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      # Sin LFS: lfs: false evita la descarga explícita y GIT_LFS_SKIP_SMUDGE
+      # impide que el filtro de git-lfs del runner la haga al extraer archivos.
+      - name: Checkout repositorio (sin objetos LFS)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+        env:
+          GIT_LFS_SKIP_SMUDGE: "1"
+
+      # Sin versión fijada: instala la última estable de Quarto, como la Parte 1.
+      - name: Configurar Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Renderizar el sitio
+        run: quarto render
+
+      - name: Comprobar que el sitio no incluye material de Bloque *
+        run: python .github/scripts/comprobar_sitio.py
+
+      - name: Publicar en gh-pages (sin volver a renderizar)
+        uses: quarto-dev/quarto-actions/publish@v2
+        with:
+          target: gh-pages
+          render: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

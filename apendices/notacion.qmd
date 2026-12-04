@@ -1,0 +1,134 @@
+---
+title: "Notación"
+---
+
+La Parte 2 mantiene las convenciones de la Parte 1: letras griegas para los
+parámetros y letras latinas o con «gorro» para lo que se estima con los datos
+($\hat y$, $\hat p$), decimales con coma ($0{,}95$) y vectores en negrita
+($\mathbf{x}$). Algunas letras se usan con significados distintos en módulos
+distintos; la última sección los reúne.
+
+## Datos y separación
+
+| Símbolo | Significado | Módulo |
+|---|---|---|
+| $n$ | Número de observaciones (filas) | 1–6 |
+| $p$ | Número de variables (columnas) que describen cada observación | 3, 4 |
+| $\mathbf{x}_i$, $\mathbf{x}_i \in \mathbb{R}^p$ | Vector de variables de la observación $i$ | 3–6 |
+| $x_{ij}$ | Valor de la variable $j$ en la observación $i$ | 3, 4 |
+| $y_i$ | Variable objetivo (respuesta) de la observación $i$ | 1, 5, 6 |
+| $k$ (M1) o $K$ (M5, M6) | Número de particiones de la validación cruzada | 1, 5, 6 |
+| $m_j$ | Métrica obtenida en la partición $j$; la estimación de validación cruzada es $\frac{1}{k}\sum_{j=1}^{k} m_j$ | 1 |
+
+**Ejemplo.** Con $k = 5$ particiones y AP de $0{,}20$, $0{,}22$, $0{,}23$,
+$0{,}27$ y $0{,}20$, la AP de validación es su media, $0{,}224$.
+
+## Clasificación y regresión
+
+| Símbolo | Significado | Módulo |
+|---|---|---|
+| $\hat f$ | Función aprendida por el modelo | 5 |
+| $\hat p(\mathbf{x})$ | Puntuación o probabilidad estimada de la clase positiva | 5 |
+| $\hat y$, $\hat y_i$ | Predicción (una clase o un número) | 5 |
+| $N_k(\mathbf{x})$ | Conjunto de los $k$ vecinos más próximos de $\mathbf{x}$ | 5 |
+| $\mathbb{1}(\cdot)$ | Indicadora: vale 1 si se cumple la condición y 0 si no | 5 |
+| $\mathbf{w}$, $b$ | Vector de pesos y término independiente de la frontera $\mathbf{w}^\top\mathbf{x} + b = 0$ de una SVM | 5 |
+| $C$ | Penalización de los errores en una SVM (margen blando) | 5 |
+| $\gamma$ | Anchura del núcleo RBF, $\exp(-\gamma\lVert\mathbf{x}_i - \mathbf{x}_j\rVert^2)$ | 5 |
+| $e_i = y_i - \hat y_i$ | Residuo de la observación $i$ | 5 |
+| $\bar y$ | Media de la respuesta | 5 |
+
+**Ejemplo.** Si 6 de los $k = 45$ vecinos de un accidente son graves,
+$\hat p(\mathbf{x}) = 6/45 \approx 0{,}13$ ([Módulo 5](../notebooks/05_modelos_supervisados/teoria.qmd#k-vecinos-más-próximos-knn)).
+
+## Métricas
+
+| Símbolo | Significado | Módulo |
+|---|---|---|
+| $VP$, $FP$, $FN$, $VN$ | Verdaderos positivos, falsos positivos, falsos negativos y verdaderos negativos | 1 |
+| $\dfrac{VP}{VP+FN}$ | Sensibilidad (*recall*); también tasa de verdaderos positivos, $TVP$ | 1 |
+| $\dfrac{VP}{VP+FP}$ | Precisión (*precision*) | 1 |
+| $\dfrac{VN}{VN+FP}$ | Especificidad; $TFP = 1 - \text{especificidad}$ | 1 |
+| $F_1$ | Media armónica de precisión y sensibilidad | 1 |
+| AP | Precisión media (*average precision*): resume la curva de precisión y sensibilidad | 2, 5, 6 |
+| AUC | Área bajo la curva ROC | 1, 5 |
+| $\text{MAE} = \frac{1}{n}\sum_i \lvert y_i - \hat y_i\rvert$ | Error absoluto medio | 5 |
+| $R^2 = 1 - \dfrac{\sum_i (y_i - \hat y_i)^2}{\sum_i (y_i - \bar y)^2}$ | Coeficiente de determinación; en la prueba puede ser negativo | 5 |
+| $a(i)$, $b(i)$, $s(i)$ | Distancia media de $i$ a su grupo, al grupo más cercano y silueta $s(i) = \dfrac{b(i) - a(i)}{\max\{a(i), b(i)\}}$ | 4 |
+
+**Ejemplo.** Con $VP = 61$, $FN = 32$ y $FP = 362$, la sensibilidad es
+$61/93 \approx 0{,}656$ y la precisión, $61/423 \approx 0{,}144$
+([proyecto integrador](../notebooks/07_proyecto_integrador/practica.ipynb)).
+
+## Reducción de dimensionalidad (PCA, t-SNE)
+
+| Símbolo | Significado | Módulo |
+|---|---|---|
+| $\tilde x_{ij} = (x_{ij} - \bar x_j)/s_j$ | Variable estandarizada | 3 |
+| $\mathbf{S}$, $\mathbf{R}$ | Matriz de covarianzas y matriz de correlaciones | 3 |
+| $\mathbf{v}_k$ | Dirección principal $k$ (autovector); sus coeficientes son las **cargas** | 3 |
+| $\lambda_k$ | Varianza de la componente $k$ (autovalor) | 3 |
+| $\dfrac{\lambda_k}{\sum_{j=1}^{p}\lambda_j}$ | Proporción de varianza explicada por la componente $k$ | 3 |
+| $q$ | Número de componentes conservadas ($q < p$) | 3 |
+| $\mathbf{z}_i \in \mathbb{R}^q$, $z_{ik} = \mathbf{v}_k^\top \tilde{\mathbf{x}}_i$ | Proyección de la observación $i$ y su puntuación en la componente $k$ | 3 |
+| $r$ | Correlación de Pearson, como en la Parte 1 | 3 |
+| $p_{j\mid i}$, $q_{ij}$ | Afinidades de t-SNE en el espacio original y en el mapa | 3 |
+| $\sigma_i$ | Anchura del núcleo de t-SNE alrededor de la observación $i$ | 3 |
+
+**Ejemplo.** Con dos variables estandarizadas de correlación $r = 0{,}64$,
+$\lambda_1 = 1 + r = 1{,}64$ y la primera componente explica
+$1{,}64/2 = 82\ \%$ de la varianza ([Módulo 3](../notebooks/03_reduccion_dimensionalidad/teoria.qmd#direcciones-principales-y-varianza-explicada)).
+
+## Distancias y agrupamiento
+
+| Símbolo | Significado | Módulo |
+|---|---|---|
+| $d(\mathbf{x}_i, \mathbf{x}_j)$ | Distancia entre dos observaciones; por defecto, la euclídea $\sqrt{\sum_{m=1}^{p}(x_{im}-x_{jm})^2}$ | 4 |
+| $1 - \cos(\mathbf{x}_i, \mathbf{x}_j)$ | Distancia coseno (textos) | 4 |
+| $k$ | Número de grupos de k-means | 4 |
+| $c(i) \in \{1, \dots, K\}$ | Grupo asignado a la observación $i$ | 4 |
+| $\boldsymbol{\mu}_c$ | Centro del grupo $c$; la inercia es $\sum_i \lVert \mathbf{x}_i - \boldsymbol{\mu}_{c(i)}\rVert^2$ | 4 |
+| $A$, $B$ | Dos grupos que se comparan con un criterio de enlace | 4 |
+| $\varepsilon$ | Radio de DBSCAN (`eps`) | 4 |
+| $\text{tf}(t, d)$, $\text{df}(t)$, $N$ | Frecuencia del término $t$ en el documento $d$, número de documentos que lo contienen y número total de documentos | 4 |
+
+## Combinación de modelos
+
+| Símbolo | Significado | Módulo |
+|---|---|---|
+| $B$ | Número de modelos combinados (por ejemplo, de muestras bootstrap) | 6 |
+| $f_b$ | Puntuación del modelo $b$ | 6 |
+| $\rho$, $\sigma^2$ | Correlación entre las puntuaciones de dos modelos y varianza de cada una | 6 |
+| $F_m(\mathbf{x}) = F_{m-1}(\mathbf{x}) + \eta\, h_m(\mathbf{x})$ | Puntuación del *boosting* tras $m$ pasos; $h_m$ es el árbol añadido | 6 |
+| $\eta$ | Tasa de aprendizaje del *boosting* | 6 |
+| $u_1$ | Umbral de la regla de derivación de una cascada | 6 |
+
+**Ejemplo.** Con $B = 200$ árboles cuya correlación es $\rho = 0{,}2$ y
+varianza $\sigma^2 = 1$, la varianza de su media es
+$0{,}2 + 0{,}8/200 = 0{,}204$: casi toda la que queda se debe a la correlación
+([Módulo 6](../notebooks/06_combinacion_modelos/teoria.qmd#por-qué-combinar-diversidad-e-independencia)).
+
+## Símbolos con más de un significado
+
+| Símbolo | Significados según el contexto |
+|---|---|
+| $k$ | Particiones de la validación cruzada (M1); vecinos de KNN o de SMOTE (M2, M5); grupos de k-means (M4); índice de una componente (M3); categorías de una variable *one-hot* (M2) |
+| $K$ | Particiones de la validación cruzada (M5, M6); número de grupos posible (M4) |
+| $p$ | Número de variables (M3, M4); proporción o probabilidad, como la proporción de positivos de un nodo en el índice de Gini $2p(1-p)$ (M5) |
+| $\lambda$ | Autovalor de PCA (M3); fracción aleatoria $\lambda \sim U(0, 1)$ con la que SMOTE interpola entre dos casos (M2) |
+| $\sigma$ | Anchura del núcleo de t-SNE, $\sigma_i$ (M3); desviación típica de una puntuación (M6) |
+| $b$ | Término independiente de una SVM (M5); índice de un modelo combinado (M6); distancia media al grupo más cercano, $b(i)$ (M4) |
+| $d$ | Distancia (M4); documento en TF-IDF (M4) |
+| $N$ | Número de documentos en TF-IDF (M4); en $N_k(\mathbf{x})$, el conjunto de vecinos (M5) |
+| $C$ y $c$ | Penalización de la SVM, $C$ (M5); grupo asignado, $c(i)$, y centro $\boldsymbol{\mu}_c$ (M4) |
+| $\varepsilon$ | Radio de DBSCAN (M4); ruido de un modelo de regresión sintético (práctica del M5) |
+| $\gamma$ | Anchura del núcleo RBF (M5); en el artículo de XGBoost, penalización por el número de hojas (apéndice de lectura crítica) |
+
+## Relación con la Parte 1
+
+La notación de la Parte 1 para medias ($\bar x$), varianzas ($s^2$, con $n-1$
+en el denominador), correlaciones ($r$, $\rho$) y regresión ($\hat\beta_0$,
+$\hat\beta_1$, residuos y $R^2$) se mantiene. La diferencia principal es de
+propósito: en la Parte 1, $R^2$ y los residuos describen el ajuste a los datos
+observados; en la Parte 2 se calculan también **en la prueba**, sobre datos que
+el modelo no ha visto.

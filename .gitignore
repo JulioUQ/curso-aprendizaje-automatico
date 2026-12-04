@@ -1,2 +1,16 @@
 /.quarto/
 **/*.quarto_ipynb
+
+# Sitio generado por quarto render (output-dir de _quarto.yml)
+/_book/
+
+# Entornos virtuales locales (Python 3.12 en venv/, prueba con 3.13 en .venv-py313/)
+/venv/
+/.venv-py313/
+
+# Cachés de Python, pytest y Jupyter (no afecta a los archivos ya versionados
+# dentro de Bloque *, que se conservan tal cual)
+__pycache__/
+*.py[cod]
+/.pytest_cache/
+.ipynb_checkpoints/

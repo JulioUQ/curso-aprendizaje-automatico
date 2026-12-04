@@ -1,0 +1,200 @@
+---
+title: "Lectura crítica de artículos"
+---
+
+Leer un artículo de aprendizaje automático no es comprobar si «funciona», sino
+entender **qué pregunta responde**, **qué aporta de nuevo** y **cuánto apoyan
+sus experimentos lo que afirma**. Esta guía propone seis preguntas que sirven
+para cualquier artículo empírico y las aplica a un artículo muy citado: el que
+presentó XGBoost [@chen2016xgboost], una implementación de *boosting* de
+árboles como el que vimos en el
+[Módulo 6](../notebooks/06_combinacion_modelos/teoria.qmd#boosting).
+
+## Una guía en seis preguntas
+
+| Pregunta | Qué buscar en el artículo | Señales de alerta |
+|---|---|---|
+| 1. ¿Qué pregunta responde? | El problema en el resumen y la introducción, dicho con tus palabras en una frase | Una pregunta difusa («mejorar el rendimiento») o distinta de la que miden los experimentos |
+| 2. ¿Cuál es la contribución? | La lista de aportaciones y qué parte es nueva frente al trabajo anterior | Contribuciones que mezclan ideas propias con técnicas conocidas sin distinguirlas |
+| 3. ¿Con qué se compara? | Los métodos de referencia, sus versiones y su configuración | Comparadores débiles o mal configurados; ausencia de una referencia sencilla |
+| 4. ¿Cómo se hicieron los experimentos? | Datos, partición en entrenamiento y prueba, métricas, hiperparámetros, hardware | Hiperparámetros ajustados solo para el método propio; prueba usada para elegir; fugas de información |
+| 5. ¿Qué evidencia hay de cada afirmación? | Para cada afirmación, la tabla, la figura o el experimento que la apoya | Afirmaciones generales apoyadas en un solo conjunto de datos o en una sola ejecución, sin variabilidad |
+| 6. ¿Qué límites tiene? | Qué no se probó, en qué condiciones podría no cumplirse | Generalizaciones más allá de los datos y del tipo de problema estudiados |
+
+Dos lecturas complementarias ayudan a afinar el criterio. @lipton2019troubling
+describen prácticas frecuentes que dificultan evaluar un artículo, como no
+aislar con experimentos de ablación de dónde viene una mejora o mezclar
+explicaciones con especulación. @kapoor2023leakage muestran cómo la **fuga de
+información**, la misma que evitamos con los `Pipeline` del
+[Módulo 2](../notebooks/02_preparacion_datos/teoria.qmd#fuga-de-información-por-la-variable-objetivo),
+ha inflado resultados publicados en muchos campos.
+
+Al terminar, conviene escribir dos listas separadas: **lo que el artículo
+afirma** y **lo que tú puedes comprobar**, con tus datos o con su código.
+
+## Aplicación: el artículo de XGBoost
+
+**Ficha.** Tianqi Chen y Carlos Guestrin, «XGBoost: A Scalable Tree Boosting
+System», *Proceedings of the 22nd ACM SIGKDD International Conference on
+Knowledge Discovery and Data Mining* (KDD '16), San Francisco, 2016,
+pp. 785–794, DOI [10.1145/2939672.2939785](https://doi.org/10.1145/2939672.2939785).
+El preprint público está en arXiv con el identificador
+[1603.02754](https://arxiv.org/abs/1603.02754); las referencias a secciones de
+esta guía siguen la versión del preprint.
+
+### 1. La pregunta
+
+El artículo no pregunta si el *boosting* de árboles es mejor que otros
+modelos: lo da por supuesto, a partir de su uso en competiciones y en
+aplicaciones. Su pregunta es de **ingeniería**: cómo construir un sistema de
+*boosting* de árboles que entrene deprisa y escale a conjuntos de datos muy
+grandes, en una máquina o en varias, aunque los datos no quepan en memoria.
+
+Tenerlo claro evita un error de lectura frecuente: interpretar el artículo
+como una prueba de que XGBoost predice mejor que cualquier otro método.
+
+### 2. La contribución
+
+Los autores presentan cuatro aportaciones principales, que resumimos con
+nuestras palabras:
+
+- **Un sistema completo** de *boosting* de árboles diseñado para escalar.
+- **Un esbozo de cuantiles ponderado** (*weighted quantile sketch*) para
+  proponer puntos de corte candidatos cuando cada caso tiene un peso distinto,
+  con garantías teóricas.
+- **Una búsqueda de cortes que aprovecha la dispersión** (*sparsity-aware*):
+  cada nodo aprende una **dirección por defecto** para los casos con el valor
+  ausente o igual a cero, y el cálculo solo recorre las entradas presentes.
+- **Una organización de los datos en bloques por columnas**, pensada para la
+  memoria caché y para el cálculo fuera de memoria, con compresión y reparto
+  entre varios discos.
+
+Además, incluyen un **objetivo regularizado** que añade a la pérdida una
+penalización por el número de hojas $T$ y por el tamaño de sus pesos
+$\mathbf{w}$, de la forma $\gamma T + \tfrac{1}{2}\lambda \lVert \mathbf{w}
+\rVert^2$, y presentan como técnicas conocidas la **contracción** (la tasa de
+aprendizaje $\eta$ del Módulo 6) y el **submuestreo de columnas**, que toman
+de Random Forest [@breiman2001random]. El algoritmo de base es el *gradient
+boosting* de @friedman2001greedy, con una aproximación de segundo orden de la
+pérdida. La mayor parte de lo nuevo está en el **sistema**, no en el modelo
+estadístico.
+
+### 3. Los comparadores
+
+| Experimento | Comparadores | Qué se mide |
+|---|---|---|
+| Una máquina, búsqueda exacta de cortes (subconjunto de 1 millón de casos de Higgs) | `scikit-learn` y el paquete `gbm` de R | Tiempo por árbol y AUC de prueba |
+| Ordenación (*learning to rank*, Yahoo! LTRC) | pGBRT | Tiempo por árbol y NDCG@10 |
+| Fuera de memoria (Criteo) | Versiones del propio sistema con y sin compresión y reparto en discos | Tiempo según el tamaño de los datos |
+| Distribuido (Criteo, 32 máquinas) | Spark MLlib y H2O | Tiempo total y por iteración |
+| Optimizaciones internas | El propio sistema sin cada optimización (dispersión, prefetching en caché, tamaño de bloque) | Tiempo |
+
+Los comparadores son implementaciones de *boosting* de árboles, no otros tipos
+de modelos: es coherente con la pregunta de ingeniería. Los experimentos
+internos funcionan como **ablaciones**: quitan una optimización cada vez,
+justo lo que @lipton2019troubling echan en falta en muchos artículos.
+
+### 4. El protocolo experimental
+
+- **Datos:** cuatro conjuntos públicos de gran tamaño (Allstate, Higgs Boson,
+  Yahoo! LTRC y Criteo), varios de ellos submuestreados para algunos
+  experimentos.
+- **Partición:** en Allstate y Higgs, una selección aleatoria de 10 millones de
+  casos para entrenar y el resto para evaluar; en Yahoo! LTRC, la partición
+  oficial. En Criteo, las variables de identificador se sustituyen por
+  estadísticas calculadas con los diez primeros días, y se entrena con los diez
+  siguientes: una separación temporal que evita usar información del periodo
+  de entrenamiento para construir sus propias variables.
+- **Hiperparámetros:** una configuración común en todos los experimentos
+  (profundidad máxima 8, tasa de aprendizaje 0,1 y sin submuestreo de columnas
+  salvo que se indique), con 500 árboles en las comparaciones de una máquina.
+- **Hardware:** descrito para cada experimento, algo imprescindible cuando la
+  métrica es el tiempo.
+
+Lo que no aparece: repeticiones con distintas semillas o particiones, medidas
+de variabilidad de las métricas ni un ajuste de hiperparámetros específico para
+cada comparador.
+
+### 5. La evidencia
+
+- **Velocidad.** En la comparación de una máquina, XGBoost tarda bastante
+  menos de una décima parte del tiempo por árbol de `scikit-learn`. Las
+  ablaciones muestran mejoras grandes de cada optimización: la búsqueda que
+  aprovecha la dispersión es unas 50 veces más rápida en el subconjunto de
+  Allstate con variables *one-hot*, la compresión y el reparto en discos
+  aceleran el cálculo fuera de memoria, y el sistema distribuido procesa los
+  1700 millones de casos de Criteo con los mismos recursos con los que los
+  comparadores solo procesan una parte, e incluso con cuatro máquinas. Es la
+  evidencia más sólida del artículo, y apoya directamente su pregunta.
+- **Precisión.** En el mismo experimento, el AUC de prueba de XGBoost y de
+  `scikit-learn` es prácticamente idéntico (0,8304 frente a 0,8302): el sistema
+  es mucho más rápido, **no** más preciso. El paquete `gbm` obtiene un AUC
+  claramente menor, pero hace crecer los árboles de otra manera, así que la
+  diferencia refleja el algoritmo, no solo la implementación.
+- **Submuestreo de columnas.** Empeora ligeramente el AUC en Higgs y mejora
+  ligeramente el NDCG en Yahoo! LTRC. Son diferencias pequeñas, de una sola
+  ejecución, que el propio artículo presenta con prudencia.
+- **Uso en competiciones.** El artículo cita que 17 de 29 soluciones ganadoras
+  publicadas en el blog de Kaggle en 2015 usaron XGBoost. Es evidencia de
+  **adopción**, no un experimento controlado: no compara con otros métodos en
+  las mismas condiciones.
+
+### 6. Los límites
+
+- Las conclusiones de velocidad dependen del hardware y de las versiones de
+  los comparadores de 2016; las bibliotecas han cambiado mucho desde entonces.
+- Sin repeticiones ni medidas de variabilidad, las diferencias pequeñas de
+  precisión (como las del submuestreo de columnas) no se pueden distinguir del
+  azar.
+- Todos los conjuntos de datos son grandes. El artículo no dice nada de lo que
+  ocurre con unos pocos miles de casos, donde la velocidad apenas importa y un
+  modelo lineal puede bastar.
+- La afirmación de que el sistema da resultados de primer nivel en muchos
+  problemas se apoya sobre todo en competiciones, no en comparaciones
+  controladas del artículo.
+
+## Lo que afirma el artículo y lo que puedes comprobar en el Módulo 6
+
+En la [práctica del Módulo 6](../notebooks/06_combinacion_modelos/practica.ipynb)
+no usamos XGBoost, sino `HistGradientBoostingClassifier` de `scikit-learn`,
+otra implementación de *boosting* de árboles que también agrupa los valores
+de cada variable en intervalos para acelerar la búsqueda de cortes. Con esa
+diferencia en mente:
+
+| Afirmación del artículo | ¿Se puede comprobar en la práctica? | Qué se observa |
+|---|---|---|
+| El sistema escala a miles de millones de casos | No: la práctica tiene 1800 casos de entrenamiento | — |
+| El *boosting* de árboles da resultados de primer nivel | Solo en un caso muy concreto | En los datos sintéticos, el *boosting* (AP media de validación 0,180) quedó a la altura del *bagging* y por debajo de la regresión logística (0,199), sin diferencias distinguibles de la variación entre particiones |
+| El submuestreo de columnas reduce el sobreajuste y acelera el cálculo | En parte, con Random Forest frente a *bagging* | El subconjunto aleatorio de variables redujo la correlación entre árboles (de 0,34 a 0,21 en una partición), pero no mejoró la AP (0,178 frente a 0,182) |
+| Aprender una dirección por defecto para los ausentes evita imputar | Sí, con otra implementación | `HistGradientBoostingClassifier` también aprende hacia qué lado enviar los ausentes; en la práctica imputamos dentro del `Pipeline`, así que puedes comparar las dos opciones como ejercicio |
+| La búsqueda aproximada de cortes da casi la misma precisión que la exacta | No directamente | Compararía `DecisionTreeClassifier` (cortes exactos) con un *boosting* por intervalos, mezclando otros cambios |
+
+La comparación enseña una lección general: la evidencia de un artículo vale
+para las condiciones en que se obtuvo. Que XGBoost sea rápido y preciso en
+conjuntos grandes no garantiza que un *boosting* mejore a un modelo sencillo en
+unos datos pequeños y casi aditivos, como los del curso.
+
+## Preguntas para leer el artículo
+
+Puedes contestarlas con el preprint en la mano:
+
+1. ¿En qué sección se enumeran las aportaciones? ¿Cuáles son de algoritmo y
+   cuáles de sistema?
+2. ¿Qué dos términos añade el objetivo regularizado y qué controla cada uno?
+   ¿A qué se reduce el objetivo si los dos parámetros valen cero?
+3. ¿Qué significa la dirección por defecto de un nodo y cómo se elige con los
+   datos?
+4. ¿Por qué hace falta un esbozo de cuantiles **ponderado**? ¿Qué cantidad
+   hace de peso de cada caso?
+5. ¿Qué comparadores se usan en cada experimento? ¿Por qué el paquete `gbm`
+   de R no es directamente comparable en precisión?
+6. ¿Qué hiperparámetros se fijan para todos los métodos? ¿Se ajustan por
+   separado para cada comparador?
+7. ¿Qué experimentos miden tiempo y cuáles miden precisión? ¿Qué diferencia de
+   AUC hay entre XGBoost y `scikit-learn` en Higgs-1M?
+8. ¿Qué parte de la evidencia procede de competiciones y por qué no equivale a
+   una comparación controlada?
+9. ¿Cómo se construyen las variables de Criteo a partir de los primeros días?
+   ¿Qué tipo de fuga de información evita esa separación temporal?
+10. Si quisieras repetir uno de los experimentos hoy, ¿qué información del
+    artículo necesitarías y cuál te faltaría?

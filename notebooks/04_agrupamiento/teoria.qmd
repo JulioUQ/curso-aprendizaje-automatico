@@ -1,0 +1,279 @@
+---
+title: "Agrupamiento"
+---
+
+::: {.callout-note appearance="simple"}
+## Objetivos del módulo
+
+- Explicar qué pregunta responde el agrupamiento y por qué no tiene una única respuesta correcta.
+- Analizar cómo la representación de los datos, la escala de las variables y la distancia elegida determinan los grupos.
+- Aplicar k-means, el agrupamiento jerárquico aglomerativo, DBSCAN y HDBSCAN, e identificar las decisiones que exige cada uno.
+- Leer un dendrograma y decidir dónde cortarlo.
+- Calcular e interpretar la silueta, saber cuándo no puede calcularse y cómo informar de los puntos marcados como ruido.
+- Describir los grupos con las variables originales sin confundir esa descripción con una validación.
+- Agrupar textos breves representados con TF-IDF e interpretar los grupos a partir de su vocabulario.
+:::
+
+## Introducción
+
+En el [Módulo 3](../03_reduccion_dimensionalidad/teoria.qmd) construimos mapas de los accidentes con t-SNE y UMAP y aparecieron **islas** bien separadas. Al colorearlas con las variables originales vimos que no eran tipos de accidente descubiertos por el algoritmo: correspondían a los tres valores posibles del número de vehículos, a combinaciones de vehículos y personas y a los días de mucha lluvia. Una separación visible no es todavía un grupo con significado: hay que investigarla en las variables originales.
+
+El **agrupamiento** (*clustering*) formaliza esa búsqueda: asigna cada observación a un grupo de modo que las observaciones de un mismo grupo se parezcan entre sí más que a las de otros grupos. No hay variable objetivo ni respuesta correcta que comprobar: es aprendizaje **no supervisado**. Por eso, en este módulo importa tanto saber aplicar los métodos como saber qué decisiones hay detrás de cada resultado y cómo comprobar si un grupo es algo más que un efecto de esas decisiones.
+
+El mapa resume el recorrido.
+
+```{mermaid}
+flowchart TD
+    D[Datos] --> R[Representación:<br/>variables, escala<br/>y distancia]
+    R --> K[k-means:<br/>número de grupos k]
+    R --> J[Jerárquico:<br/>enlace y corte<br/>del dendrograma]
+    R --> B[DBSCAN y HDBSCAN:<br/>criterios de densidad]
+    K --> G[Grupos, y ruido<br/>en los métodos de densidad]
+    J --> G
+    B --> G
+    G --> E[Evaluar: silueta con<br/>su cobertura y estabilidad]
+    E --> I[Describir con las<br/>variables originales]
+    I --> H[Hipótesis que comprobar<br/>con datos independientes]
+```
+
+## Qué pregunta responde el agrupamiento
+
+**Intuición.** Un supermercado quiere saber qué tipos de clientes tiene; un hospital, qué perfiles de pacientes ingresan; un archivo, qué temas tratan sus documentos. En todos los casos la pregunta es: **¿qué observaciones se parecen entre sí?** Y «parecerse» no está definido de antemano: lo definimos nosotros al elegir las variables, su escala y una distancia.
+
+**Definición.** Un agrupamiento de $n$ observaciones es una asignación de cada observación $\mathbf{x}_i$ a un grupo $c(i) \in \{1, \dots, K\}$, o a la categoría **ruido** en los métodos que la admiten. La semejanza se mide con una **distancia** $d(\mathbf{x}_i, \mathbf{x}_j)$; la más habitual es la euclídea,
+
+$$
+d(\mathbf{x}_i, \mathbf{x}_j) = \sqrt{\sum_{m=1}^{p} (x_{im} - x_{jm})^2},
+$$
+
+y, para textos, la **distancia coseno**, $1 - \cos(\mathbf{x}_i, \mathbf{x}_j)$, que compara la dirección de dos vectores y no su longitud.
+
+**Cómo influye cada decisión.**
+
+- **Las variables.** Solo pueden aparecer diferencias en lo que se mide. En el Módulo 3, las variables discretas bastaron para crear islas.
+- **La escala.** La distancia euclídea suma diferencias en las unidades de cada variable. Sin estandarizar, una edad en años pesa mucho más que un número de vehículos, y los grupos se forman casi solo por edad, igual que la primera componente de PCA sin estandarizar.
+- **La distancia.** Dos recetas con las mismas palabras pero una mucho más larga están lejos en distancia euclídea y cerca en distancia coseno.
+
+**Interpretación.** Un agrupamiento es una descripción de los datos **bajo una representación concreta**. Antes de interpretar un grupo, conviene preguntarse si cambiaría con otra escala, otras variables u otra distancia.
+
+## k-means
+
+**Intuición.** k-means busca $k$ centros y asigna cada observación al más cercano. Los grupos resultantes son «bolas» alrededor de cada centro.
+
+**Definición.** k-means minimiza la **inercia**, la suma de las distancias al cuadrado de cada observación al centro $\boldsymbol{\mu}_c$ de su grupo:
+
+$$
+\text{inercia} = \sum_{i=1}^{n} \lVert \mathbf{x}_i - \boldsymbol{\mu}_{c(i)} \rVert^2 .
+$$
+
+El algoritmo alterna dos pasos hasta que las asignaciones dejan de cambiar: asignar cada punto al centro más cercano y recalcular cada centro como la media de sus puntos. El resultado depende de los centros iniciales; `scikit-learn` los elige con el método k-means++ y repite el ajuste varias veces (`n_init`), quedándose con el de menor inercia.
+
+**Decisiones.** El **número de grupos** $k$, que hay que fijar antes; la escala de las variables; y la semilla, para poder reproducir el resultado. Para orientar la elección de $k$ se usan el **gráfico del codo** (la inercia siempre baja al aumentar $k$; se busca dónde deja de bajar mucho) y la silueta, que veremos más adelante.
+
+**Interpretación.** k-means funciona bien con grupos compactos, de forma aproximadamente esférica y tamaño parecido. Tiene dos limitaciones importantes: **siempre** reparte todas las observaciones en $k$ grupos, aunque los datos no tengan ninguna estructura, y corta en línea recta entre centros, así que no puede seguir formas curvas.
+
+## Agrupamiento jerárquico aglomerativo
+
+**Intuición.** Empezamos con cada observación en su propio grupo y, en cada paso, unimos los dos grupos más parecidos, hasta que solo queda uno. El resultado no es un agrupamiento, sino una **jerarquía** de agrupamientos.
+
+**Definición.** La distancia entre dos grupos $A$ y $B$ se define con un **criterio de enlace**:
+
+| Enlace | Distancia entre $A$ y $B$ | Efecto |
+|---|---|---|
+| Simple | la menor distancia entre un punto de $A$ y uno de $B$ | sigue formas alargadas, pero un puente de pocos puntos basta para unir dos grupos (encadenamiento) |
+| Completo | la mayor distancia entre un punto de $A$ y uno de $B$ | grupos compactos; sensible a los atípicos |
+| Medio | la media de todas las distancias entre puntos de $A$ y de $B$ | intermedio entre los dos anteriores |
+| Ward | el aumento de la inercia total al unir $A$ y $B$ | grupos compactos de tamaño parecido, como k-means |
+
+El **dendrograma** dibuja la jerarquía: cada unión es una línea horizontal a la altura de la distancia a la que se produce. **Cortarlo** a una altura, o pedir un número de grupos, da un agrupamiento concreto.
+
+**Decisiones.** El enlace y el corte. Un buen corte cae en un tramo largo del dendrograma, donde hay que subir mucho para la siguiente unión: los grupos de debajo están claramente separados. Si las uniones se suceden a alturas parecidas, no hay un corte natural.
+
+**Interpretación.** El agrupamiento jerárquico no exige fijar $k$ antes y el dendrograma muestra cómo se organizan los grupos a distintas escalas. Su coste crece con el cuadrado del número de observaciones, así que con decenas de miles de puntos se vuelve muy lento. Ward suele dar resultados parecidos a k-means; el enlace simple puede encontrar formas que k-means no encuentra, pero unos pocos puntos intermedios lo desbaratan.
+
+## DBSCAN
+
+**Intuición.** Un grupo es una región **densa** de puntos, separada de otras por regiones poco densas. Los puntos aislados no pertenecen a ningún grupo: son **ruido**.
+
+**Definición.** DBSCAN tiene dos parámetros: un radio $\varepsilon$ (`eps`) y un número mínimo de puntos (`min_samples`). Un punto es **núcleo** si tiene al menos `min_samples` puntos (contándose a sí mismo) a distancia $\le \varepsilon$. Los núcleos que están a distancia $\le \varepsilon$ entre sí forman un mismo grupo, al que se añaden los puntos **frontera** (no son núcleo, pero están cerca de uno). El resto es ruido, con la etiqueta $-1$.
+
+**Decisiones.** `eps` y `min_samples`. Con `eps` pequeño, casi todo es ruido o aparecen muchos grupos diminutos; con `eps` grande, los grupos se funden y, en el extremo, todo queda en uno. Una orientación habitual es el **gráfico de distancias al $k$-ésimo vecino** (con $k$ = `min_samples`), ordenadas: el `eps` se toma donde la curva se dispara.
+
+**Interpretación.** DBSCAN no necesita el número de grupos, sigue formas arbitrarias y separa el ruido. Pero usa **una sola densidad** para todos los datos: si un grupo es mucho más disperso que otro, un `eps` adecuado para el denso fragmenta el disperso o lo deja como ruido, y uno adecuado para el disperso puede fundir los densos.
+
+## HDBSCAN
+
+**Intuición.** HDBSCAN explora todos los radios a la vez: construye la jerarquía de grupos que se obtendría con DBSCAN al ir variando $\varepsilon$ y se queda con los grupos que **persisten** en un intervalo amplio de radios. Así puede encontrar grupos de densidades distintas.
+
+**Definición.** En la implementación de `scikit-learn` (`sklearn.cluster.HDBSCAN`, disponible desde la versión 1.3), los parámetros principales son:
+
+- `min_cluster_size`: el tamaño mínimo de un grupo; los grupos más pequeños quedan como ruido.
+- `min_samples`: el número de vecinos con el que se mide la densidad alrededor de cada punto; si no se indica, toma el valor de `min_cluster_size`. Valores mayores hacen el método más conservador: más puntos quedan como ruido.
+- `allow_single_cluster`: por defecto es `False` y el método **no** devuelve un único grupo; si no encuentra al menos dos, todo queda como ruido.
+
+El ruido recibe la etiqueta $-1$ (la implementación reserva además $-2$ y $-3$ para observaciones con valores infinitos o ausentes). El atributo `probabilities_` indica con qué fuerza pertenece cada punto a su grupo.
+
+**Interpretación.** HDBSCAN suele necesitar menos ajuste que DBSCAN, pero no lo elimina: `min_cluster_size` decide qué tamaño consideramos «grupo», y en datos sin estructura puede encontrar grupos pequeños y dejar mucho ruido. El porcentaje de ruido es parte del resultado y hay que informarlo.
+
+## Cuándo difieren los métodos
+
+Con los mismos puntos y la misma escala, los cuatro métodos pueden dar respuestas muy distintas. La tabla resume situaciones típicas; la práctica comprueba varias de ellas con datos sintéticos:
+
+| Situación | k-means y Ward | Enlace simple | DBSCAN | HDBSCAN |
+|---|---|---|---|---|
+| Nubes compactas y separadas | Las encuentran | Puede aislar un punto suelto y fundir dos nubes | Las encuentran, con algo de ruido | Las encuentran, con algo de ruido |
+| Formas curvas (dos lunas entrelazadas) | Cortan cada luna en línea recta | Las sigue si no hay puntos intermedios | Las sigue | Las sigue |
+| Densidades muy distintas | Pueden partir la nube dispersa | Variable | Un solo `eps` no sirve para todas | Se adapta mejor |
+| Datos sin ninguna estructura | **Siempre** devuelven $k$ grupos | Un grupo enorme y puntos sueltos | Un solo grupo o todo ruido, según `eps` | Grupos pequeños con mucho ruido, o todo ruido |
+
+La última fila es la más importante: que un método devuelva grupos no demuestra que existan.
+
+## La silueta
+
+**Intuición.** Un punto está bien agrupado si está cerca de los de su grupo y lejos de los del grupo más próximo.
+
+**Definición.** Para cada observación $i$, sea $a(i)$ su distancia media a las demás observaciones de su grupo y $b(i)$ la distancia media a las del grupo más cercano al que no pertenece. Su **silueta** es
+
+$$
+s(i) = \frac{b(i) - a(i)}{\max\{a(i),\ b(i)\}} \in [-1, 1],
+$$
+
+y la silueta de un agrupamiento es la media de $s(i)$. Valores cercanos a 1 indican grupos compactos y separados; cercanos a 0, puntos en la frontera; negativos, puntos más cerca de otro grupo que del suyo.
+
+**Cuándo puede calcularse.** La silueta necesita **al menos dos grupos** y menos grupos que observaciones. Si un método devuelve un solo grupo, o marca todo como ruido, la silueta **no se puede calcular**: no es 0 ni es mala, simplemente no está definida.
+
+**El ruido.** La silueta no tiene un lugar para el ruido. Lo habitual es calcularla solo con los puntos asignados a algún grupo, y entonces hay que informar también de la **cobertura**, la proporción de observaciones que quedan dentro. Un método que deja fuera el 30 % de los puntos más difíciles obtiene una silueta alta con facilidad. Dos siluetas calculadas sobre **conjuntos de puntos distintos** no se pueden comparar directamente para ordenar métodos; para compararlas, se calculan sobre el mismo subconjunto, por ejemplo, los puntos que ningún método marca como ruido.
+
+**Interpretación.** La silueta premia los grupos compactos y convexos. En las dos lunas, k-means obtiene más silueta que DBSCAN aunque DBSCAN recupere las lunas y k-means las corte. Es un indicador útil para comparar valores de $k$ con un mismo método, no un juez universal.
+
+## Describir los grupos no es validarlos
+
+Una vez formados los grupos, lo natural es describirlos: la media de cada variable por grupo, sus tamaños, sus ejemplos más representativos. Es una descripción útil, pero hay que entender lo que puede y no puede decir.
+
+En la Parte 1 usaste el [ANOVA de un factor](https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/06_anova_chi2/teoria.html#anova-de-un-factor) para contrastar si las medias de varios grupos **definidos de antemano** (por ejemplo, tres tratamientos) son iguales. Con grupos obtenidos por agrupamiento, la situación es otra: el algoritmo ha elegido los grupos precisamente para que difieran en las variables usadas. Un ANOVA sobre esas mismas variables dará casi siempre un p-valor minúsculo, **también en datos sin ninguna estructura**, porque la hipótesis nula de medias iguales es falsa por construcción. Ese p-valor no es una validación independiente de los grupos.
+
+Las diferencias entre grupos en las variables que los construyeron se presentan como **descriptivas**. Para apoyar que un grupo es real hacen falta otras comprobaciones:
+
+- **Estabilidad:** ¿aparece el mismo grupo con otra semilla, otra submuestra u otro método razonable?
+- **Variables externas:** ¿difieren los grupos en variables que no se usaron para formarlos?
+- **Datos nuevos:** ¿se reproduce el grupo en datos independientes?
+
+## Agrupar textos con TF-IDF
+
+**Intuición.** Para agrupar textos hay que convertirlos en vectores. La forma más sencilla es contar palabras, dando más peso a las que son frecuentes en un documento y raras en el conjunto.
+
+**Definición.** Con **TF-IDF**, el peso de la palabra $t$ en el documento $d$ es
+
+$$
+\text{tf-idf}(t, d) = \text{tf}(t, d) \times \text{idf}(t),
+\qquad
+\text{idf}(t) = \ln\frac{1 + N}{1 + \text{df}(t)} + 1,
+$$
+
+donde $\text{tf}(t, d)$ es el número de veces que aparece $t$ en $d$, $N$ el número de documentos y $\text{df}(t)$ el número de documentos que contienen $t$ (es la variante que usa `scikit-learn` por defecto). Cada vector se normaliza a longitud 1, de modo que la distancia euclídea entre vectores ordena los pares igual que la distancia coseno. Las **palabras vacías** (artículos, preposiciones) se eliminan porque aparecen en todos los textos.
+
+**Interpretación.** TF-IDF solo ve **vocabulario compartido**: dos recetas se parecen si usan las mismas palabras. No sabe que «cacao» y «chocolate» están relacionados, ni que «queso» en una ensalada y en una sopa gratinada aparece en platos muy distintos. Los grupos se interpretan con los términos de más peso en su centro y con los documentos más cercanos a él. Representaciones como los *embeddings* de modelos de lenguaje capturan semejanzas de significado, a cambio de un modelo mucho mayor; quedan fuera de este módulo.
+
+::: {.callout-tip}
+## Ideas clave
+
+- El agrupamiento responde a «¿qué observaciones se parecen?», y la respuesta depende de las variables, la escala y la distancia elegidas.
+- k-means exige fijar $k$, busca grupos compactos y siempre reparte todos los puntos, aunque no haya estructura.
+- El agrupamiento jerárquico produce un dendrograma; el enlace y la altura del corte deciden los grupos. El enlace simple sigue formas alargadas, pero se encadena con pocos puntos intermedios.
+- DBSCAN encuentra regiones densas y marca ruido con una sola densidad (`eps`, `min_samples`); HDBSCAN explora todas las densidades y solo exige un tamaño mínimo de grupo.
+- La silueta necesita al menos dos grupos; si se excluye el ruido, hay que informar de la cobertura, y solo se comparan siluetas calculadas sobre los mismos puntos.
+- La silueta favorece grupos compactos y convexos: no sirve para decidir entre métodos que buscan formas distintas.
+- Las diferencias entre grupos en las variables que los formaron son descriptivas; un ANOVA sobre ellas no valida los grupos.
+- Un grupo es más creíble si es estable, si difiere en variables externas y si se reproduce en datos nuevos.
+:::
+
+## Autoevaluación
+
+:::: {.eb-cuestionario}
+
+::: {.eb-cuestionario-ayuda}
+Intenta responder cada pregunta antes de desplegar la respuesta.
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**1.** En dos lunas entrelazadas, k-means con $k = 2$ obtiene una silueta de 0,48 y corta cada luna por la mitad; DBSCAN obtiene 0,38 y recupera las dos lunas. ¿Qué concluyes?
+
+a. Que k-means es mejor, porque su silueta es mayor.
+b. Que la silueta favorece grupos compactos y convexos, y no sirve para decidir entre métodos que buscan formas distintas.
+c. Que DBSCAN está mal configurado, porque su silueta es menor de 0,5.
+d. Que ninguno de los dos ha encontrado grupos.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} La silueta compara distancias medias dentro y fuera de cada grupo. Una luna es alargada y curva: sus extremos están lejos entre sí, lo que penaliza su silueta aunque sea el grupo «correcto». Los semicírculos de k-means son más compactos y obtienen más silueta. La silueta orienta la elección de $k$ con un mismo método, pero no es un juez universal.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="d"}
+**2.** HDBSCAN marca el 30 % de los puntos como ruido y su silueta, calculada con el 70 % restante, es 0,72. k-means, con todos los puntos, obtiene 0,65. ¿Qué afirmación es correcta?
+
+a. HDBSCAN es mejor, porque su silueta es mayor.
+b. k-means es mejor, porque no deja puntos fuera.
+c. La silueta de HDBSCAN debe calcularse asignando el ruido a un grupo más.
+d. Las dos siluetas se calculan sobre puntos distintos y no se comparan directamente; hay que informar de la cobertura de HDBSCAN y comparar sobre un mismo subconjunto.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: d.]{.eb-clave} Al excluir el ruido, HDBSCAN deja fuera precisamente los puntos más difíciles de agrupar, y su silueta sube. Para comparar, se calcula la silueta de ambos métodos sobre los mismos puntos (por ejemplo, los que ningún método marca como ruido) y se informa de qué proporción de los datos cubre cada uno. Tratar el ruido como un grupo sería incorrecto: no es una región compacta.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="a"}
+**3.** Aplicas k-means a accidentes descritos por la edad del conductor (en años) y el número de vehículos (de 1 a 3), sin estandarizar. ¿Qué esperas?
+
+a. Que los grupos se formen casi solo por la edad, porque sus diferencias en años dominan la distancia euclídea.
+b. Que los grupos se formen por el número de vehículos, porque es una variable discreta.
+c. Que el resultado no dependa de las unidades, porque k-means usa medias.
+d. Que k-means no pueda ejecutarse con variables en unidades distintas.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: a.]{.eb-clave} La distancia euclídea suma diferencias al cuadrado en las unidades de cada variable. Una diferencia de 20 años pesa 400; una de 2 vehículos, 4. Estandarizar da a cada variable la misma escala, aunque esa también es una decisión: equivale a suponer que todas importan lo mismo.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="c"}
+**4.** Formas tres grupos con k-means sobre dos variables y después haces un ANOVA de cada variable entre los grupos: los p-valores son menores que $10^{-50}$. ¿Qué indica ese resultado?
+
+a. Que los tres grupos existen en la población, con mucha evidencia.
+b. Que hay que usar Kruskal-Wallis en lugar de ANOVA.
+c. Poco sobre la validez de los grupos: k-means los ha elegido para que difieran en esas variables, y el p-valor sería igual de pequeño en datos sin estructura.
+d. Que hay que reducir el número de grupos.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: c.]{.eb-clave} El ANOVA contrasta la igualdad de medias de grupos definidos de antemano. Aquí los grupos se han construido con esos mismos datos para separar las medias, así que la hipótesis nula es falsa por construcción. Las diferencias son descriptivas; para apoyar los grupos hacen falta estabilidad, variables externas o datos nuevos. Cambiar de prueba no resuelve el problema.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="a"}
+**5.** HDBSCAN, con los parámetros por defecto, marca todas las observaciones como ruido. ¿Qué valor tiene la silueta?
+
+a. No se puede calcular: no hay al menos dos grupos.
+b. 0, porque no hay grupos.
+c. −1, el peor valor posible.
+d. 1, porque todos los puntos están en la misma categoría.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: a.]{.eb-clave} La silueta compara la distancia de cada punto a su grupo con la distancia al grupo más cercano; sin al menos dos grupos, esas cantidades no existen. Hay que informar del resultado tal cual (ningún grupo, 100 % de ruido) y no sustituirlo por un número. Lo mismo ocurre si un método devuelve un único grupo.
+:::
+:::
+
+::::
+
+## Cierre
+
+Ya sabes formar grupos con cuatro métodos, qué decide cada uno, cómo leer un dendrograma y cómo evaluar un agrupamiento sin sobreinterpretar la silueta ni los contrastes. En la [práctica](practica.ipynb) comparamos los cuatro métodos sobre tres escenarios sintéticos (nubes compactas, dos lunas con ruido y datos sin estructura) y agrupamos un pequeño corpus de descripciones de recetas con TF-IDF.
+
+Hasta aquí hemos trabajado sin variable objetivo, o dejándola al margen. En el [siguiente módulo](../05_modelos_supervisados/teoria.qmd) volvemos al aprendizaje **supervisado**: modelos que aprenden a predecir una etiqueta conocida, como los vecinos más próximos, las máquinas de soporte vectorial y los árboles de decisión, con el ajuste de sus hiperparámetros por validación cruzada.
