@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>7&nbsp; Práctica: Reducción de Dimensionalidad – Aprendizaje Automático</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../notebooks/04_agrupamiento/teoria.html" rel="next">
+<link href="../../notebooks/03_reduccion_dimensionalidad/teoria.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-39cbe70d8ad49dd0f8de25287be8b35c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Saltar al contenido principal</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Barra de herramientas">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Hilo de Ariadna"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/03_reduccion_dimensionalidad/teoria.html">3&nbsp;Reducción de dimensionalidad</a></li><li class="breadcrumb-item"><a href="../../notebooks/03_reduccion_dimensionalidad/practica.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Sitio web">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../../index.html" class="sidebar-logo-link">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: dos grupos de puntos separados por una frontera de decisión" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: dos grupos de puntos separados por una frontera de decisión" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Aprendizaje Automático</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/JulioUQ/curso-aprendizaje-automatico" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Inicio</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">1&nbsp;Fundamentos del aprendizaje automático</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_aprendizaje/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_aprendizaje/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">2&nbsp;Preparación de datos</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_preparacion_datos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_preparacion_datos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">3&nbsp;Reducción de dimensionalidad</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_reduccion_dimensionalidad/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_reduccion_dimensionalidad/practica.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">4&nbsp;Agrupamiento</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_agrupamiento/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_agrupamiento/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">5&nbsp;Modelos supervisados</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_modelos_supervisados/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_modelos_supervisados/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">6&nbsp;Combinación de modelos</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_combinacion_modelos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_combinacion_modelos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Proyecto integrador</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/07_proyecto_integrador/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Gravedad en accidentes sintéticos</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Apéndices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/que_modelo_usar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">¿Qué modelo usar?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/lectura_critica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Lectura crítica</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/notacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Notación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/glosario.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Glosario</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#los-datos-y-las-variables-elegidas" id="toc-los-datos-y-las-variables-elegidas" class="nav-link active" data-scroll-target="#los-datos-y-las-variables-elegidas"><span class="header-section-number">7.1</span> Los datos y las variables elegidas</a></li>
+  <li><a href="#una-muestra-para-explorar" id="toc-una-muestra-para-explorar" class="nav-link" data-scroll-target="#una-muestra-para-explorar"><span class="header-section-number">7.2</span> Una muestra para explorar</a></li>
+  <li><a href="#pca-el-efecto-de-estandarizar" id="toc-pca-el-efecto-de-estandarizar" class="nav-link" data-scroll-target="#pca-el-efecto-de-estandarizar"><span class="header-section-number">7.3</span> PCA: el efecto de estandarizar</a></li>
+  <li><a href="#las-cargas-qué-representa-cada-componente" id="toc-las-cargas-qué-representa-cada-componente" class="nav-link" data-scroll-target="#las-cargas-qué-representa-cada-componente"><span class="header-section-number">7.4</span> Las cargas: qué representa cada componente</a></li>
+  <li><a href="#pca-t-sne-y-umap-sobre-la-misma-muestra" id="toc-pca-t-sne-y-umap-sobre-la-misma-muestra" class="nav-link" data-scroll-target="#pca-t-sne-y-umap-sobre-la-misma-muestra"><span class="header-section-number">7.5</span> PCA, t-SNE y UMAP sobre la misma muestra</a></li>
+  <li><a href="#colorear-con-la-variable-objetivo-después-de-proyectar" id="toc-colorear-con-la-variable-objetivo-después-de-proyectar" class="nav-link" data-scroll-target="#colorear-con-la-variable-objetivo-después-de-proyectar"><span class="header-section-number">7.6</span> Colorear con la variable objetivo, después de proyectar</a></li>
+  <li><a href="#varianza-explicada-frente-a-utilidad-predictiva" id="toc-varianza-explicada-frente-a-utilidad-predictiva" class="nav-link" data-scroll-target="#varianza-explicada-frente-a-utilidad-predictiva"><span class="header-section-number">7.7</span> Varianza explicada frente a utilidad predictiva</a></li>
+  <li><a href="#proyectar-observaciones-nuevas" id="toc-proyectar-observaciones-nuevas" class="nav-link" data-scroll-target="#proyectar-observaciones-nuevas"><span class="header-section-number">7.8</span> Proyectar observaciones nuevas</a></li>
+  <li><a href="#conclusiones" id="toc-conclusiones" class="nav-link" data-scroll-target="#conclusiones"><span class="header-section-number">7.9</span> Conclusiones</a></li>
+  <li><a href="#ejercicios-propuestos" id="toc-ejercicios-propuestos" class="nav-link" data-scroll-target="#ejercicios-propuestos"><span class="header-section-number">7.10</span> Ejercicios propuestos</a></li>
+  <li><a href="#soluciones" id="toc-soluciones" class="nav-link" data-scroll-target="#soluciones"><span class="header-section-number">7.11</span> Soluciones</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Hilo de Ariadna"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/03_reduccion_dimensionalidad/teoria.html">3&nbsp;Reducción de dimensionalidad</a></li><li class="breadcrumb-item"><a href="../../notebooks/03_reduccion_dimensionalidad/practica.html"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica: Reducción de Dimensionalidad</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Aplicamos los conceptos de la <a href="../../notebooks/03_reduccion_dimensionalidad/teoria.html">teoría del módulo</a> al conjunto de accidentes preparado en el Módulo 2:</p>
+<ol type="1">
+<li>Elegimos seis variables numéricas con escalas distintas y vemos cómo cambia PCA al estandarizarlas.</li>
+<li>Interpretamos la varianza explicada y las cargas de las componentes.</li>
+<li>Comparamos los mapas de PCA, t-SNE y UMAP sobre la misma muestra, con varios valores de perplejidad y de vecinos, y averiguamos qué explica los grupos que aparecen.</li>
+<li>Comprobamos con validación cruzada que la varianza explicada no mide la utilidad predictiva.</li>
+<li>Proyectamos observaciones nuevas con un flujo ajustado solo con el entrenamiento.</li>
+</ol>
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Datos sintéticos
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>El conjunto <code>accidentes_preparados.csv</code> procede de tablas <strong>sintéticas</strong>, generadas con un programa de semilla fija que imita la estructura de los datos abiertos de accidentes de la Guardia Urbana de Barcelona. Sirve para practicar las técnicas; no permite sacar conclusiones sobre los accidentes de Barcelona. El archivo <code>data/README.md</code> del Módulo 2 describe cómo se generó y qué significa cada columna.</p>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Ejecutar este cuaderno
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>El cuaderno lee un solo archivo, <code>accidentes_preparados.csv</code>, el conjunto preparado del Módulo 2. Lo busca primero en su posición en el repositorio del curso, la carpeta <code>data/</code> del Módulo 2 (la ruta relativa es <code>../02_preparacion_datos/data/</code>), y, si no está, junto al cuaderno. No necesita conexión ni la librería del curso.</p>
+<ul>
+<li><strong>En tu ordenador:</strong> con una copia local del repositorio del curso, crea un entorno con Python 3.12 o superior, instala las dependencias con <code>pip install -r requirements.txt</code> desde la raíz y abre este cuaderno con Jupyter desde su carpeta. Si lo copias fuera del repositorio, conserva la estructura: junto a la carpeta de este cuaderno debe estar la carpeta <code>02_preparacion_datos</code>, con el CSV dentro de su subcarpeta <code>data/</code>. También puedes colocar el CSV junto al cuaderno.</li>
+<li><strong>En Google Colab:</strong> entra en <a href="https://colab.research.google.com">colab.research.google.com</a>, elige <em>Archivo › Subir cuaderno</em> y sube este archivo. Después, en el panel <em>Archivos</em>, sube <code>accidentes_preparados.csv</code> a la carpeta de trabajo (<code>/content</code>), junto al cuaderno.</li>
+</ul>
+<p>Los enlaces directos para abrir el cuaderno en Colab y en GitHub se añadirán cuando esté publicado en la rama principal del <a href="https://github.com/JulioUQ/curso-aprendizaje-automatico">repositorio del curso</a>.</p>
+<p>La celda siguiente solo actúa en Google Colab: comprueba que está el CSV y que <code>umap-learn</code> está instalado (si falta, lo instala). En tu ordenador no hace nada.</p>
+</div>
+</div>
+<div id="33853824" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solo en Google Colab: comprueba el CSV y la biblioteca umap-learn.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Este cuaderno no clona el repositorio. En otro entorno no hace nada.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">"google.colab"</span> <span class="kw">in</span> sys.modules:</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> importlib.util</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> subprocess</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> Path(<span class="st">"accidentes_preparados.csv"</span>).exists():</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Falta accidentes_preparados.csv: súbelo en el panel Archivos y vuelve a ejecutar esta celda."</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> importlib.util.find_spec(<span class="st">"umap"</span>) <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        subprocess.run([sys.executable, <span class="st">"-m"</span>, <span class="st">"pip"</span>, <span class="st">"install"</span>, <span class="st">"-q"</span>, <span class="st">"umap-learn"</span>], check<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Se ha instalado umap-learn."</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="b4303c84" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> inspect</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> umap</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> PCA</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.impute <span class="im">import</span> SimpleImputer</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LogisticRegression</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.manifold <span class="im">import</span> TSNE</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> StratifiedKFold, cross_val_score, train_test_split</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> Pipeline</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> FunctionTransformer, StandardScaler</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>sns.set_theme(style<span class="op">=</span><span class="st">"whitegrid"</span>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>plt.rcParams[<span class="st">"figure.figsize"</span>] <span class="op">=</span> (<span class="dv">8</span>, <span class="fl">4.5</span>)  <span class="co"># tamaño común de las figuras de una sola gráfica</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>SEED <span class="op">=</span> <span class="dv">42</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Ruta portable: primero la posición del CSV en el repositorio, después junto al cuaderno (Colab).</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>CANDIDATOS <span class="op">=</span> [Path(<span class="st">".."</span>) <span class="op">/</span> <span class="st">"02_preparacion_datos"</span> <span class="op">/</span> <span class="st">"data"</span> <span class="op">/</span> <span class="st">"accidentes_preparados.csv"</span>,</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>              Path(<span class="st">"accidentes_preparados.csv"</span>)]</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>RUTA <span class="op">=</span> <span class="bu">next</span>((ruta <span class="cf">for</span> ruta <span class="kw">in</span> CANDIDATOS <span class="cf">if</span> ruta.exists()), <span class="va">None</span>)</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> RUTA <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">raise</span> <span class="pp">FileNotFoundError</span>(</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>        <span class="st">"No se encuentra accidentes_preparados.csv. Ejecuta el cuaderno desde su carpeta del "</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>        <span class="st">"repositorio o coloca el CSV junto al cuaderno (ver «Ejecutar este cuaderno»)."</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="los-datos-y-las-variables-elegidas" class="level2" data-number="7.1">
+<h2 data-number="7.1" class="anchored" data-anchor-id="los-datos-y-las-variables-elegidas"><span class="header-section-number">7.1</span> Los datos y las variables elegidas</h2>
+<p>Leemos el conjunto preparado con los mismos criterios que en el Módulo 2: solo la celda vacía cuenta como ausente.</p>
+<div id="4c13297d" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>datos <span class="op">=</span> pd.read_csv(RUTA, dtype<span class="op">=</span>{<span class="st">"expediente"</span>: <span class="st">"string"</span>, <span class="st">"fecha"</span>: <span class="st">"string"</span>, <span class="st">"dia_semana"</span>: <span class="st">"string"</span>,</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>                                 <span class="st">"distrito"</span>: <span class="st">"string"</span>},</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                    keep_default_na<span class="op">=</span><span class="va">False</span>, na_values<span class="op">=</span>[<span class="st">""</span>])</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(datos)<span class="sc">}</span><span class="ss"> accidentes y </span><span class="sc">{</span>datos<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> columnas: </span><span class="sc">{</span><span class="st">', '</span><span class="sc">.</span>join(datos.columns)<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>2400 accidentes y 17 columnas: expediente, fecha, mes, dia_semana, hora, distrito, n_vehiculos, hay_moto, hay_bicicleta, hay_patinete, hay_vehiculo_pesado, n_personas, hay_peaton, edad_conductor_min, precipitacion_mm, temp_max_c, grave</code></pre>
+</div>
+</div>
+<p>PCA trabaja con varianzas y covarianzas, así que elegimos <strong>seis variables numéricas</strong> que miden cosas distintas en unidades distintas:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Unidad</th>
+<th>Por qué la incluimos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>hora</code></td>
+<td>hora del día (0-23)</td>
+<td>momento del accidente</td>
+</tr>
+<tr class="even">
+<td><code>n_vehiculos</code></td>
+<td>vehículos</td>
+<td>tamaño del accidente</td>
+</tr>
+<tr class="odd">
+<td><code>n_personas</code></td>
+<td>personas</td>
+<td>tamaño del accidente</td>
+</tr>
+<tr class="even">
+<td><code>edad_conductor_min</code></td>
+<td>años</td>
+<td>perfil de los conductores</td>
+</tr>
+<tr class="odd">
+<td><code>precipitacion_mm</code></td>
+<td>mm</td>
+<td>meteorología del día</td>
+</tr>
+<tr class="even">
+<td><code>temp_max_c</code></td>
+<td>°C</td>
+<td>meteorología del día</td>
+</tr>
+</tbody>
+</table>
+<p>Quedan fuera del ajuste:</p>
+<ul>
+<li><code>expediente</code>, un identificador: su valor no describe el accidente.</li>
+<li><code>fecha</code> sin transformar, que es texto; <code>mes</code> y <code>dia_semana</code>, que son calendario y, en el caso del día, categórica.</li>
+<li><code>distrito</code>, categórica: habría que codificarla y sus columnas 0/1 dominarían la estructura.</li>
+<li>Los cinco indicadores 0/1 (<code>hay_moto</code>, <code>hay_peaton</code>…): los usaremos en la sección predictiva y en el ejercicio 3.</li>
+<li><code>grave</code>, la <strong>variable objetivo</strong>. Solo la añadiremos después de ajustar cada proyección, para colorear una figura.</li>
+</ul>
+<p>Una limitación que conviene tener presente: <code>hora</code> es cíclica (las 23 h están cerca de las 0 h), pero aquí la tratamos como un número; una alternativa sería codificarla con su seno y su coseno.</p>
+<div id="3f298e1a" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>VARIABLES <span class="op">=</span> [<span class="st">"hora"</span>, <span class="st">"n_vehiculos"</span>, <span class="st">"n_personas"</span>, <span class="st">"edad_conductor_min"</span>, <span class="st">"precipitacion_mm"</span>, <span class="st">"temp_max_c"</span>]</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>resumen <span class="op">=</span> datos[VARIABLES].agg([<span class="st">"mean"</span>, <span class="st">"std"</span>, <span class="st">"min"</span>, <span class="st">"max"</span>]).T</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>resumen[<span class="st">"ausentes (%)"</span>] <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> datos[VARIABLES].isna().mean()</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>resumen.<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">mean</th>
+<th data-quarto-table-cell-role="th">std</th>
+<th data-quarto-table-cell-role="th">min</th>
+<th data-quarto-table-cell-role="th">max</th>
+<th data-quarto-table-cell-role="th">ausentes (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">hora</th>
+<td>13.19</td>
+<td>5.50</td>
+<td>0.0</td>
+<td>23.0</td>
+<td>4.79</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">n_vehiculos</th>
+<td>1.75</td>
+<td>0.63</td>
+<td>1.0</td>
+<td>3.0</td>
+<td>0.00</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">n_personas</th>
+<td>2.28</td>
+<td>1.00</td>
+<td>1.0</td>
+<td>8.0</td>
+<td>0.00</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">edad_conductor_min</th>
+<td>37.42</td>
+<td>12.18</td>
+<td>16.0</td>
+<td>84.0</td>
+<td>2.75</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">precipitacion_mm</th>
+<td>0.94</td>
+<td>2.92</td>
+<td>0.0</td>
+<td>24.0</td>
+<td>1.29</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">temp_max_c</th>
+<td>19.65</td>
+<td>6.37</td>
+<td>6.0</td>
+<td>33.7</td>
+<td>1.29</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Las desviaciones típicas van de unas décimas (vehículos) a más de diez unidades (años de edad), y hay valores ausentes en cuatro variables. Antes de proyectar hay que imputarlos y decidir si se estandariza.</p>
+</section>
+<section id="una-muestra-para-explorar" class="level2" data-number="7.2">
+<h2 data-number="7.2" class="anchored" data-anchor-id="una-muestra-para-explorar"><span class="header-section-number">7.2</span> Una muestra para explorar</h2>
+<p>Para la parte exploratoria tomamos una <strong>muestra aleatoria reproducible de 1500 accidentes</strong> (semilla 42), la misma para PCA, t-SNE y UMAP, y le aplicamos el mismo preprocesamiento: imputación de la mediana y, salvo donde se indica, estandarización. Al ser exploración, ajustamos ambos pasos con toda la muestra; en la sección predictiva lo haremos solo con el entrenamiento.</p>
+<div id="5292c82b" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>muestra <span class="op">=</span> datos.sample(n<span class="op">=</span><span class="dv">1500</span>, random_state<span class="op">=</span>SEED)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>imputada <span class="op">=</span> SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>).fit_transform(muestra[VARIABLES])</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> StandardScaler().fit_transform(imputada)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Muestra exploratoria: </span><span class="sc">{</span>X<span class="sc">.</span>shape[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> accidentes × </span><span class="sc">{</span>X<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> variables; "</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"graves: </span><span class="sc">{</span>muestra[<span class="st">'grave'</span>]<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>muestra[<span class="st">'grave'</span>]<span class="sc">.</span>mean()<span class="sc">:.1%}</span><span class="ss">)"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Muestra exploratoria: 1500 accidentes × 6 variables; graves: 101 (6.7%)</code></pre>
+</div>
+</div>
+</section>
+<section id="pca-el-efecto-de-estandarizar" class="level2" data-number="7.3">
+<h2 data-number="7.3" class="anchored" data-anchor-id="pca-el-efecto-de-estandarizar"><span class="header-section-number">7.3</span> PCA: el efecto de estandarizar</h2>
+<p>Ajustamos PCA a la muestra imputada sin estandarizar y estandarizada, y comparamos la varianza explicada por cada componente.</p>
+<div id="1bdc15d4" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>pca_bruto <span class="op">=</span> PCA().fit(imputada)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>pca <span class="op">=</span> PCA().fit(X)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>componentes <span class="op">=</span> [<span class="ss">f"CP</span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(VARIABLES) <span class="op">+</span> <span class="dv">1</span>)]</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>comparacion <span class="op">=</span> pd.DataFrame({<span class="st">"sin estandarizar"</span>: pca_bruto.explained_variance_ratio_,</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"estandarizadas"</span>: pca.explained_variance_ratio_}, index<span class="op">=</span>componentes)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Proporción de varianza explicada por cada componente:"</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(comparacion.<span class="bu">round</span>(<span class="dv">3</span>))</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"</span><span class="ch">\n</span><span class="st">Cargas de la primera componente:"</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame({<span class="st">"sin estandarizar"</span>: pca_bruto.components_[<span class="dv">0</span>], <span class="st">"estandarizadas"</span>: pca.components_[<span class="dv">0</span>]},</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>                   index<span class="op">=</span>VARIABLES).<span class="bu">round</span>(<span class="dv">2</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Proporción de varianza explicada por cada componente:
+     sin estandarizar  estandarizadas
+CP1             0.662           0.295
+CP2             0.170           0.181
+CP3             0.124           0.169
+CP4             0.039           0.151
+CP5             0.005           0.147
+CP6             0.001           0.057
+
+Cargas de la primera componente:
+                    sin estandarizar  estandarizadas
+hora                            0.01           -0.08
+n_vehiculos                    -0.02            0.67
+n_personas                     -0.01            0.63
+edad_conductor_min              1.00           -0.39
+precipitacion_mm                0.00           -0.04
+temp_max_c                      0.01           -0.03</code></pre>
+</div>
+</div>
+<p>Sin estandarizar, la primera componente explica casi dos tercios de la varianza y es prácticamente la edad: su carga es casi 1 y las demás, casi 0. No resume ninguna relación entre variables; solo refleja que la edad, medida en años, tiene la mayor varianza. Las siguientes componentes son, por el mismo motivo, la temperatura y la hora. Con las variables estandarizadas, todas parten de varianza 1 y la primera componente combina varias variables. A partir de aquí trabajamos con las variables estandarizadas.</p>
+<div id="b5eb1e47" class="cell" data-execution_count="7">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>proporcion <span class="op">=</span> pca.explained_variance_ratio_</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>acumulada <span class="op">=</span> proporcion.cumsum()</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>ax.bar(componentes, proporcion, color<span class="op">=</span><span class="st">"#1f4fb8"</span>, label<span class="op">=</span><span class="st">"Proporción de cada componente"</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>ax.plot(componentes, acumulada, marker<span class="op">=</span><span class="st">"o"</span>, color<span class="op">=</span><span class="st">"#0d7a74"</span>, label<span class="op">=</span><span class="st">"Proporción acumulada"</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">1</span> <span class="op">/</span> <span class="bu">len</span>(VARIABLES), color<span class="op">=</span><span class="st">"0.4"</span>, linestyle<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="st">"Referencia 1/p (variables incorreladas)"</span>)</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k, (p, a) <span class="kw">in</span> <span class="bu">enumerate</span>(<span class="bu">zip</span>(proporcion, acumulada)):</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    ax.annotate(<span class="ss">f"</span><span class="sc">{</span>a<span class="sc">:.0%}</span><span class="ss">"</span>.replace(<span class="st">"."</span>, <span class="st">","</span>), (k, a), textcoords<span class="op">=</span><span class="st">"offset points"</span>, xytext<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">7</span>),</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>                ha<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Varianza explicada por las componentes principales (variables estandarizadas)"</span>,</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>       xlabel<span class="op">=</span><span class="st">"Componente principal"</span>, ylabel<span class="op">=</span><span class="st">"Proporción de la varianza total"</span>, ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="fl">1.1</span>))</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>ax.legend(loc<span class="op">=</span><span class="st">"center left"</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">1.02</span>, <span class="fl">0.5</span>))</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-8-output-1.png" class="img-fluid figure-img" alt="Barras con la proporción de varianza explicada por cada una de las seis componentes principales de las variables estandarizadas: la CP1 destaca con unos 0,30, las CP2 a CP5 quedan entre 0,15 y 0,18 y la CP6 baja a unos 0,06. Una línea con puntos muestra la proporción acumulada, rotulada 30 %, 48 %, 65 %, 80 %, 94 % y 100 %. Una línea discontinua horizontal marca la referencia 1/p, unos 0,17: la CP1 la supera con claridad, la CP2 apenas, la CP3 queda a su altura y las tres últimas por debajo."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>La primera componente explica el 30 % de la varianza, casi el doble de la referencia <span class="math inline">\(1/6 \approx 0{,}17\)</span> que correspondería a cada componente si las seis variables estuvieran incorreladas. La segunda (18 %) y la tercera (17 %) apenas superan esa referencia, la cuarta y la quinta quedan algo por debajo (15 % cada una) y la sexta solo recoge el 6 %.</p>
+<p>Con dos componentes vemos el 48 % de la varianza: un mapa PCA en dos dimensiones deja fuera más de la mitad de la información de estas seis variables. La razón es que, salvo los recuentos de vehículos y de personas, las variables están poco correlacionadas, y PCA no tiene redundancia que resumir. Ningún umbral de varianza decide por nosotros cuántas componentes usar: para dibujar bastan dos, sabiendo lo que se pierde; para predecir, lo decidirá la validación cruzada.</p>
+</section>
+<section id="las-cargas-qué-representa-cada-componente" class="level2" data-number="7.4">
+<h2 data-number="7.4" class="anchored" data-anchor-id="las-cargas-qué-representa-cada-componente"><span class="header-section-number">7.4</span> Las cargas: qué representa cada componente</h2>
+<p>Las cargas son los coeficientes de cada variable en cada componente (<code>pca.components_</code>). Un mapa de calor permite leerlas de un vistazo.</p>
+<div id="37c501f8" class="cell" data-execution_count="8">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>cargas <span class="op">=</span> pd.DataFrame(pca.components_.T, index<span class="op">=</span>VARIABLES, columns<span class="op">=</span>componentes)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">4.5</span>))</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>sns.heatmap(cargas, annot<span class="op">=</span><span class="va">True</span>, fmt<span class="op">=</span><span class="st">".2f"</span>, cmap<span class="op">=</span><span class="st">"RdBu"</span>, vmin<span class="op">=-</span><span class="dv">1</span>, vmax<span class="op">=</span><span class="dv">1</span>, ax<span class="op">=</span>ax,</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>            cbar_kws<span class="op">=</span>{<span class="st">"label"</span>: <span class="st">"Carga"</span>})</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Cargas de las componentes principales"</span>, xlabel<span class="op">=</span><span class="st">"Componente principal"</span>, ylabel<span class="op">=</span><span class="st">"Variable"</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-9-output-1.png" class="img-fluid figure-img" alt="Mapa de calor de las cargas de las seis variables estandarizadas en las seis componentes principales, con cada valor anotado y una escala de color de -1 (rojo) a 1 (azul). En la CP1 pesan el número de vehículos (0,67) y el de personas (0,63), con la edad mínima del conductor en negativo (-0,39). La CP2 combina precipitación (0,68) y temperatura (0,72). La CP3 es casi solo la hora (0,90). La CP4 y la CP5 mezclan variables con signos opuestos; en la CP5 domina la edad (0,79). La CP6 contrapone el número de vehículos (0,73) al de personas (-0,66)."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Leemos cada componente por sus cargas grandes en valor absoluto y sus signos:</p>
+<ul>
+<li><strong>CP1 (30 %), «tamaño del accidente».</strong> Pesan el número de vehículos (0,67) y el de personas (0,63) en el mismo sentido, y la edad mínima del conductor (−0,39) en el contrario. Un accidente con muchos vehículos y personas, y con algún conductor joven, tiene una puntuación alta. Es el ejemplo de dos variables correlacionadas de la teoría: vehículos y personas tienen una correlación de 0,64.</li>
+<li><strong>CP2 (18 %), «meteorología».</strong> Combina precipitación (0,68) y temperatura (0,72). Su correlación es débil, así que esta componente apenas resume nada: su varianza es solo algo mayor que la de la CP3.</li>
+<li><strong>CP3 (17 %), casi solo la hora</strong> (0,90).</li>
+<li><strong>CP4 y CP5 (15 % cada una)</strong> mezclan varias variables con signos opuestos. Sus varianzas son casi iguales, y en ese caso sus direcciones están mal determinadas: no conviene interpretarlas una por una (el ejercicio 1 lo comprueba).</li>
+<li><strong>CP6 (6 %)</strong> contrapone el número de vehículos (0,73) al de personas (−0,66): es su diferencia, la dirección en la que esas dos variables varían poco porque suelen ir juntas.</li>
+</ul>
+<p>El signo de cada componente es arbitrario: si otra versión de <code>scikit-learn</code> devolviera la CP1 con todos los signos cambiados, la interpretación sería la misma.</p>
+</section>
+<section id="pca-t-sne-y-umap-sobre-la-misma-muestra" class="level2" data-number="7.5">
+<h2 data-number="7.5" class="anchored" data-anchor-id="pca-t-sne-y-umap-sobre-la-misma-muestra"><span class="header-section-number">7.5</span> PCA, t-SNE y UMAP sobre la misma muestra</h2>
+<p>Construimos mapas en dos dimensiones de los 1500 accidentes con las tres técnicas y el mismo preprocesamiento (<code>X</code>). Exploramos estos parámetros:</p>
+<ol type="1">
+<li><strong>PCA</strong> con dos componentes. No tiene parámetros de vecindad.</li>
+<li><strong>t-SNE</strong> (<code>sklearn.manifold.TSNE</code>) con perplejidad 5, 30 y 100. El resto, con los valores por defecto de <code>scikit-learn</code> (inicialización con PCA, tasa de aprendizaje automática, 1000 iteraciones) y <code>random_state=42</code>.</li>
+<li><strong>UMAP</strong> (<code>umap.UMAP</code>) con <code>n_neighbors</code> igual a 5, 15 y 100, <code>min_dist=0.1</code> (el valor por defecto) y <code>random_state=42</code>.</li>
+</ol>
+<p>UMAP necesita dos ajustes para que el resultado sea reproducible y no emita avisos:</p>
+<ul>
+<li>Al fijar <code>random_state</code>, UMAP trabaja con un solo hilo; lo indicamos con <code>n_jobs=1</code> para que no avise de que lo cambia.</li>
+<li>Desde <code>umap-learn</code> 0.6, un parámetro nuevo, <code>compatibility_layout</code>, elige entre el algoritmo de las versiones 0.5 (<code>True</code>) y uno nuevo (<code>False</code>), y UMAP avisa si no se indica porque el valor por defecto cambiará. Usamos <code>True</code>, el algoritmo de siempre. Como ese parámetro no existe en las versiones 0.5, solo lo pasamos si la versión instalada lo admite.</li>
+</ul>
+<p>Medimos el tiempo de cada ajuste. Depende del equipo; la primera ejecución de UMAP incluye además la compilación de su código con <code>numba</code>.</p>
+<div id="9e269bfb" class="cell" data-execution_count="9">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>OPCIONES_UMAP <span class="op">=</span> {<span class="st">"min_dist"</span>: <span class="fl">0.1</span>, <span class="st">"random_state"</span>: SEED, <span class="st">"n_jobs"</span>: <span class="dv">1</span>}</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">"compatibility_layout"</span> <span class="kw">in</span> inspect.signature(umap.UMAP).parameters:</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    OPCIONES_UMAP[<span class="st">"compatibility_layout"</span>] <span class="op">=</span> <span class="va">True</span>  <span class="co"># algoritmo de umap-learn 0.5.x</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"umap-learn </span><span class="sc">{</span>umap<span class="sc">.</span>__version__<span class="sc">}</span><span class="ss">; opciones: </span><span class="sc">{</span>OPCIONES_UMAP<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>mapas, tiempos <span class="op">=</span> {}, {}</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ajustar(nombre, modelo):</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    inicio <span class="op">=</span> time.perf_counter()</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    mapas[nombre] <span class="op">=</span> modelo.fit_transform(X)</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    tiempos[nombre] <span class="op">=</span> time.perf_counter() <span class="op">-</span> inicio</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>ajustar(<span class="st">"PCA"</span>, PCA(n_components<span class="op">=</span><span class="dv">2</span>))</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> perplejidad <span class="kw">in</span> (<span class="dv">5</span>, <span class="dv">30</span>, <span class="dv">100</span>):</span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    ajustar(<span class="ss">f"t-SNE, perplejidad </span><span class="sc">{</span>perplejidad<span class="sc">}</span><span class="ss">"</span>, TSNE(perplexity<span class="op">=</span>perplejidad, random_state<span class="op">=</span>SEED))</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> vecinos <span class="kw">in</span> (<span class="dv">5</span>, <span class="dv">15</span>, <span class="dv">100</span>):</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    ajustar(<span class="ss">f"UMAP, </span><span class="sc">{</span>vecinos<span class="sc">}</span><span class="ss"> vecinos"</span>, umap.UMAP(n_neighbors<span class="op">=</span>vecinos, <span class="op">**</span>OPCIONES_UMAP))</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>pd.Series(tiempos, name<span class="op">=</span><span class="st">"segundos"</span>).<span class="bu">round</span>(<span class="dv">1</span>).to_frame()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>umap-learn 0.6.0; opciones: {'min_dist': 0.1, 'random_state': 42, 'n_jobs': 1, 'compatibility_layout': True}</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">segundos</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">PCA</th>
+<td>0.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">t-SNE, perplejidad 5</th>
+<td>2.8</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">t-SNE, perplejidad 30</th>
+<td>4.0</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">t-SNE, perplejidad 100</th>
+<td>8.5</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">UMAP, 5 vecinos</th>
+<td>11.2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">UMAP, 15 vecinos</th>
+<td>2.0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">UMAP, 100 vecinos</th>
+<td>3.5</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>PCA es casi instantáneo. El tiempo de t-SNE crece con la perplejidad, porque cada punto tiene en cuenta más vecinos. La primera llamada a UMAP es la más lenta porque incluye la compilación de su código; las siguientes tardan unos pocos segundos. En el equipo en que se preparó el cuaderno, los siete ajustes de esta sección tardaron alrededor de medio minuto y el cuaderno completo, alrededor de un minuto.</p>
+<div id="37dff065" class="cell" data-execution_count="10">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>COLORES_VEH <span class="op">=</span> {<span class="dv">1</span>: <span class="st">"#1f4fb8"</span>, <span class="dv">2</span>: <span class="st">"#e69f00"</span>, <span class="dv">3</span>: <span class="st">"#0d7a74"</span>}</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dibujar(ax, nombre, color_por, titulo<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    coords <span class="op">=</span> mapas[nombre]</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> valor, color <span class="kw">in</span> COLORES_VEH.items():</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>        sel <span class="op">=</span> (color_por <span class="op">==</span> valor).to_numpy()</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>        ax.scatter(coords[sel, <span class="dv">0</span>], coords[sel, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">6</span>, alpha<span class="op">=</span><span class="fl">0.6</span>, color<span class="op">=</span>color, label<span class="op">=</span><span class="bu">str</span>(valor))</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span>titulo <span class="kw">or</span> nombre, xlabel<span class="op">=</span><span class="st">"Dimensión 1"</span>, ylabel<span class="op">=</span><span class="st">"Dimensión 2"</span>)</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">4.2</span>))</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, nombre <span class="kw">in</span> <span class="bu">zip</span>(axs, [<span class="st">"PCA"</span>, <span class="st">"t-SNE, perplejidad 30"</span>, <span class="st">"UMAP, 15 vecinos"</span>]):</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    dibujar(ax, nombre, muestra[<span class="st">"n_vehiculos"</span>])</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"CP1"</span>, ylabel<span class="op">=</span><span class="st">"CP2"</span>)</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>axs[<span class="op">-</span><span class="dv">1</span>].legend(title<span class="op">=</span><span class="st">"Vehículos"</span>, loc<span class="op">=</span><span class="st">"center left"</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">1.02</span>, <span class="fl">0.5</span>), markerscale<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"Los mismos 1500 accidentes con tres técnicas, coloreados por el número de vehículos"</span>)</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-11-output-1.png" class="img-fluid figure-img" alt="Tres mapas de los mismos 1500 accidentes, coloreados por el número de vehículos (1, 2 o 3). En el de PCA los puntos forman una nube continua en la que los colores se ordenan de izquierda a derecha a lo largo de la CP1 y se solapan en las fronteras. En el de t-SNE con perplejidad 30 hay un grupo de 1 vehículo, un grupo grande de 2 vehículos y otro de 3, más un grupo pequeño con los tres colores. En el de UMAP con 15 vecinos hay islas separadas: dos de 2 vehículos, una de 1 y una de 3, más un grupo pequeño y alargado con colores mezclados."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>En el mapa PCA los puntos forman una nube continua. El número de vehículos pesa mucho en la CP1, así que los colores se ordenan de izquierda a derecha, pero se solapan en las fronteras.</p>
+<p>t-SNE y UMAP muestran en cambio <strong>islas separadas</strong>, casi todas de un solo color. Sería tentador interpretarlas como tipos de accidentes descubiertos por el algoritmo, pero lo que reflejan es mucho más simple: <code>n_vehiculos</code> solo toma tres valores. Dos accidentes con el mismo número de vehículos coinciden exactamente en esa coordenada, y cada vehículo más los aleja 1,6 desviaciones típicas (1/0,63) en las variables estandarizadas: los vecinos de cada punto tienen casi siempre su mismo número de vehículos. Hay además dos islas de accidentes con 2 vehículos y un grupo pequeño en el que se mezclan los colores. Para entenderlos, volvemos a las variables originales.</p>
+<div id="2887ed5e" class="cell" data-execution_count="11">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Composición de las islas del mapa UMAP con 15 vecinos: accidentes por combinación</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="co"># de vehículos y personas (agrupando 4 o más personas)</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>personas_grupo <span class="op">=</span> muestra[<span class="st">"n_personas"</span>].clip(upper<span class="op">=</span><span class="dv">4</span>).astype(<span class="bu">str</span>).replace({<span class="st">"4"</span>: <span class="st">"4 o más"</span>})</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>pd.crosstab(muestra[<span class="st">"n_vehiculos"</span>], personas_grupo, rownames<span class="op">=</span>[<span class="st">"vehículos"</span>], colnames<span class="op">=</span>[<span class="st">"personas"</span>])</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">personas</th>
+<th data-quarto-table-cell-role="th">1</th>
+<th data-quarto-table-cell-role="th">2</th>
+<th data-quarto-table-cell-role="th">3</th>
+<th data-quarto-table-cell-role="th">4 o más</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">vehículos</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1</th>
+<td>306</td>
+<td>177</td>
+<td>47</td>
+<td>13</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2</th>
+<td>0</td>
+<td>540</td>
+<td>199</td>
+<td>63</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">3</th>
+<td>0</td>
+<td>0</td>
+<td>76</td>
+<td>79</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="a009bd57" class="cell" data-execution_count="12">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>coords <span class="op">=</span> mapas[<span class="st">"UMAP, 15 vecinos"</span>]</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>precipitacion <span class="op">=</span> imputada[:, VARIABLES.index(<span class="st">"precipitacion_mm"</span>)]  <span class="co"># la usada en el mapa (con imputación)</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">4.5</span>))</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> valor, color <span class="kw">in</span> <span class="bu">zip</span>([<span class="st">"1"</span>, <span class="st">"2"</span>, <span class="st">"3"</span>, <span class="st">"4 o más"</span>], [<span class="st">"#1f4fb8"</span>, <span class="st">"#e69f00"</span>, <span class="st">"#0d7a74"</span>, <span class="st">"#c0392b"</span>]):</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    sel <span class="op">=</span> (personas_grupo <span class="op">==</span> valor).to_numpy()</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    axs[<span class="dv">0</span>].scatter(coords[sel, <span class="dv">0</span>], coords[sel, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">6</span>, alpha<span class="op">=</span><span class="fl">0.6</span>, color<span class="op">=</span>color, label<span class="op">=</span>valor)</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Coloreado por el número de personas"</span>, xlabel<span class="op">=</span><span class="st">"Dimensión 1"</span>, ylabel<span class="op">=</span><span class="st">"Dimensión 2"</span>)</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].legend(title<span class="op">=</span><span class="st">"Personas"</span>, markerscale<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>puntos <span class="op">=</span> axs[<span class="dv">1</span>].scatter(coords[:, <span class="dv">0</span>], coords[:, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">6</span>, c<span class="op">=</span>np.minimum(precipitacion, <span class="dv">10</span>), cmap<span class="op">=</span><span class="st">"viridis"</span>)</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>fig.colorbar(puntos, ax<span class="op">=</span>axs[<span class="dv">1</span>], label<span class="op">=</span><span class="st">"Precipitación del día (mm; 10 = 10 o más)"</span>)</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">1</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Coloreado por la precipitación"</span>, xlabel<span class="op">=</span><span class="st">"Dimensión 1"</span>, ylabel<span class="op">=</span><span class="st">"Dimensión 2"</span>)</span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"Mapa UMAP con 15 vecinos: qué separa sus islas"</span>)</span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Precipitación del día en los accidentes de la muestra: 0 mm en el </span><span class="sc">{</span>(precipitacion <span class="op">==</span> <span class="dv">0</span>)<span class="sc">.</span>mean()<span class="sc">:.1%}</span><span class="ss">; "</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"10 mm o más en el </span><span class="sc">{</span>(precipitacion <span class="op">&gt;=</span> <span class="dv">10</span>)<span class="sc">.</span>mean()<span class="sc">:.1%}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-13-output-1.png" class="img-fluid figure-img" alt="Dos copias del mapa UMAP con 15 vecinos. A la izquierda, coloreado por el número de personas: de las dos islas de accidentes con 2 vehículos, una es casi toda de accidentes con 2 personas y la otra de accidentes con 3 o más; la isla de 1 vehículo tiene una parte con 1 persona y otra con 2. A la derecha, coloreado por la precipitación del día: casi todos los puntos tienen 0 mm; el grupo pequeño alargado reúne los accidentes de días con más lluvia, en los colores más claros de la escala, y unos pocos de lluvia moderada quedan en el borde de las islas."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Precipitación del día en los accidentes de la muestra: 0 mm en el 80.8%; 10 mm o más en el 3.4%</code></pre>
+</div>
+</div>
+<p>El mapa de la izquierda explica las dos islas de 2 vehículos: una reúne los accidentes con 2 personas, la combinación más frecuente (540 de la muestra), y la otra, los de 3 o más. Dentro de la isla de 1 vehículo, los accidentes con 1 y con 2 personas también ocupan zonas distintas. El de la derecha identifica el grupo pequeño con mezcla de colores: son accidentes de <strong>días con mucha lluvia</strong>. La precipitación vale 0 en la gran mayoría de los accidentes, así que los días muy lluviosos quedan lejos de todos los demás en esa variable, con independencia del número de vehículos; los de lluvia moderada se quedan en el borde de sus islas.</p>
+<p>Ninguna de estas islas es un hallazgo sobre los accidentes: todas son combinaciones de valores de variables discretas o casi discretas. Es la forma habitual de leer un mapa no lineal: colorearlo con las variables originales hasta saber qué separa sus grupos.</p>
+<div id="d7843f91" class="cell" data-execution_count="13">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">8</span>))</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, p <span class="kw">in</span> <span class="bu">zip</span>(axs[<span class="dv">0</span>], (<span class="dv">5</span>, <span class="dv">30</span>, <span class="dv">100</span>)):</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    dibujar(ax, <span class="ss">f"t-SNE, perplejidad </span><span class="sc">{</span>p<span class="sc">}</span><span class="ss">"</span>, muestra[<span class="st">"n_vehiculos"</span>])</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, v <span class="kw">in</span> <span class="bu">zip</span>(axs[<span class="dv">1</span>], (<span class="dv">5</span>, <span class="dv">15</span>, <span class="dv">100</span>)):</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    dibujar(ax, <span class="ss">f"UMAP, </span><span class="sc">{</span>v<span class="sc">}</span><span class="ss"> vecinos"</span>, muestra[<span class="st">"n_vehiculos"</span>])</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>, <span class="op">-</span><span class="dv">1</span>].legend(title<span class="op">=</span><span class="st">"Vehículos"</span>, loc<span class="op">=</span><span class="st">"center left"</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">1.02</span>, <span class="fl">0.5</span>), markerscale<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"Efecto de la perplejidad (t-SNE) y del número de vecinos (UMAP)"</span>)</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-14-output-1.png" class="img-fluid figure-img" alt="Seis mapas de los mismos 1500 accidentes coloreados por el número de vehículos. Fila superior, t-SNE con perplejidad 5, 30 y 100; fila inferior, UMAP con 5, 15 y 100 vecinos. Con perplejidad 5 los puntos se dispersan por todo el plano en pequeños racimos, aunque cada color ocupa su propia zona; con 5 vecinos, UMAP forma cadenas y fragmentos. Con perplejidad 100 y con 100 vecinos, cada número de vehículos forma un bloque compacto, y en UMAP las dos islas de 2 vehículos se funden en una. En los seis mapas aparece además un grupo pequeño con colores mezclados, y la escala de los ejes cambia mucho de un mapa a otro."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Con perplejidad 5 o con 5 vecinos, cada punto solo atiende a unos pocos vecinos: los accidentes con el mismo número de vehículos se rompen en muchos fragmentos, una estructura muy local que no corresponde a ningún grupo real. Con perplejidad 30 o 15 vecinos aparecen las islas que ya hemos explicado. Con perplejidad 100 o 100 vecinos, el mapa da más peso a la estructura global: los bloques son más compactos y, en UMAP, las dos islas de 2 vehículos se funden en una.</p>
+<p>Tres observaciones sobre la lectura de estos mapas:</p>
+<ul>
+<li>La separación por número de vehículos aparece con los seis valores de los parámetros: es estable. Que sea estable la hace fiable, no interesante: ya sabemos que se debe a una variable discreta.</li>
+<li>Los ejes cambian de escala de un mapa a otro (de ±100 en t-SNE con perplejidad 5 a unas pocas unidades en UMAP) y no tienen unidades: no se comparan entre mapas.</li>
+<li>Las distancias entre islas y su tamaño cambian de un mapa a otro sin que cambien los datos, así que tampoco se interpretan.</li>
+</ul>
+</section>
+<section id="colorear-con-la-variable-objetivo-después-de-proyectar" class="level2" data-number="7.6">
+<h2 data-number="7.6" class="anchored" data-anchor-id="colorear-con-la-variable-objetivo-después-de-proyectar"><span class="header-section-number">7.6</span> Colorear con la variable objetivo, después de proyectar</h2>
+<p>Ninguna de las proyecciones ha usado <code>grave</code>. Ahora la añadimos solo para colorear dos de los mapas ya construidos. Dibujamos los accidentes graves encima para que no queden ocultos.</p>
+<div id="a7437682" class="cell" data-execution_count="14">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>grave <span class="op">=</span> muestra[<span class="st">"grave"</span>].to_numpy() <span class="op">==</span> <span class="dv">1</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">11</span>, <span class="fl">4.5</span>))</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, nombre <span class="kw">in</span> <span class="bu">zip</span>(axs, [<span class="st">"PCA"</span>, <span class="st">"UMAP, 15 vecinos"</span>]):</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    coords <span class="op">=</span> mapas[nombre]</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    ax.scatter(coords[<span class="op">~</span>grave, <span class="dv">0</span>], coords[<span class="op">~</span>grave, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">6</span>, color<span class="op">=</span><span class="st">"0.75"</span>, label<span class="op">=</span><span class="st">"No grave"</span>)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    ax.scatter(coords[grave, <span class="dv">0</span>], coords[grave, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">14</span>, color<span class="op">=</span><span class="st">"#c0392b"</span>, label<span class="op">=</span><span class="st">"Grave"</span>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span>nombre, xlabel<span class="op">=</span><span class="st">"Dimensión 1"</span>, ylabel<span class="op">=</span><span class="st">"Dimensión 2"</span>)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"CP1"</span>, ylabel<span class="op">=</span><span class="st">"CP2"</span>)</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>axs[<span class="op">-</span><span class="dv">1</span>].legend(loc<span class="op">=</span><span class="st">"center left"</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">1.02</span>, <span class="fl">0.5</span>), markerscale<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"Accidentes graves sobre mapas construidos sin la variable objetivo"</span>)</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-15-output-1.png" class="img-fluid figure-img" alt="Dos mapas de los 1500 accidentes de la muestra, PCA a la izquierda y UMAP con 15 vecinos a la derecha, con los accidentes no graves en gris claro y los graves en rojo, dibujados encima. Los puntos rojos aparecen repartidos por todas las zonas e islas de ambos mapas, sin concentrarse en ninguna."></p>
+</figure>
+</div>
+</div>
+</div>
+<div id="21750d37" class="cell" data-execution_count="15">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Proporción de graves en cada número de vehículos (las islas del mapa)</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>muestra.groupby(<span class="st">"n_vehiculos"</span>)[<span class="st">"grave"</span>].agg(accidentes<span class="op">=</span><span class="st">"size"</span>, graves<span class="op">=</span><span class="st">"sum"</span>, proporcion<span class="op">=</span><span class="st">"mean"</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="15">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">accidentes</th>
+<th data-quarto-table-cell-role="th">graves</th>
+<th data-quarto-table-cell-role="th">proporcion</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">n_vehiculos</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">1</th>
+<td>543</td>
+<td>40</td>
+<td>0.074</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">2</th>
+<td>802</td>
+<td>53</td>
+<td>0.066</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">3</th>
+<td>155</td>
+<td>8</td>
+<td>0.052</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Los accidentes graves aparecen repartidos por toda la nube de PCA y por todas las islas de UMAP, sin concentrarse en ninguna zona. La tabla lo confirma para las islas principales: la proporción de graves es parecida con 1, 2 y 3 vehículos (0,074, 0,066 y 0,052, frente a 0,067 en toda la muestra).</p>
+<p>Este gráfico es <strong>descriptivo</strong>. Que los graves no se concentren no demuestra que no se puedan predecir: el mapa resume solo seis variables en dos dimensiones y deja fuera, entre otras, los indicadores de moto o de peatón. Y si se hubieran concentrado, tampoco sería una evaluación: el mapa se ha construido con esas mismas observaciones. Para saber cuánto se puede predecir hace falta el flujo predictivo de la sección siguiente.</p>
+</section>
+<section id="varianza-explicada-frente-a-utilidad-predictiva" class="level2" data-number="7.7">
+<h2 data-number="7.7" class="anchored" data-anchor-id="varianza-explicada-frente-a-utilidad-predictiva"><span class="header-section-number">7.7</span> Varianza explicada frente a utilidad predictiva</h2>
+<p>Pasamos a un <strong>flujo predictivo</strong>, con reglas distintas. Usamos los 2400 accidentes, separamos un 25 % para prueba (estratificado por <code>grave</code>, semilla 42) y no lo tocamos en esta sección. Añadimos a las seis variables los cinco indicadores 0/1 de tipo de vehículo y peatón, que en el Módulo 2 formaban parte del modelo: once variables en total.</p>
+<p>La pregunta es: ¿predicen mejor la gravedad las componentes con más varianza? Para responderla, comparamos con validación cruzada (5 particiones, solo en el entrenamiento) una regresión logística con pesos de clase sobre:</p>
+<ul>
+<li>las <span class="math inline">\(k\)</span> primeras componentes, para <span class="math inline">\(k = 1, \dots, 11\)</span>;</li>
+<li>cada componente por separado.</li>
+</ul>
+<p>Imputación, estandarización y PCA van dentro de un <code>Pipeline</code>, así que se ajustan de nuevo con la parte de entrenamiento de cada partición. La métrica es la precisión media (AP), cuya referencia sin capacidad predictiva es la prevalencia de graves.</p>
+<div id="750d846c" class="cell" data-execution_count="16">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>INDICADORES <span class="op">=</span> [<span class="st">"hay_moto"</span>, <span class="st">"hay_bicicleta"</span>, <span class="st">"hay_patinete"</span>, <span class="st">"hay_vehiculo_pesado"</span>, <span class="st">"hay_peaton"</span>]</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>PREDICTORAS <span class="op">=</span> VARIABLES <span class="op">+</span> INDICADORES</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>X_train, X_test, y_train, y_test <span class="op">=</span> train_test_split(</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    datos[PREDICTORAS], datos[<span class="st">"grave"</span>], test_size<span class="op">=</span><span class="fl">0.25</span>, stratify<span class="op">=</span>datos[<span class="st">"grave"</span>], random_state<span class="op">=</span>SEED</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>cv <span class="op">=</span> StratifiedKFold(n_splits<span class="op">=</span><span class="dv">5</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span>SEED)</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> flujo(paso_pca, seleccion<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    pasos <span class="op">=</span> [(<span class="st">"imputar"</span>, SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>)), (<span class="st">"estandarizar"</span>, StandardScaler()),</span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>             (<span class="st">"pca"</span>, paso_pca)]</span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> seleccion <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>:</span>
+<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>        pasos.append((<span class="st">"elegir"</span>, FunctionTransformer(<span class="kw">lambda</span> Z, k<span class="op">=</span>seleccion: Z[:, [k]])))</span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>    pasos.append((<span class="st">"modelo"</span>, LogisticRegression(class_weight<span class="op">=</span><span class="st">"balanced"</span>, max_iter<span class="op">=</span><span class="dv">1000</span>)))</span>
+<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Pipeline(pasos)</span>
+<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ap_cv(modelo):</span>
+<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> cross_val_score(modelo, X_train, y_train, cv<span class="op">=</span>cv, scoring<span class="op">=</span><span class="st">"average_precision"</span>).mean()</span>
+<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Varianza explicada, solo como descripción del entrenamiento</span></span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>pca_train <span class="op">=</span> Pipeline(flujo(PCA()).steps[:<span class="op">-</span><span class="dv">1</span>]).fit(X_train)[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> <span class="bu">len</span>(PREDICTORAS)</span>
+<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>tabla <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">"varianza"</span>: pca_train.explained_variance_ratio_,</span>
+<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">"varianza acumulada"</span>: pca_train.explained_variance_ratio_.cumsum(),</span>
+<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"AP de la componente sola"</span>: [ap_cv(flujo(PCA(), seleccion<span class="op">=</span>k)) <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(p)],</span>
+<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"AP de las k primeras"</span>: [ap_cv(flujo(PCA(n_components<span class="op">=</span>k))) <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, p <span class="op">+</span> <span class="dv">1</span>)],</span>
+<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a>}, index<span class="op">=</span>[<span class="ss">f"CP</span><span class="sc">{</span>k<span class="sc">}</span><span class="ss">"</span> <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, p <span class="op">+</span> <span class="dv">1</span>)])</span>
+<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Entrenamiento: </span><span class="sc">{</span><span class="bu">len</span>(X_train)<span class="sc">}</span><span class="ss"> accidentes; prevalencia de graves: </span><span class="sc">{</span>y_train<span class="sc">.</span>mean()<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a>tabla.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Entrenamiento: 1800 accidentes; prevalencia de graves: 0.073</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">varianza</th>
+<th data-quarto-table-cell-role="th">varianza acumulada</th>
+<th data-quarto-table-cell-role="th">AP de la componente sola</th>
+<th data-quarto-table-cell-role="th">AP de las k primeras</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">CP1</th>
+<td>0.181</td>
+<td>0.181</td>
+<td>0.073</td>
+<td>0.073</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">CP2</th>
+<td>0.112</td>
+<td>0.293</td>
+<td>0.073</td>
+<td>0.066</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">CP3</th>
+<td>0.106</td>
+<td>0.399</td>
+<td>0.121</td>
+<td>0.091</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">CP4</th>
+<td>0.099</td>
+<td>0.498</td>
+<td>0.101</td>
+<td>0.094</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">CP5</th>
+<td>0.096</td>
+<td>0.595</td>
+<td>0.119</td>
+<td>0.108</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">CP6</th>
+<td>0.092</td>
+<td>0.687</td>
+<td>0.113</td>
+<td>0.115</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">CP7</th>
+<td>0.088</td>
+<td>0.775</td>
+<td>0.108</td>
+<td>0.110</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">CP8</th>
+<td>0.080</td>
+<td>0.855</td>
+<td>0.118</td>
+<td>0.129</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">CP9</th>
+<td>0.075</td>
+<td>0.930</td>
+<td>0.136</td>
+<td>0.143</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">CP10</th>
+<td>0.054</td>
+<td>0.984</td>
+<td>0.155</td>
+<td>0.193</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">CP11</th>
+<td>0.016</td>
+<td>1.000</td>
+<td>0.080</td>
+<td>0.194</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="fcaf7ff5" class="cell" data-execution_count="17">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">4.5</span>))</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].bar(tabla.index, tabla[<span class="st">"AP de la componente sola"</span>], color<span class="op">=</span><span class="st">"#1f4fb8"</span>)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].axhline(y_train.mean(), color<span class="op">=</span><span class="st">"0.4"</span>, linestyle<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="st">"Prevalencia (sin capacidad predictiva)"</span>)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"AP de cada componente usada sola"</span>, xlabel<span class="op">=</span><span class="st">"Componente principal (de más a menos varianza)"</span>,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>           ylabel<span class="op">=</span><span class="st">"AP media en validación cruzada"</span>)</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].legend(loc<span class="op">=</span><span class="st">"upper left"</span>)</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].tick_params(axis<span class="op">=</span><span class="st">"x"</span>, labelrotation<span class="op">=</span><span class="dv">45</span>)</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> np.arange(<span class="dv">1</span>, p <span class="op">+</span> <span class="dv">1</span>)</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">1</span>].plot(k, tabla[<span class="st">"AP de las k primeras"</span>], marker<span class="op">=</span><span class="st">"o"</span>, color<span class="op">=</span><span class="st">"#1f4fb8"</span>, label<span class="op">=</span><span class="st">"AP media (eje izquierdo)"</span>)</span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">1</span>].axhline(y_train.mean(), color<span class="op">=</span><span class="st">"0.4"</span>, linestyle<span class="op">=</span><span class="st">"--"</span>)</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">1</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Modelo con las k primeras componentes"</span>, xlabel<span class="op">=</span><span class="st">"Número de componentes, k"</span>,</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>           ylabel<span class="op">=</span><span class="st">"AP media en validación cruzada"</span>, xticks<span class="op">=</span>k)</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>dcha <span class="op">=</span> axs[<span class="dv">1</span>].twinx()</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a>dcha.plot(k, tabla[<span class="st">"varianza acumulada"</span>], marker<span class="op">=</span><span class="st">"s"</span>, color<span class="op">=</span><span class="st">"#0d7a74"</span>, label<span class="op">=</span><span class="st">"Varianza acumulada (eje derecho)"</span>)</span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a>dcha.<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">"Proporción de varianza acumulada"</span>, ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="fl">1.05</span>))</span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a>dcha.grid(<span class="va">False</span>)</span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>lineas <span class="op">=</span> axs[<span class="dv">1</span>].get_lines()[:<span class="dv">1</span>] <span class="op">+</span> dcha.get_lines()</span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">1</span>].legend(lineas, [l.get_label() <span class="cf">for</span> l <span class="kw">in</span> lineas], loc<span class="op">=</span><span class="st">"upper left"</span>)</span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-18-output-1.png" class="img-fluid figure-img" alt="Dos gráficos sobre las once componentes principales del entrenamiento. A la izquierda, barras con la AP en validación cruzada de cada componente usada sola, con una línea discontinua en la prevalencia: la CP1 y la CP2, las de más varianza, quedan a la altura de esa línea; las demás están por encima, y la barra más alta es la de la CP10, algo por encima de 0,15. A la derecha, la AP con las k primeras componentes sube de forma irregular hasta k igual a 9, por debajo de 0,15, y salta a casi 0,20 con k igual a 10; la varianza acumulada, en otra línea con su propio eje, crece de forma regular hasta 1."></p>
+</figure>
+</div>
+</div>
+</div>
+<div id="bc926d41" class="cell" data-execution_count="18">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Cargas (entrenamiento) de la componente más predictiva, ordenadas por valor absoluto</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>mejor <span class="op">=</span> tabla[<span class="st">"AP de la componente sola"</span>].idxmax()</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>cargas_mejor <span class="op">=</span> pd.Series(pca_train.components_[tabla.index.get_loc(mejor)], index<span class="op">=</span>PREDICTORAS)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Componente más predictiva por sí sola: </span><span class="sc">{</span>mejor<span class="sc">}</span><span class="ss"> "</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"(varianza </span><span class="sc">{</span>tabla<span class="sc">.</span>loc[mejor, <span class="st">'varianza'</span>]<span class="sc">:.3f}</span><span class="ss">)"</span>)</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>cargas_mejor.reindex(cargas_mejor.<span class="bu">abs</span>().sort_values(ascending<span class="op">=</span><span class="va">False</span>).index).<span class="bu">round</span>(<span class="dv">2</span>).to_frame(<span class="st">"carga"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Componente más predictiva por sí sola: CP10 (varianza 0.054)</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="18">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">carga</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">hay_bicicleta</th>
+<td>0.50</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">edad_conductor_min</th>
+<td>0.48</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">hay_moto</th>
+<td>0.41</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">hay_patinete</th>
+<td>0.38</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">hay_peaton</th>
+<td>0.31</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">hay_vehiculo_pesado</th>
+<td>0.30</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">n_vehiculos</th>
+<td>0.12</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">precipitacion_mm</th>
+<td>0.06</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">n_personas</th>
+<td>-0.05</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">temp_max_c</th>
+<td>-0.04</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">hora</th>
+<td>-0.03</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>El resultado contradice la idea de que las componentes con más varianza son las más útiles:</p>
+<ul>
+<li><strong>Las dos primeras componentes</strong>, que suman el 29 % de la varianza, tienen una AP de 0,073, exactamente la prevalencia: no aportan nada para predecir la gravedad.</li>
+<li><strong>La componente más predictiva por sí sola es la CP10</strong>, con solo el 5,4 % de la varianza (AP 0,155).</li>
+<li><strong>Añadiendo componentes por orden de varianza</strong>, la AP sube despacio hasta 0,143 con nueve (93 % de la varianza) y salta a 0,193 al incluir la CP10. Con las once se obtiene 0,194: con todas las componentes, PCA es solo un giro de los ejes y el modelo equivale al de las variables originales.</li>
+</ul>
+<p>¿Por qué la CP10 tiene tan poca varianza? Sus cargas son positivas en los cinco indicadores: es, aproximadamente, su suma. Los indicadores están correlacionados negativamente entre sí (un accidente con moto suele no tener bicicleta, y al revés), así que su suma varía poco. Pero en estos datos sintéticos la gravedad está asociada a la presencia de esos vehículos y de peatones, como vimos en el Módulo 2, y esa dirección de poca varianza concentra la señal.</p>
+<p>Si hubiéramos elegido el número de componentes con un umbral del 80 % de la varianza, nos habríamos quedado con 8 (AP 0,129) y habríamos descartado la dirección más útil. Para predecir, el número de componentes es un hiperparámetro que se elige con validación cruzada; aquí, la mejor opción es no reducir. Todo se ha calculado con el entrenamiento; la prueba sigue sin usarse para elegir nada.</p>
+</section>
+<section id="proyectar-observaciones-nuevas" class="level2" data-number="7.8">
+<h2 data-number="7.8" class="anchored" data-anchor-id="proyectar-observaciones-nuevas"><span class="header-section-number">7.8</span> Proyectar observaciones nuevas</h2>
+<p>Por último, una demostración separada de cómo se usa una proyección con datos que no ha visto. Volvemos a las seis variables de la exploración y ajustamos dos flujos <strong>solo con el entrenamiento</strong> de la sección anterior (1800 accidentes): imputación, estandarización y PCA con dos componentes, y lo mismo con UMAP (15 vecinos) en lugar de PCA. Después aplicamos <code>transform</code> a los 600 accidentes de prueba, sin volver a ajustar nada. t-SNE no aparece porque <code>TSNE</code> de <code>scikit-learn</code> no tiene <code>transform</code>.</p>
+<div id="94c96cac" class="cell" data-execution_count="19">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> flujo_mapa(proyeccion):</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Pipeline([(<span class="st">"imputar"</span>, SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>)), (<span class="st">"estandarizar"</span>, StandardScaler()),</span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>                     (<span class="st">"proyectar"</span>, proyeccion)])</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>flujos <span class="op">=</span> {<span class="st">"PCA"</span>: flujo_mapa(PCA(n_components<span class="op">=</span><span class="dv">2</span>)),</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>          <span class="st">"UMAP, 15 vecinos"</span>: flujo_mapa(umap.UMAP(n_neighbors<span class="op">=</span><span class="dv">15</span>, <span class="op">**</span>OPCIONES_UMAP))}</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>proyecciones <span class="op">=</span> {}</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, f <span class="kw">in</span> flujos.items():</span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>    inicio <span class="op">=</span> time.perf_counter()</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>    entrenamiento <span class="op">=</span> f.fit_transform(X_train[VARIABLES])  <span class="co"># se ajusta solo con el entrenamiento</span></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>    prueba <span class="op">=</span> f.transform(X_test[VARIABLES])              <span class="co"># la prueba solo se transforma</span></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a>    proyecciones[nombre] <span class="op">=</span> (entrenamiento, prueba)</span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">: entrenamiento </span><span class="sc">{</span>entrenamiento<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, prueba </span><span class="sc">{</span>prueba<span class="sc">.</span>shape<span class="sc">}</span><span class="ss">, "</span></span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"</span><span class="sc">{</span>time<span class="sc">.</span>perf_counter() <span class="op">-</span> inicio<span class="sc">:.1f}</span><span class="ss"> s"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>PCA: entrenamiento (1800, 2), prueba (600, 2), 0.0 s
+UMAP, 15 vecinos: entrenamiento (1800, 2), prueba (600, 2), 5.4 s</code></pre>
+</div>
+</div>
+<div id="93806f19" class="cell" data-execution_count="20">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">11</span>, <span class="fl">4.5</span>))</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, (nombre, (entrenamiento, prueba)) <span class="kw">in</span> <span class="bu">zip</span>(axs, proyecciones.items()):</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>    ax.scatter(entrenamiento[:, <span class="dv">0</span>], entrenamiento[:, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">5</span>, color<span class="op">=</span><span class="st">"0.8"</span>, label<span class="op">=</span><span class="st">"Entrenamiento (ajuste)"</span>)</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>    ax.scatter(prueba[:, <span class="dv">0</span>], prueba[:, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">7</span>, color<span class="op">=</span><span class="st">"#e69f00"</span>, alpha<span class="op">=</span><span class="fl">0.8</span>, label<span class="op">=</span><span class="st">"Prueba (solo transform)"</span>)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span>nombre, xlabel<span class="op">=</span><span class="st">"Dimensión 1"</span>, ylabel<span class="op">=</span><span class="st">"Dimensión 2"</span>)</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"CP1"</span>, ylabel<span class="op">=</span><span class="st">"CP2"</span>)</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>axs[<span class="op">-</span><span class="dv">1</span>].legend(loc<span class="op">=</span><span class="st">"center left"</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">1.02</span>, <span class="fl">0.5</span>), markerscale<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"Observaciones nuevas proyectadas con flujos ajustados solo con el entrenamiento"</span>)</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-21-output-1.png" class="img-fluid figure-img" alt="Dos mapas, PCA a la izquierda y UMAP con 15 vecinos a la derecha, ajustados con los 1800 accidentes de entrenamiento, dibujados en gris claro. Encima, en naranja, los 600 accidentes de prueba colocados con transform. En ambos mapas los puntos de prueba caen sobre las mismas zonas que los de entrenamiento; en UMAP, cada accidente de prueba aparece dentro de una de las islas existentes, incluido el grupo alargado del centro."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Los 600 accidentes de prueba caen sobre las mismas zonas que los de entrenamiento: en PCA, porque se les aplica la misma combinación lineal aprendida; en UMAP, porque cada uno se coloca cerca de sus vecinos de entrenamiento, dentro de las islas que ya existían. Ni la imputación, ni la estandarización ni la proyección han visto la prueba.</p>
+<p>Este es el uso correcto de una proyección con datos nuevos, pero la figura no es una evaluación: no hemos ajustado ningún modelo ni calculado ninguna métrica con la prueba. Tampoco es comparable con los mapas exploratorios: aquellos se ajustaron con toda la muestra y sirven para describirla, no para medir cómo generaliza un modelo.</p>
+</section>
+<section id="conclusiones" class="level2" data-number="7.9">
+<h2 data-number="7.9" class="anchored" data-anchor-id="conclusiones"><span class="header-section-number">7.9</span> Conclusiones</h2>
+<ul>
+<li>Con variables en unidades distintas, PCA sin estandarizar resume sobre todo la variable de mayor varianza (aquí, la edad); estandarizando, las componentes reflejan relaciones entre variables.</li>
+<li>En estos datos, la CP1 resume el tamaño del accidente (vehículos y personas) y explica el 30 % de la varianza; dos componentes recogen el 48 %. Las componentes con varianzas casi iguales no se interpretan una por una.</li>
+<li>Los mapas de t-SNE y UMAP muestran islas que se deben a variables discretas (número de vehículos y de personas) y a los días de lluvia, no a tipos de accidente. Los parámetros cambian el grado de fragmentación, pero no esa separación.</li>
+<li>Colorear un mapa con la variable objetivo después de construirlo es descriptivo: aquí los graves no se concentran en ninguna zona.</li>
+<li>Las componentes de más varianza no son las más predictivas: las dos primeras no aportan nada y la más útil es la décima. El número de componentes para predecir se elige con validación cruzada, con todo el preprocesamiento dentro del <code>Pipeline</code>.</li>
+<li>PCA y UMAP transforman observaciones nuevas con un flujo ajustado solo con el entrenamiento; <code>TSNE</code> de <code>scikit-learn</code> no.</li>
+<li>Los datos son sintéticos: las cifras ilustran las técnicas, no los accidentes reales.</li>
+</ul>
+</section>
+<section id="ejercicios-propuestos" class="level2" data-number="7.10">
+<h2 data-number="7.10" class="anchored" data-anchor-id="ejercicios-propuestos"><span class="header-section-number">7.10</span> Ejercicios propuestos</h2>
+<ol type="1">
+<li><strong>Interpretar y comprobar las cargas.</strong> Con las cargas de la sección «Las cargas: qué representa cada componente», describe qué accidente tendría una puntuación alta en la CP1 y cuál una puntuación alta en la CP6. Después ajusta PCA a otra muestra de 1500 accidentes (semilla 7) con el mismo preprocesamiento y compara, componente a componente, las cargas de las dos muestras. Como el signo de una componente es arbitrario, mide la coincidencia con el valor absoluto del producto escalar de los dos vectores de cargas (1 = misma dirección, 0 = perpendiculares). ¿Qué componentes son estables y por qué?</li>
+<li><strong>Cambiar <code>min_dist</code> en UMAP.</strong> Repite el mapa UMAP con 15 vecinos y <code>min_dist</code> igual a 0,0, 0,1 y 0,9, con la misma muestra y la misma semilla. ¿Qué cambia en el aspecto de las islas? ¿Cambia cuáles son vecinos de cuáles? Para responder a lo segundo, calcula qué proporción de los 15 vecinos más cercanos de cada punto en el mapa coincide entre los mapas con 0,0 y 0,9.</li>
+<li><strong>Variables discretas e islas.</strong> Añade a las seis variables los cinco indicadores 0/1 (<code>hay_moto</code>, <code>hay_bicicleta</code>, <code>hay_patinete</code>, <code>hay_vehiculo_pesado</code> y <code>hay_peaton</code>), estandariza y construye el mapa UMAP con 15 vecinos. ¿Cuántas islas ves? Cuenta cuántas combinaciones distintas de los cinco indicadores y del número de vehículos hay en la muestra y relaciónalo con el mapa.</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Escribe tu solución aquí</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="soluciones" class="level2" data-number="7.11">
+<h2 data-number="7.11" class="anchored" data-anchor-id="soluciones"><span class="header-section-number">7.11</span> Soluciones</h2>
+<p>Intenta resolver los ejercicios antes de desplegar cada solución. Las soluciones se ejecutan con los mismos datos y semillas que el resto del cuaderno.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Ajustamos PCA a una segunda muestra con el mismo preprocesamiento y comparamos cada par de componentes con <span class="math inline">\(|\mathbf{v}_k^\top \mathbf{w}_k|\)</span>, que no depende del signo.</p>
+<div id="7fabb206" class="cell" data-execution_count="21">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>otra <span class="op">=</span> datos.sample(n<span class="op">=</span><span class="dv">1500</span>, random_state<span class="op">=</span><span class="dv">7</span>)</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>X_otra <span class="op">=</span> StandardScaler().fit_transform(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>).fit_transform(otra[VARIABLES]))</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>pca_otra <span class="op">=</span> PCA().fit(X_otra)</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>coincidencia <span class="op">=</span> np.<span class="bu">abs</span>(np.<span class="bu">sum</span>(pca.components_ <span class="op">*</span> pca_otra.components_, axis<span class="op">=</span><span class="dv">1</span>))</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({<span class="st">"varianza (muestra 42)"</span>: pca.explained_variance_ratio_,</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>              <span class="st">"varianza (muestra 7)"</span>: pca_otra.explained_variance_ratio_,</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>              <span class="st">"|producto escalar|"</span>: coincidencia}, index<span class="op">=</span>componentes).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="21">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">varianza (muestra 42)</th>
+<th data-quarto-table-cell-role="th">varianza (muestra 7)</th>
+<th data-quarto-table-cell-role="th">|producto escalar|</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">CP1</th>
+<td>0.295</td>
+<td>0.290</td>
+<td>0.998</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">CP2</th>
+<td>0.181</td>
+<td>0.183</td>
+<td>0.987</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">CP3</th>
+<td>0.169</td>
+<td>0.168</td>
+<td>0.984</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">CP4</th>
+<td>0.151</td>
+<td>0.155</td>
+<td>0.850</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">CP5</th>
+<td>0.147</td>
+<td>0.147</td>
+<td>0.843</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">CP6</th>
+<td>0.057</td>
+<td>0.057</td>
+<td>0.998</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Una puntuación alta en la <strong>CP1</strong> corresponde a un accidente con más vehículos y más personas de lo habitual y con un conductor más joven; una baja, a un accidente de un solo vehículo con pocas personas y conductores de más edad. Una puntuación alta en la <strong>CP6</strong> indica más vehículos de los que corresponderían a su número de personas (pocos ocupantes por vehículo); una baja, muchas personas para pocos vehículos.</p>
+<p>Las componentes CP1, CP2, CP3 y CP6 son casi idénticas en las dos muestras (productos escalares de 0,98 o más). La CP4 y la CP5 coinciden menos (0,85 y 0,84): sus varianzas son casi iguales (0,151 y 0,147), y entonces cualquier giro dentro del plano que forman explica casi la misma varianza. Al cambiar la muestra, esas dos direcciones giran. Por eso solo se interpretan las componentes cuya varianza se distingue claramente de la de las demás.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Construimos los tres mapas y, para comparar vecindades, usamos <code>NearestNeighbors</code> de <code>scikit-learn</code> sobre las coordenadas de cada mapa.</p>
+<div id="dddf2d73" class="cell" data-execution_count="22">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> NearestNeighbors</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> d <span class="kw">in</span> (<span class="fl">0.0</span>, <span class="fl">0.9</span>):</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>    opciones <span class="op">=</span> {<span class="op">**</span>OPCIONES_UMAP, <span class="st">"min_dist"</span>: d}</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>    mapas[<span class="ss">f"UMAP, min_dist </span><span class="sc">{</span>d<span class="sc">}</span><span class="ss">"</span>] <span class="op">=</span> umap.UMAP(n_neighbors<span class="op">=</span><span class="dv">15</span>, <span class="op">**</span>opciones).fit_transform(X)</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>mapas[<span class="st">"UMAP, min_dist 0.1"</span>] <span class="op">=</span> mapas[<span class="st">"UMAP, 15 vecinos"</span>]</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">4.2</span>))</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, d <span class="kw">in</span> <span class="bu">zip</span>(axs, (<span class="fl">0.0</span>, <span class="fl">0.1</span>, <span class="fl">0.9</span>)):</span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>    dibujar(ax, <span class="ss">f"UMAP, min_dist </span><span class="sc">{</span>d<span class="sc">}</span><span class="ss">"</span>, muestra[<span class="st">"n_vehiculos"</span>],</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>            titulo<span class="op">=</span><span class="ss">f"UMAP, 15 vecinos, min_dist </span><span class="sc">{</span>d<span class="sc">}</span><span class="ss">"</span>.replace(<span class="st">"."</span>, <span class="st">","</span>))</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>axs[<span class="op">-</span><span class="dv">1</span>].legend(title<span class="op">=</span><span class="st">"Vehículos"</span>, loc<span class="op">=</span><span class="st">"center left"</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">1.02</span>, <span class="fl">0.5</span>), markerscale<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> vecinos(coords, k<span class="op">=</span><span class="dv">15</span>):</span>
+<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> NearestNeighbors(n_neighbors<span class="op">=</span>k <span class="op">+</span> <span class="dv">1</span>).fit(coords).kneighbors(coords, return_distance<span class="op">=</span><span class="va">False</span>)[:, <span class="dv">1</span>:]</span>
+<span id="cb31-18"><a href="#cb31-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-19"><a href="#cb31-19" aria-hidden="true" tabindex="-1"></a>a, b <span class="op">=</span> vecinos(mapas[<span class="st">"UMAP, min_dist 0.0"</span>]), vecinos(mapas[<span class="st">"UMAP, min_dist 0.9"</span>])</span>
+<span id="cb31-20"><a href="#cb31-20" aria-hidden="true" tabindex="-1"></a>compartidos <span class="op">=</span> np.mean([<span class="bu">len</span>(<span class="bu">set</span>(fa) <span class="op">&amp;</span> <span class="bu">set</span>(fb)) <span class="op">/</span> <span class="dv">15</span> <span class="cf">for</span> fa, fb <span class="kw">in</span> <span class="bu">zip</span>(a, b)])</span>
+<span id="cb31-21"><a href="#cb31-21" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Proporción media de los 15 vecinos del mapa compartidos entre min_dist 0,0 y 0,9: </span><span class="sc">{</span>compartidos<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-23-output-1.png" class="img-fluid figure-img" alt="Tres mapas UMAP de la muestra con 15 vecinos y min_dist 0,0, 0,1 y 0,9, coloreados por el número de vehículos. Con 0,0 las islas son pequeñas y muy densas; con 0,1, algo más amplias. Con 0,9 los puntos se reparten en grandes regiones difusas, casi en contacto, y las dos islas de 2 vehículos ya no se distinguen. En los tres mapas los colores siguen ocupando zonas separadas, con un grupo pequeño mezclado."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Proporción media de los 15 vecinos del mapa compartidos entre min_dist 0,0 y 0,9: 0.54</code></pre>
+</div>
+</div>
+<p><code>min_dist</code> cambia sobre todo el aspecto: con 0,0 las islas son pequeñas y densas; con 0,9 los puntos se reparten y las islas se ven grandes y difusas, casi en contacto. La estructura general se mantiene: las mismas islas y los mismos colores.</p>
+<p>El detalle, en cambio, sí cambia: de media, solo un 54 % de los 15 vecinos más cercanos de cada punto en el mapa coincide entre los mapas con 0,0 y 0,9. La posición precisa de un punto dentro de su isla depende de los parámetros, así que no se interpreta.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Repetimos el preprocesamiento con las once variables y contamos las combinaciones de valores discretos.</p>
+<div id="ee2870c1" class="cell" data-execution_count="23">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>X_once <span class="op">=</span> StandardScaler().fit_transform(</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>    SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>).fit_transform(muestra[VARIABLES <span class="op">+</span> INDICADORES]))</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>mapas[<span class="st">"UMAP, once variables"</span>] <span class="op">=</span> umap.UMAP(n_neighbors<span class="op">=</span><span class="dv">15</span>, <span class="op">**</span>OPCIONES_UMAP).fit_transform(X_once)</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>dibujar(ax, <span class="st">"UMAP, once variables"</span>, muestra[<span class="st">"n_vehiculos"</span>],</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>        titulo<span class="op">=</span><span class="st">"UMAP con 15 vecinos: seis variables y cinco indicadores 0/1"</span>)</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>ax.legend(title<span class="op">=</span><span class="st">"Vehículos"</span>, loc<span class="op">=</span><span class="st">"center left"</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">1.02</span>, <span class="fl">0.5</span>), markerscale<span class="op">=</span><span class="dv">3</span>)</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>combinaciones <span class="op">=</span> muestra[[<span class="st">"n_vehiculos"</span>] <span class="op">+</span> INDICADORES].value_counts()</span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Combinaciones distintas de vehículos e indicadores: </span><span class="sc">{</span><span class="bu">len</span>(combinaciones)<span class="sc">}</span><span class="ss">; "</span></span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"las 10 más frecuentes reúnen </span><span class="sc">{</span>combinaciones<span class="sc">.</span>head(<span class="dv">10</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> de 1500 accidentes"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-24-output-1.png" class="img-fluid figure-img" alt="Mapa UMAP de los 1500 accidentes con once variables estandarizadas, coloreado por el número de vehículos. Aparecen unas veinte islas pequeñas y separadas, muchas más que con seis variables; la mayoría son de un solo color, y varias juntan accidentes de 2 y 3 vehículos."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Combinaciones distintas de vehículos e indicadores: 35; las 10 más frecuentes reúnen 1129 de 1500 accidentes</code></pre>
+</div>
+</div>
+<p>Con los cinco indicadores, el mapa se rompe en más de quince islas pequeñas. En la muestra hay 35 combinaciones distintas del número de vehículos y los cinco indicadores, y las 10 más frecuentes reúnen 1129 de los 1500 accidentes. Una vez estandarizado, cambiar un solo indicador desplaza el punto varias desviaciones típicas en esa coordenada, así que cada combinación frecuente forma su propia isla.</p>
+<p>De nuevo, las islas reflejan la codificación de variables discretas, no grupos de accidentes con significado propio. Es un aviso para el próximo módulo: antes de buscar grupos, hay que decidir qué variables se usan y en qué escala, porque esa decisión puede crear los grupos.</p>
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Navegación del libro (F5.2). Se carga al final de cada página desde
+   _quarto.yml (format.html.include-after-body). Solo complementa el menú
+   lateral nativo de Quarto; no cambia su estructura ni su plegado.
+
+   1. Teclado: Quarto genera las cabeceras de grupo («4 Inferencia») como
+      enlaces sin href, que no reciben el foco. Se convierten en botones
+      accesibles (tabindex, role, aria-controls) que se activan con Intro o
+      Espacio; el plegado lo sigue haciendo Bootstrap (data-bs-toggle). La
+      flecha duplicada queda fuera del orden de tabulación.
+   2. Pie de página «anterior / siguiente»: como el menú usa etiquetas cortas
+      («Práctica»), se les antepone el grupo: «4 Inferencia · Práctica». */
+function mejorarNavegacion() {
+  "use strict";
+  var sidebar = document.getElementById("quarto-sidebar");
+  if (!sidebar) return;
+
+  sidebar.querySelectorAll(".sidebar-item-section > .sidebar-item-container").forEach(function (box) {
+    var label = box.querySelector("a.sidebar-item-text[data-bs-toggle='collapse']");
+    var toggle = box.querySelector("a.sidebar-item-toggle");
+    if (!label) return;
+    var target = (label.getAttribute("data-bs-target") || "").replace("#", "");
+    label.setAttribute("role", "button");
+    label.setAttribute("tabindex", "0");
+    if (target) label.setAttribute("aria-controls", target);
+    label.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        label.click();
+      }
+    });
+    if (toggle) {
+      toggle.setAttribute("tabindex", "-1");
+      toggle.setAttribute("aria-hidden", "true");
+      toggle.removeAttribute("role");
+    }
+  });
+
+  document.querySelectorAll(".nav-page a.pagination-link").forEach(function (link) {
+    var match = Array.prototype.find.call(sidebar.querySelectorAll("a.sidebar-link[href]"), function (a) {
+      return a.href === link.href;
+    });
+    var section = match && match.closest(".sidebar-item-section");
+    var group = section && section.querySelector(":scope > .sidebar-item-container .menu-text");
+    var title = link.querySelector(".chapter-title");
+    if (!group || !title) return;
+    var nombre = group.cloneNode(true);
+    nombre.querySelectorAll(".eb-menu-count").forEach(function (n) { n.remove(); }); // contador de F5.3
+    var full = nombre.textContent.trim() + " · " + title.textContent.trim();
+    title.textContent = full;
+    link.setAttribute("aria-label", full);
+  });
+}
+
+// El pie «anterior / siguiente» se escribe después de este script: esperar al DOM completo.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mejorarNavegacion);
+} else {
+  mejorarNavegacion();
+}
+
+/* F5.3: cuestionarios y progreso. Un único archivo compartido
+   (assets/curso.js, copiado como recurso en _quarto.yml) que se carga desde
+   la raíz del libro con la ruta relativa que Quarto publica en
+   <meta name="quarto:offset">. */
+(function () {
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var script = document.createElement("script");
+  script.src = (meta ? meta.getAttribute("content") : "./") + "assets/curso.js";
+  document.body.appendChild(script);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Código desplazable","output":"Salida desplazable"};
+  </script>
+<nav class="page-navigation" aria-label="Página">
+  <div class="nav-page nav-page-previous">
+      <a href="../../notebooks/03_reduccion_dimensionalidad/teoria.html" class="pagination-link" aria-label="Teoría">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../notebooks/04_agrupamiento/teoria.html" class="pagination-link" aria-label="Teoría">
+        <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>

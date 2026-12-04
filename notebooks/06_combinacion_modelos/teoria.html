@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>12&nbsp; Combinación de Modelos – Aprendizaje Automático</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../notebooks/06_combinacion_modelos/practica.html" rel="next">
+<link href="../../notebooks/05_modelos_supervisados/practica.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-39cbe70d8ad49dd0f8de25287be8b35c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Saltar al contenido principal</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Barra de herramientas">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Hilo de Ariadna"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/06_combinacion_modelos/teoria.html">6&nbsp;Combinación de modelos</a></li><li class="breadcrumb-item"><a href="../../notebooks/06_combinacion_modelos/teoria.html"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Sitio web">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../../index.html" class="sidebar-logo-link">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: dos grupos de puntos separados por una frontera de decisión" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: dos grupos de puntos separados por una frontera de decisión" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Aprendizaje Automático</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/JulioUQ/curso-aprendizaje-automatico" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Inicio</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">1&nbsp;Fundamentos del aprendizaje automático</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_aprendizaje/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_aprendizaje/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">2&nbsp;Preparación de datos</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_preparacion_datos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_preparacion_datos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">3&nbsp;Reducción de dimensionalidad</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_reduccion_dimensionalidad/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_reduccion_dimensionalidad/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">4&nbsp;Agrupamiento</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_agrupamiento/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_agrupamiento/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">5&nbsp;Modelos supervisados</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_modelos_supervisados/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_modelos_supervisados/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">6&nbsp;Combinación de modelos</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_combinacion_modelos/teoria.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_combinacion_modelos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Proyecto integrador</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/07_proyecto_integrador/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Gravedad en accidentes sintéticos</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Apéndices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/que_modelo_usar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">¿Qué modelo usar?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/lectura_critica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Lectura crítica</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/notacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Notación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/glosario.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Glosario</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#introducción" id="toc-introducción" class="nav-link active" data-scroll-target="#introducción"><span class="header-section-number">12.1</span> Introducción</a></li>
+  <li><a href="#por-qué-combinar-diversidad-e-independencia" id="toc-por-qué-combinar-diversidad-e-independencia" class="nav-link" data-scroll-target="#por-qué-combinar-diversidad-e-independencia"><span class="header-section-number">12.2</span> Por qué combinar: diversidad e independencia</a></li>
+  <li><a href="#bagging" id="toc-bagging" class="nav-link" data-scroll-target="#bagging"><span class="header-section-number">12.3</span> Bagging</a></li>
+  <li><a href="#random-forest" id="toc-random-forest" class="nav-link" data-scroll-target="#random-forest"><span class="header-section-number">12.4</span> Random Forest</a></li>
+  <li><a href="#boosting" id="toc-boosting" class="nav-link" data-scroll-target="#boosting"><span class="header-section-number">12.5</span> Boosting</a></li>
+  <li><a href="#stacking" id="toc-stacking" class="nav-link" data-scroll-target="#stacking"><span class="header-section-number">12.6</span> Stacking</a></li>
+  <li><a href="#combinación-en-cascada" id="toc-combinación-en-cascada" class="nav-link" data-scroll-target="#combinación-en-cascada"><span class="header-section-number">12.7</span> Combinación en cascada</a></li>
+  <li><a href="#combinar-equilibrar-y-fijar-el-umbral-son-decisiones-distintas" id="toc-combinar-equilibrar-y-fijar-el-umbral-son-decisiones-distintas" class="nav-link" data-scroll-target="#combinar-equilibrar-y-fijar-el-umbral-son-decisiones-distintas"><span class="header-section-number">12.8</span> Combinar, equilibrar y fijar el umbral son decisiones distintas</a></li>
+  <li><a href="#autoevaluación" id="toc-autoevaluación" class="nav-link" data-scroll-target="#autoevaluación"><span class="header-section-number">12.9</span> Autoevaluación</a></li>
+  <li><a href="#cierre" id="toc-cierre" class="nav-link" data-scroll-target="#cierre"><span class="header-section-number">12.10</span> Cierre</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Hilo de Ariadna"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/06_combinacion_modelos/teoria.html">6&nbsp;Combinación de modelos</a></li><li class="breadcrumb-item"><a href="../../notebooks/06_combinacion_modelos/teoria.html"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Combinación de Modelos</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Objetivos del módulo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Explicar por qué combinar modelos diversos puede reducir el error y cuándo deja de hacerlo.</li>
+<li>Describir cómo se entrenan, qué predicciones combinan y cómo deciden <em>bagging</em>, Random Forest, <em>boosting</em>, <em>stacking</em> y la combinación en cascada.</li>
+<li>Relacionar <em>bagging</em> con el bootstrap y el voto mayoritario con la distribución binomial, sin olvidar el supuesto de independencia.</li>
+<li>Explicar por qué el metamodelo de un <em>stacking</em> se entrena con predicciones fuera de pliegue.</li>
+<li>Diseñar la regla de derivación de una cascada e identificar los errores que introduce.</li>
+<li>Separar los efectos de combinar modelos, tratar el desequilibrio de clases y cambiar el umbral de decisión.</li>
+</ul>
+</div>
+</div>
+<section id="introducción" class="level2" data-number="12.1">
+<h2 data-number="12.1" class="anchored" data-anchor-id="introducción"><span class="header-section-number">12.1</span> Introducción</h2>
+<p>En el <a href="../../notebooks/05_modelos_supervisados/teoria.html">Módulo 5</a> comparamos KNN, una SVM y un árbol de decisión, y vimos dos debilidades: el árbol es <strong>inestable</strong> (pequeños cambios en los datos cambian sus preguntas) y las diferencias entre modelos eran del mismo orden que la variación entre particiones. Este módulo plantea otra estrategia: en lugar de buscar el mejor modelo, <strong>combinar varios</strong>.</p>
+<p>Usaremos dos ideas de la Parte 1. El <a href="https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/04_inferencia/teoria.html#intervalos-bootstrap">bootstrap</a>, que remuestrea los datos con reemplazamiento para imitar la variación entre muestras, y la <a href="https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/03_distribuciones/teoria.html#binomial">distribución binomial</a>, que cuenta éxitos en ensayos independientes y nos servirá para entender el voto mayoritario.</p>
+<p>El mapa resume el recorrido.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+    D[Entrenamiento] --&gt; Q[¿Cómo se combinan&lt;br/&gt;los modelos?]
+    Q --&gt; F["En paralelo: bagging&lt;br/&gt;y Random Forest&lt;br/&gt;En secuencia: boosting&lt;br/&gt;Con metamodelo: stacking&lt;br/&gt;Con una regla: cascada"]
+    F --&gt; U[Puntuación&lt;br/&gt;combinada]
+    U --&gt; T[Umbral fijado con&lt;br/&gt;el entrenamiento]
+    T --&gt; E[Evaluación final&lt;br/&gt;en la prueba]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="por-qué-combinar-diversidad-e-independencia" class="level2" data-number="12.2">
+<h2 data-number="12.2" class="anchored" data-anchor-id="por-qué-combinar-diversidad-e-independencia"><span class="header-section-number">12.2</span> Por qué combinar: diversidad e independencia</h2>
+<p><strong>Intuición.</strong> Si varios expertos se equivocan en casos distintos, preguntar a todos y quedarse con la mayoría corrige muchos errores individuales. Si todos se equivocan en los mismos casos, preguntar a más no sirve de nada. Lo que aporta una combinación es la <strong>diversidad</strong> de sus errores.</p>
+<p><strong>Ejemplo con la binomial.</strong> Supongamos 25 clasificadores que aciertan cada uno con probabilidad 0,6 y que se equivocan de forma <strong>independiente</strong>. El número de aciertos en un caso sigue una <span class="math inline">\(\text{Binomial}(25,\ 0{,}6)\)</span>, y el voto mayoritario acierta si al menos 13 aciertan:</p>
+<p><span class="math display">\[
+P(X \ge 13) = \sum_{k=13}^{25} \binom{25}{k}\, 0{,}6^k\, 0{,}4^{25-k} \approx 0{,}846 .
+\]</span></p>
+<p>Con 11 clasificadores sería 0,753. El voto convierte clasificadores mediocres en uno bastante bueno.</p>
+<p><strong>El supuesto que casi nunca se cumple.</strong> El cálculo exige que los errores sean independientes. Los árboles de un bosque se entrenan con los mismos datos (remuestreados) y con las mismas variables, así que suelen equivocarse en los mismos casos: sus errores están <strong>correlacionados</strong>. Para la media de <span class="math inline">\(B\)</span> puntuaciones con varianza <span class="math inline">\(\sigma^2\)</span> y correlación <span class="math inline">\(\rho\)</span> entre cada par,</p>
+<p><span class="math display">\[
+\operatorname{Var}\!\left(\frac{1}{B}\sum_{b=1}^{B} f_b\right) = \rho\,\sigma^2 + \frac{1-\rho}{B}\,\sigma^2 .
+\]</span></p>
+<p>Al añadir modelos, solo desaparece el segundo término: el primero, <span class="math inline">\(\rho\,\sigma^2\)</span>, queda por mucho que crezca <span class="math inline">\(B\)</span>. Por eso las combinaciones buscan reducir la correlación entre sus modelos, y por eso una combinación mejora a un modelo inestable mucho más que a uno estable.</p>
+<p><strong>Formas de combinar.</strong> Las predicciones pueden combinarse por voto (cada modelo da una clase), por promedio de probabilidades o puntuaciones, por suma ponderada, con un <strong>metamodelo</strong> que aprende cómo combinarlas o con una <strong>regla de derivación</strong> que decide qué modelo responde a cada caso.</p>
+</section>
+<section id="bagging" class="level2" data-number="12.3">
+<h2 data-number="12.3" class="anchored" data-anchor-id="bagging"><span class="header-section-number">12.3</span> Bagging</h2>
+<p><strong>Intuición.</strong> Un árbol cambia mucho con los datos. Si entrenamos muchos árboles con versiones ligeramente distintas de los datos y promediamos, esa variación se compensa.</p>
+<p><strong>Cómo se entrena.</strong> <em>Bagging</em> (<em>bootstrap aggregating</em>) genera <span class="math inline">\(B\)</span> muestras bootstrap del entrenamiento: <span class="math inline">\(n\)</span> casos extraídos <strong>con reemplazamiento</strong>, igual que en la Parte 1. En cada una se ajusta un modelo, normalmente un árbol. Cada muestra deja fuera, en promedio, una proporción <span class="math inline">\((1 - 1/n)^n \approx e^{-1} \approx 0{,}37\)</span> de los casos (los casos <strong>fuera de la bolsa</strong>), que pueden usarse para estimar el error sin un conjunto aparte.</p>
+<p><strong>Qué se combina y cómo se decide.</strong> Para un caso nuevo, cada árbol da su probabilidad de la clase positiva; <code>scikit-learn</code> las <strong>promedia</strong>, y la decisión final compara esa media con un umbral.</p>
+<p><strong>Interpretación.</strong> <em>Bagging</em> reduce sobre todo la <strong>varianza</strong>: el promedio es más estable que cada árbol. No corrige el sesgo: si cada árbol es demasiado simple para captar un patrón, el promedio tampoco lo capta.</p>
+</section>
+<section id="random-forest" class="level2" data-number="12.4">
+<h2 data-number="12.4" class="anchored" data-anchor-id="random-forest"><span class="header-section-number">12.4</span> Random Forest</h2>
+<p><strong>Cómo se entrena.</strong> Un bosque aleatorio es <em>bagging</em> de árboles con un ingrediente más: en cada división, el árbol solo puede elegir entre un <strong>subconjunto aleatorio de variables</strong> (<code>max_features</code>, por ejemplo la raíz cuadrada del número de variables). Si una variable domina, en <em>bagging</em> todos los árboles empiezan preguntando por ella y se parecen mucho; en un bosque, muchos árboles no la tienen disponible en algunas divisiones y exploran otras.</p>
+<p><strong>Qué se combina y cómo se decide.</strong> Igual que en <em>bagging</em>: promedio de las probabilidades de los árboles y umbral.</p>
+<p><strong>Interpretación.</strong> El subconjunto de variables <strong>reduce la correlación</strong> <span class="math inline">\(\rho\)</span> entre árboles, a costa de que cada árbol sea algo peor. Funciona bien con pocos ajustes y es una referencia habitual. Con clases desequilibradas, <code>class_weight</code> cambia el peso de cada clase en cada árbol, y <code>"balanced_subsample"</code> lo recalcula en cada muestra bootstrap.</p>
+</section>
+<section id="boosting" class="level2" data-number="12.5">
+<h2 data-number="12.5" class="anchored" data-anchor-id="boosting"><span class="header-section-number">12.5</span> Boosting</h2>
+<p><strong>Intuición.</strong> En lugar de muchos modelos independientes, <em>boosting</em> construye una secuencia de modelos simples en la que <strong>cada uno se concentra en lo que los anteriores hacen mal</strong>.</p>
+<p><strong>Cómo se entrena.</strong> En el <em>gradient boosting</em>, el modelo empieza con una puntuación constante y añade árboles pequeños uno a uno. Cada árbol se ajusta a la dirección en que hay que corregir las puntuaciones actuales para reducir la pérdida (en clasificación, la pérdida logarítmica). Su contribución se multiplica por una <strong>tasa de aprendizaje</strong> <span class="math inline">\(\eta\)</span> pequeña:</p>
+<p><span class="math display">\[
+F_m(\mathbf{x}) = F_{m-1}(\mathbf{x}) + \eta\, h_m(\mathbf{x}) .
+\]</span></p>
+<p>AdaBoost, una variante anterior, consigue algo parecido aumentando el peso de los casos mal clasificados en cada paso.</p>
+<p><strong>Qué se combina y cómo se decide.</strong> Se <strong>suman</strong> las contribuciones de todos los árboles en una puntuación, que se convierte en probabilidad con la función logística; la decisión, de nuevo, aplica un umbral.</p>
+<p><strong>Interpretación.</strong> <em>Boosting</em> reduce sobre todo el <strong>sesgo</strong>: muchos árboles pequeños sumados captan relaciones que ninguno capta solo. A cambio, puede sobreajustar si se añaden demasiados árboles o si la tasa de aprendizaje es alta; el número de iteraciones, la profundidad y <span class="math inline">\(\eta\)</span> se eligen con validación cruzada. <code>HistGradientBoostingClassifier</code> es la implementación rápida de <code>scikit-learn</code>. Para leer con criterio un artículo que presenta un sistema de <em>boosting</em> (qué afirma, con qué se compara y qué puedes comprobar en la práctica de este módulo), consulta la <a href="../../apendices/lectura_critica.html">guía de lectura crítica</a>, aplicada al artículo de XGBoost.</p>
+</section>
+<section id="stacking" class="level2" data-number="12.6">
+<h2 data-number="12.6" class="anchored" data-anchor-id="stacking"><span class="header-section-number">12.6</span> Stacking</h2>
+<p><strong>Intuición.</strong> Si tenemos modelos de tipos distintos (lineales, de vecinos, de árboles), cada uno capta cosas diferentes. Un <em>stacking</em> (apilamiento) entrena un <strong>metamodelo</strong> que aprende cuánto fiarse de cada uno.</p>
+<p><strong>Cómo se entrena.</strong> En dos niveles:</p>
+<ol type="1">
+<li>Para cada modelo base, se obtienen <strong>predicciones fuera de pliegue</strong> del entrenamiento: se divide el entrenamiento en <span class="math inline">\(K\)</span> partes y la predicción de cada caso la hace un modelo ajustado sin ese caso.</li>
+<li>El metamodelo, a menudo una regresión logística, se entrena con esas predicciones como variables y la respuesta real como objetivo.</li>
+</ol>
+<p>Después, los modelos base se reajustan con todo el entrenamiento para predecir casos nuevos.</p>
+<p><strong>Por qué fuera de pliegue.</strong> Si el metamodelo aprendiera con las predicciones de modelos que ya han visto esos casos, vería que un modelo sobreajustado (un árbol profundo, un KNN que se predice a sí mismo) «acierta» casi siempre, y le daría todo el peso. En casos nuevos, ese modelo no acierta tanto. Las predicciones fuera de pliegue imitan lo que cada modelo hará con casos que no ha visto.</p>
+<p><strong>Qué se combina y cómo se decide.</strong> El metamodelo combina las probabilidades de los modelos base en una probabilidad final, a la que se aplica un umbral.</p>
+<p><strong>Interpretación.</strong> Si se quiere <strong>evaluar</strong> un <em>stacking</em> con validación cruzada, todo esto ocurre dentro de cada partición externa: las predicciones fuera de pliegue para el metamodelo se generan con una validación cruzada interna del entrenamiento de esa partición, y el preprocesamiento de cada modelo base se ajusta dentro de sus propios pliegues. <code>StackingClassifier</code> de <code>scikit-learn</code> lo hace así cuando se le pasan <code>Pipeline</code> como modelos base.</p>
+</section>
+<section id="combinación-en-cascada" class="level2" data-number="12.7">
+<h2 data-number="12.7" class="anchored" data-anchor-id="combinación-en-cascada"><span class="header-section-number">12.7</span> Combinación en cascada</h2>
+<p><strong>Intuición.</strong> No todos los casos necesitan el mismo esfuerzo. Una <strong>cascada</strong> usa un primer modelo, rápido o barato, para resolver los casos claros, y deriva solo los dudosos a un segundo modelo, más costoso.</p>
+<p><strong>Cómo se entrena.</strong> Se fija una <strong>regla de derivación</strong> sobre la puntuación del primer modelo, por ejemplo: «si la probabilidad es menor que <span class="math inline">\(u_1\)</span>, decidir <em>no grave</em>; si no, pasar el caso al segundo modelo». El umbral <span class="math inline">\(u_1\)</span> se elige con predicciones fuera de pliegue del entrenamiento, según cuántos positivos se acepta perder en el filtro. El segundo modelo se entrena con los casos de entrenamiento que la regla le derivaría, porque son los únicos que verá.</p>
+<p><strong>Qué se combina y cómo se decide.</strong> No se promedian predicciones: <strong>cada caso recibe la decisión de un solo modelo</strong>, el primero o el segundo, según la regla.</p>
+<p><strong>Interpretación.</strong> Una cascada puede ahorrar coste (el segundo modelo procesa menos casos) o especializar al segundo modelo en los casos difíciles. Pero introduce un error propio: un positivo que el primer modelo descarta <strong>ya no puede recuperarse</strong>, por bueno que sea el segundo. Cuántos casos se derivan y cuántos positivos se pierden en el filtro son parte del resultado y hay que informarlos.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th><em>Stacking</em></th>
+<th>Cascada</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Qué modelos ven cada caso</td>
+<td>Todos</td>
+<td>El primero; el segundo, solo los derivados</td>
+</tr>
+<tr class="even">
+<td>Cómo se combinan</td>
+<td>Un metamodelo pondera sus predicciones</td>
+<td>Una regla elige qué modelo decide</td>
+</tr>
+<tr class="odd">
+<td>Qué se aprende con predicciones fuera de pliegue</td>
+<td>El metamodelo</td>
+<td>El umbral de derivación</td>
+</tr>
+<tr class="even">
+<td>Error característico</td>
+<td>Sobreajuste del metamodelo si no se usan predicciones fuera de pliegue</td>
+<td>Positivos descartados en el filtro, sin posibilidad de recuperación</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="combinar-equilibrar-y-fijar-el-umbral-son-decisiones-distintas" class="level2" data-number="12.8">
+<h2 data-number="12.8" class="anchored" data-anchor-id="combinar-equilibrar-y-fijar-el-umbral-son-decisiones-distintas"><span class="header-section-number">12.8</span> Combinar, equilibrar y fijar el umbral son decisiones distintas</h2>
+<p>En el Módulo 2 tratamos el desequilibrio con pesos de clase, y en el Módulo 5 fijamos un umbral para alcanzar una sensibilidad. Al combinar modelos conviene no mezclar estos tres efectos:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Decisión</th>
+<th>Qué cambia</th>
+<th>Qué métrica lo refleja</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Combinar modelos</td>
+<td>El <strong>orden</strong> de los casos según su puntuación</td>
+<td>AP, AUC (independientes del umbral)</td>
+</tr>
+<tr class="even">
+<td>Pesos de clase o remuestreo</td>
+<td>La <strong>escala</strong> de las puntuaciones, y a veces algo el orden</td>
+<td>Sobre todo las métricas con umbral; la AP puede cambiar poco</td>
+</tr>
+<tr class="odd">
+<td>Umbral</td>
+<td>Qué puntuaciones se convierten en alarma</td>
+<td>Sensibilidad, precisión, exactitud; <strong>no</strong> la AP</td>
+</tr>
+</tbody>
+</table>
+<p>Por eso una mejora en una métrica no garantiza una mejora en las demás. Un bosque sin pesos de clase puede tener una AP parecida a la de uno con pesos y, sin embargo, no dar ninguna alarma con el umbral de 0,5, porque sus probabilidades rara vez lo superan. Bajar el umbral aumenta la sensibilidad y reduce la precisión sin cambiar la AP. Y una combinación puede mejorar la AP media en validación sin cambiar casi nada en la sensibilidad con un umbral dado. Al comparar, conviene cambiar <strong>un solo elemento cada vez</strong>.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Ideas clave
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Una combinación ayuda cuando sus modelos se equivocan en casos distintos; la correlación entre sus errores limita la mejora.</li>
+<li>El voto mayoritario de clasificadores independientes mejora según la binomial, pero los árboles de un bosque no son independientes.</li>
+<li><em>Bagging</em> promedia árboles entrenados con muestras bootstrap y reduce la varianza; Random Forest añade un subconjunto aleatorio de variables en cada división para reducir la correlación.</li>
+<li><em>Boosting</em> suma árboles pequeños que corrigen los errores de los anteriores y reduce el sesgo; la tasa de aprendizaje y el número de árboles controlan el sobreajuste.</li>
+<li><em>Stacking</em> entrena un metamodelo con predicciones fuera de pliegue de modelos distintos; para evaluarlo, todo se repite dentro de cada partición externa.</li>
+<li>Una cascada decide cada caso con un solo modelo según una regla de derivación; los positivos descartados por el primer modelo no se recuperan.</li>
+<li>Combinar cambia el orden de las puntuaciones; los pesos de clase, su escala; el umbral, las decisiones. Cada efecto se mide con métricas distintas.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="autoevaluación" class="level2" data-number="12.9">
+<h2 data-number="12.9" class="anchored" data-anchor-id="autoevaluación"><span class="header-section-number">12.9</span> Autoevaluación</h2>
+<div class="eb-cuestionario">
+<div class="eb-cuestionario-ayuda">
+<p>Intenta responder cada pregunta antes de desplegar la respuesta.</p>
+</div>
+<div class="eb-pregunta" data-correcta="b">
+<p><strong>1.</strong> Con 25 clasificadores independientes que aciertan con probabilidad 0,6, el voto mayoritario acierta un 85 % de las veces. Un bosque de 25 árboles con una exactitud individual parecida mejora mucho menos. ¿Por qué?</p>
+<ol type="a">
+<li>Porque un bosque no usa el voto mayoritario.</li>
+<li>Porque los árboles se entrenan con los mismos datos remuestreados y suelen equivocarse en los mismos casos: sus errores no son independientes.</li>
+<li>Porque 25 árboles son demasiado pocos para la binomial.</li>
+<li>Porque la binomial solo se aplica a variables continuas.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: b.</span> El cálculo binomial supone ensayos independientes. Los errores de los árboles están correlacionados, y la varianza de su media conserva un término <span class="math inline">\(\rho\,\sigma^2\)</span> que no baja al añadir árboles. Random Forest reduce esa correlación con el subconjunto aleatorio de variables, pero no la elimina.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="d">
+<p><strong>2.</strong> En un <em>stacking</em>, entrenas el metamodelo con las predicciones que los modelos base hacen sobre los mismos casos con los que se ajustaron. ¿Qué problema aparece?</p>
+<ol type="a">
+<li>Ninguno: el metamodelo aprende de las mejores predicciones disponibles.</li>
+<li>El metamodelo no puede ajustarse porque las predicciones están en otra escala.</li>
+<li>Los modelos base dejan de ser diversos.</li>
+<li>Los modelos que sobreajustan parecen casi perfectos en esas predicciones, el metamodelo les da demasiado peso y la combinación falla con casos nuevos.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: d.</span> Un modelo que ha memorizado el entrenamiento predice muy bien esos mismos casos, aunque no generalice. Con predicciones fuera de pliegue, cada caso se predice con un modelo que no lo vio, igual que ocurrirá con casos nuevos, y el metamodelo aprende cuánto fiarse de cada modelo en esas condiciones.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="a">
+<p><strong>3.</strong> En una cascada, el primer modelo descarta como «no grave» un accidente que en realidad fue grave. ¿Qué ocurre con ese caso?</p>
+<ol type="a">
+<li>Queda como falso negativo: el segundo modelo nunca lo ve, así que no puede corregirlo.</li>
+<li>El segundo modelo lo revisa y lo corrige.</li>
+<li>El metamodelo combina las dos predicciones y lo recupera.</li>
+<li>Se cuenta como un caso derivado.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: a.</span> En una cascada, cada caso recibe la decisión de un solo modelo. Los positivos que la regla de derivación deja en el primer modelo con la decisión negativa se pierden definitivamente. Por eso la regla se fija con datos de entrenamiento, aceptando de forma explícita cuántos positivos puede perder el filtro.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="c">
+<p><strong>4.</strong> Bajas el umbral de un bosque aleatorio de 0,5 a 0,2. ¿Qué esperas?</p>
+<ol type="a">
+<li>Que la AP aumente, porque se detectan más positivos.</li>
+<li>Que la sensibilidad baje y la precisión suba.</li>
+<li>Que la AP no cambie, la sensibilidad suba y la precisión tienda a bajar.</li>
+<li>Que cambie el orden de los casos según su puntuación.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: c.</span> La AP resume todos los umbrales a la vez y solo depende del orden de las puntuaciones, que el umbral no altera. Con un umbral más bajo, más casos se convierten en alarma: se detectan más positivos y, en general, una proporción mayor de las alarmas es falsa.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="b">
+<p><strong>5.</strong> Un bosque con <code>class_weight="balanced"</code> y otro sin pesos tienen una AP parecida en validación, pero con el umbral de 0,5 el segundo no da ninguna alarma. ¿Cómo se explica?</p>
+<ol type="a">
+<li>El bosque sin pesos está mal entrenado.</li>
+<li>Los pesos de clase cambian sobre todo la escala de las probabilidades: sin pesos, las probabilidades de grave rara vez superan 0,5, aunque el orden de los casos sea parecido.</li>
+<li>La AP está mal calculada en uno de los dos.</li>
+<li>Los pesos de clase cambian la prevalencia de los datos de prueba.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: b.</span> Con un 7 % de positivos, un bosque sin pesos estima probabilidades bajas para casi todos los casos, también para los graves. Ordenarlos es otra cosa: la AP depende del orden, que puede ser parecido. El efecto de los pesos se ve en las métricas con umbral, y un umbral fijado con el entrenamiento puede lograr lo mismo sin pesos.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="cierre" class="level2" data-number="12.10">
+<h2 data-number="12.10" class="anchored" data-anchor-id="cierre"><span class="header-section-number">12.10</span> Cierre</h2>
+<p>Ya sabes cómo combinan predicciones <em>bagging</em>, Random Forest, <em>boosting</em>, <em>stacking</em> y una cascada, qué supuesto hay detrás del voto mayoritario y cómo separar el efecto de combinar del de equilibrar las clases o mover el umbral. En la <a href="../../notebooks/06_combinacion_modelos/practica.html">práctica</a> comparamos un árbol, <em>bagging</em>, dos bosques, <em>boosting</em> y un <em>stacking</em> con las mismas particiones del conjunto sintético de accidentes, fijamos de antemano el criterio de selección y el umbral, evaluamos el procedimiento elegido en la prueba y probamos una cascada de dos modelos.</p>
+<p>Con este módulo se completan las herramientas del curso. Lo que queda es usarlas juntas: el <a href="../../notebooks/07_proyecto_integrador/practica.html">proyecto integrador</a> recorre un caso completo, de la preparación de los datos a la comparación y evaluación de modelos, interpretando cada resultado con sus límites.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Navegación del libro (F5.2). Se carga al final de cada página desde
+   _quarto.yml (format.html.include-after-body). Solo complementa el menú
+   lateral nativo de Quarto; no cambia su estructura ni su plegado.
+
+   1. Teclado: Quarto genera las cabeceras de grupo («4 Inferencia») como
+      enlaces sin href, que no reciben el foco. Se convierten en botones
+      accesibles (tabindex, role, aria-controls) que se activan con Intro o
+      Espacio; el plegado lo sigue haciendo Bootstrap (data-bs-toggle). La
+      flecha duplicada queda fuera del orden de tabulación.
+   2. Pie de página «anterior / siguiente»: como el menú usa etiquetas cortas
+      («Práctica»), se les antepone el grupo: «4 Inferencia · Práctica». */
+function mejorarNavegacion() {
+  "use strict";
+  var sidebar = document.getElementById("quarto-sidebar");
+  if (!sidebar) return;
+
+  sidebar.querySelectorAll(".sidebar-item-section > .sidebar-item-container").forEach(function (box) {
+    var label = box.querySelector("a.sidebar-item-text[data-bs-toggle='collapse']");
+    var toggle = box.querySelector("a.sidebar-item-toggle");
+    if (!label) return;
+    var target = (label.getAttribute("data-bs-target") || "").replace("#", "");
+    label.setAttribute("role", "button");
+    label.setAttribute("tabindex", "0");
+    if (target) label.setAttribute("aria-controls", target);
+    label.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        label.click();
+      }
+    });
+    if (toggle) {
+      toggle.setAttribute("tabindex", "-1");
+      toggle.setAttribute("aria-hidden", "true");
+      toggle.removeAttribute("role");
+    }
+  });
+
+  document.querySelectorAll(".nav-page a.pagination-link").forEach(function (link) {
+    var match = Array.prototype.find.call(sidebar.querySelectorAll("a.sidebar-link[href]"), function (a) {
+      return a.href === link.href;
+    });
+    var section = match && match.closest(".sidebar-item-section");
+    var group = section && section.querySelector(":scope > .sidebar-item-container .menu-text");
+    var title = link.querySelector(".chapter-title");
+    if (!group || !title) return;
+    var nombre = group.cloneNode(true);
+    nombre.querySelectorAll(".eb-menu-count").forEach(function (n) { n.remove(); }); // contador de F5.3
+    var full = nombre.textContent.trim() + " · " + title.textContent.trim();
+    title.textContent = full;
+    link.setAttribute("aria-label", full);
+  });
+}
+
+// El pie «anterior / siguiente» se escribe después de este script: esperar al DOM completo.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mejorarNavegacion);
+} else {
+  mejorarNavegacion();
+}
+
+/* F5.3: cuestionarios y progreso. Un único archivo compartido
+   (assets/curso.js, copiado como recurso en _quarto.yml) que se carga desde
+   la raíz del libro con la ruta relativa que Quarto publica en
+   <meta name="quarto:offset">. */
+(function () {
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var script = document.createElement("script");
+  script.src = (meta ? meta.getAttribute("content") : "./") + "assets/curso.js";
+  document.body.appendChild(script);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Código desplazable","output":"Salida desplazable"};
+  </script>
+<nav class="page-navigation" aria-label="Página">
+  <div class="nav-page nav-page-previous">
+      <a href="../../notebooks/05_modelos_supervisados/practica.html" class="pagination-link" aria-label="Práctica">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../notebooks/06_combinacion_modelos/practica.html" class="pagination-link" aria-label="Práctica">
+        <span class="nav-page-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Práctica</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>

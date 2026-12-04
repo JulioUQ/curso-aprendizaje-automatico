@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>9&nbsp; Práctica: Agrupamiento – Aprendizaje Automático</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../notebooks/05_modelos_supervisados/teoria.html" rel="next">
+<link href="../../notebooks/04_agrupamiento/teoria.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-39cbe70d8ad49dd0f8de25287be8b35c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Saltar al contenido principal</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Barra de herramientas">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Hilo de Ariadna"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/04_agrupamiento/teoria.html">4&nbsp;Agrupamiento</a></li><li class="breadcrumb-item"><a href="../../notebooks/04_agrupamiento/practica.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Sitio web">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../../index.html" class="sidebar-logo-link">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: dos grupos de puntos separados por una frontera de decisión" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: dos grupos de puntos separados por una frontera de decisión" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Aprendizaje Automático</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/JulioUQ/curso-aprendizaje-automatico" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Inicio</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">1&nbsp;Fundamentos del aprendizaje automático</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_aprendizaje/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_aprendizaje/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">2&nbsp;Preparación de datos</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_preparacion_datos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_preparacion_datos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">3&nbsp;Reducción de dimensionalidad</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_reduccion_dimensionalidad/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_reduccion_dimensionalidad/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">4&nbsp;Agrupamiento</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_agrupamiento/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_agrupamiento/practica.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">5&nbsp;Modelos supervisados</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_modelos_supervisados/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_modelos_supervisados/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">6&nbsp;Combinación de modelos</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_combinacion_modelos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_combinacion_modelos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Proyecto integrador</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/07_proyecto_integrador/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Gravedad en accidentes sintéticos</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Apéndices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/que_modelo_usar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">¿Qué modelo usar?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/lectura_critica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Lectura crítica</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/notacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Notación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/glosario.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Glosario</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#tres-escenarios-sintéticos" id="toc-tres-escenarios-sintéticos" class="nav-link active" data-scroll-target="#tres-escenarios-sintéticos"><span class="header-section-number">9.1</span> Tres escenarios sintéticos</a></li>
+  <li><a href="#k-means-elegir-el-número-de-grupos" id="toc-k-means-elegir-el-número-de-grupos" class="nav-link" data-scroll-target="#k-means-elegir-el-número-de-grupos"><span class="header-section-number">9.2</span> k-means: elegir el número de grupos</a></li>
+  <li><a href="#cuatro-métodos-sobre-los-mismos-puntos" id="toc-cuatro-métodos-sobre-los-mismos-puntos" class="nav-link" data-scroll-target="#cuatro-métodos-sobre-los-mismos-puntos"><span class="header-section-number">9.3</span> Cuatro métodos sobre los mismos puntos</a></li>
+  <li><a href="#comparar-siluetas-sobre-los-mismos-puntos" id="toc-comparar-siluetas-sobre-los-mismos-puntos" class="nav-link" data-scroll-target="#comparar-siluetas-sobre-los-mismos-puntos"><span class="header-section-number">9.4</span> Comparar siluetas sobre los mismos puntos</a></li>
+  <li><a href="#el-dendrograma" id="toc-el-dendrograma" class="nav-link" data-scroll-target="#el-dendrograma"><span class="header-section-number">9.5</span> El dendrograma</a></li>
+  <li><a href="#datos-sin-estructura-grupos-que-no-existen" id="toc-datos-sin-estructura-grupos-que-no-existen" class="nav-link" data-scroll-target="#datos-sin-estructura-grupos-que-no-existen"><span class="header-section-number">9.6</span> Datos sin estructura: grupos que no existen</a></li>
+  <li><a href="#agrupar-descripciones-de-recetas-con-tf-idf" id="toc-agrupar-descripciones-de-recetas-con-tf-idf" class="nav-link" data-scroll-target="#agrupar-descripciones-de-recetas-con-tf-idf"><span class="header-section-number">9.7</span> Agrupar descripciones de recetas con TF-IDF</a></li>
+  <li><a href="#conclusiones" id="toc-conclusiones" class="nav-link" data-scroll-target="#conclusiones"><span class="header-section-number">9.8</span> Conclusiones</a></li>
+  <li><a href="#ejercicios-propuestos" id="toc-ejercicios-propuestos" class="nav-link" data-scroll-target="#ejercicios-propuestos"><span class="header-section-number">9.9</span> Ejercicios propuestos</a></li>
+  <li><a href="#soluciones" id="toc-soluciones" class="nav-link" data-scroll-target="#soluciones"><span class="header-section-number">9.10</span> Soluciones</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Hilo de Ariadna"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/04_agrupamiento/teoria.html">4&nbsp;Agrupamiento</a></li><li class="breadcrumb-item"><a href="../../notebooks/04_agrupamiento/practica.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica: Agrupamiento</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Aplicamos los conceptos de la <a href="../../notebooks/04_agrupamiento/teoria.html">teoría del módulo</a> en dos partes:</p>
+<ol type="1">
+<li>Comparamos k-means, el agrupamiento jerárquico, DBSCAN y HDBSCAN sobre tres escenarios sintéticos: nubes compactas de distinta dispersión, dos lunas con puntos de ruido y datos sin ninguna estructura.</li>
+<li>Para cada resultado, informamos del número de grupos, sus tamaños, el ruido y la silueta, y vemos por qué la silueta y el ANOVA no bastan para validar unos grupos.</li>
+<li>Agrupamos un pequeño corpus de descripciones de recetas representadas con TF-IDF e interpretamos los grupos por su vocabulario.</li>
+</ol>
+<div class="callout callout-style-simple callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Advertencia</span>Datos sintéticos y corpus de demostración
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Los puntos de los tres escenarios se generan en el propio cuaderno con semillas fijas. El generador sabe a qué nube pertenece cada punto, pero esa información no se usa para agrupar: solo la incorporamos <strong>después</strong> de ajustar cada método, como referencia que en datos reales no existiría.</p>
+<p>Las 36 descripciones de recetas son textos breves redactados para este curso. Son material de demostración: sirven para ver cómo funciona TF-IDF, no para estudiar recetas reales.</p>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Ejecutar este cuaderno
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>El cuaderno no lee ningún archivo: genera los datos sintéticos y contiene el corpus de recetas. No necesita conexión ni la librería del curso.</p>
+<ul>
+<li><strong>En tu ordenador:</strong> con una copia local del repositorio del curso, crea un entorno con Python 3.12 o superior, instala las dependencias con <code>pip install -r requirements.txt</code> desde la raíz y abre este cuaderno con Jupyter. Puedes copiarlo a cualquier carpeta.</li>
+<li><strong>En Google Colab:</strong> entra en <a href="https://colab.research.google.com">colab.research.google.com</a>, elige <em>Archivo › Subir cuaderno</em> y sube este archivo. No hace falta subir nada más.</li>
+</ul>
+<p>Los enlaces directos para abrir el cuaderno en Colab y en GitHub se añadirán cuando esté publicado en la rama principal del <a href="https://github.com/JulioUQ/curso-aprendizaje-automatico">repositorio del curso</a>.</p>
+<p>La celda siguiente solo actúa en Google Colab: comprueba que <code>scikit-learn</code> incluye <code>HDBSCAN</code> (desde la versión 1.3) y, si no, lo actualiza. En tu ordenador no hace nada.</p>
+</div>
+</div>
+<div id="59bd189c" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solo en Google Colab: comprueba que scikit-learn incluye HDBSCAN (versión 1.3 o posterior).</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># En otro entorno no hace nada.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">"google.colab"</span> <span class="kw">in</span> sys.modules:</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> subprocess</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> sklearn.cluster</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="bu">hasattr</span>(sklearn.cluster, <span class="st">"HDBSCAN"</span>):</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        subprocess.run([sys.executable, <span class="st">"-m"</span>, <span class="st">"pip"</span>, <span class="st">"install"</span>, <span class="st">"-q"</span>, <span class="st">"-U"</span>, <span class="st">"scikit-learn"</span>], check<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Se ha actualizado scikit-learn. Reinicia la sesión (Entorno de ejecución › Reiniciar sesión)."</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="106514b6" class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> time</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> itertools <span class="im">import</span> combinations</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.cluster.hierarchy <span class="im">import</span> dendrogram, linkage</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> f_oneway</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.cluster <span class="im">import</span> DBSCAN, HDBSCAN, AgglomerativeClustering, KMeans</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.datasets <span class="im">import</span> make_blobs, make_moons</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> TruncatedSVD</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.feature_extraction.text <span class="im">import</span> TfidfVectorizer</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> adjusted_rand_score, silhouette_score</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> NearestNeighbors</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>sns.set_theme(style<span class="op">=</span><span class="st">"whitegrid"</span>)</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>plt.rcParams[<span class="st">"figure.figsize"</span>] <span class="op">=</span> (<span class="dv">8</span>, <span class="fl">4.5</span>)  <span class="co"># tamaño común de las figuras de una sola gráfica</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>SEED <span class="op">=</span> <span class="dv">42</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>inicio_cuaderno <span class="op">=</span> time.perf_counter()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="tres-escenarios-sintéticos" class="level2" data-number="9.1">
+<h2 data-number="9.1" class="anchored" data-anchor-id="tres-escenarios-sintéticos"><span class="header-section-number">9.1</span> Tres escenarios sintéticos</h2>
+<p>Generamos tres conjuntos de puntos en dos dimensiones, para poder dibujarlos:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Escenario</th>
+<th>Puntos</th>
+<th>Cómo se generan</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A. Nubes compactas</td>
+<td>500</td>
+<td>Tres nubes gaussianas de 250, 150 y 100 puntos con dispersiones distintas (desviaciones típicas 1,2, 0,4 y 0,6)</td>
+</tr>
+<tr class="even">
+<td>B. Dos lunas con ruido</td>
+<td>420</td>
+<td>Dos semicírculos entrelazados de 200 puntos cada uno, más 20 puntos repartidos al azar por el rectángulo que los contiene</td>
+</tr>
+<tr class="odd">
+<td>C. Sin estructura</td>
+<td>400</td>
+<td>Puntos uniformes en un cuadrado: no hay grupos que encontrar</td>
+</tr>
+</tbody>
+</table>
+<p>Dentro de cada escenario, todos los métodos reciben los mismos puntos con el mismo preprocesamiento: estandarizamos las dos coordenadas. Guardamos aparte la referencia del generador (<code>referencia</code>), que no se usará para ajustar.</p>
+<div id="7a9ecfbc" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(SEED)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>X_a, ref_a <span class="op">=</span> make_blobs(n_samples<span class="op">=</span>[<span class="dv">250</span>, <span class="dv">150</span>, <span class="dv">100</span>], centers<span class="op">=</span>[[<span class="dv">0</span>, <span class="dv">0</span>], [<span class="dv">4</span>, <span class="dv">0</span>], [<span class="dv">2</span>, <span class="dv">5</span>]],</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>                        cluster_std<span class="op">=</span>[<span class="fl">1.2</span>, <span class="fl">0.4</span>, <span class="fl">0.6</span>], random_state<span class="op">=</span>SEED)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>X_b, ref_b <span class="op">=</span> make_moons(n_samples<span class="op">=</span><span class="dv">400</span>, noise<span class="op">=</span><span class="fl">0.07</span>, random_state<span class="op">=</span>SEED)</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>puntos_ruido <span class="op">=</span> rng.uniform([<span class="op">-</span><span class="fl">1.5</span>, <span class="op">-</span><span class="fl">1.0</span>], [<span class="fl">2.5</span>, <span class="fl">1.5</span>], size<span class="op">=</span>(<span class="dv">20</span>, <span class="dv">2</span>))</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>X_b <span class="op">=</span> np.vstack([X_b, puntos_ruido])</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>ref_b <span class="op">=</span> np.r_[ref_b, np.full(<span class="dv">20</span>, <span class="op">-</span><span class="dv">1</span>)]  <span class="co"># -1: puntos de ruido del generador</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>X_c <span class="op">=</span> rng.uniform(<span class="dv">0</span>, <span class="dv">1</span>, size<span class="op">=</span>(<span class="dv">400</span>, <span class="dv">2</span>))</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>ref_c <span class="op">=</span> np.zeros(<span class="dv">400</span>, dtype<span class="op">=</span><span class="bu">int</span>)       <span class="co"># un único «grupo»: no hay estructura</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>escenarios <span class="op">=</span> {<span class="st">"A. Nubes compactas"</span>: X_a, <span class="st">"B. Dos lunas con ruido"</span>: X_b, <span class="st">"C. Sin estructura"</span>: X_c}</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>referencia <span class="op">=</span> {<span class="st">"A. Nubes compactas"</span>: ref_a, <span class="st">"B. Dos lunas con ruido"</span>: ref_b, <span class="st">"C. Sin estructura"</span>: ref_c}</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>Z <span class="op">=</span> {nombre: StandardScaler().fit_transform(X) <span class="cf">for</span> nombre, X <span class="kw">in</span> escenarios.items()}</span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> nombre, datos <span class="kw">in</span> Z.items():</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>datos<span class="sc">.</span>shape[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> puntos × </span><span class="sc">{</span>datos<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> variables (estandarizadas)"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>A. Nubes compactas: 500 puntos × 2 variables (estandarizadas)
+B. Dos lunas con ruido: 420 puntos × 2 variables (estandarizadas)
+C. Sin estructura: 400 puntos × 2 variables (estandarizadas)</code></pre>
+</div>
+</div>
+<div id="b2bcc13d" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="dv">4</span>))</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, (nombre, datos) <span class="kw">in</span> <span class="bu">zip</span>(axs, Z.items()):</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    ax.scatter(datos[:, <span class="dv">0</span>], datos[:, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">8</span>, color<span class="op">=</span><span class="st">"0.45"</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span>nombre, xlabel<span class="op">=</span><span class="st">"Variable 1 (estandarizada)"</span>, ylabel<span class="op">=</span><span class="st">"Variable 2 (estandarizada)"</span>)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"Los tres escenarios antes de agrupar"</span>)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-5-output-1.png" class="img-fluid figure-img" alt="Tres diagramas de dispersión en gris, sin colores de grupo. A: tres nubes, una grande y dispersa abajo a la izquierda, una pequeña y muy densa abajo a la derecha y otra pequeña arriba. B: dos arcos entrelazados en forma de luna, uno abierto hacia abajo y otro hacia arriba, con una veintena de puntos sueltos alrededor. C: puntos repartidos de manera uniforme por un cuadrado, sin agrupaciones visibles."></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="k-means-elegir-el-número-de-grupos" class="level2" data-number="9.2">
+<h2 data-number="9.2" class="anchored" data-anchor-id="k-means-elegir-el-número-de-grupos"><span class="header-section-number">9.2</span> k-means: elegir el número de grupos</h2>
+<p>k-means necesita <span class="math inline">\(k\)</span> antes de empezar. En el escenario A ajustamos k-means con <span class="math inline">\(k\)</span> de 2 a 8 (10 inicializaciones, semilla 42) y miramos dos indicadores: la inercia (gráfico del codo) y la silueta media.</p>
+<div id="f631a1fd" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>valores_k <span class="op">=</span> <span class="bu">range</span>(<span class="dv">2</span>, <span class="dv">9</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>modelos_k <span class="op">=</span> [KMeans(n_clusters<span class="op">=</span>k, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span>SEED).fit(Z[<span class="st">"A. Nubes compactas"</span>]) <span class="cf">for</span> k <span class="kw">in</span> valores_k]</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>inercias <span class="op">=</span> [m.inertia_ <span class="cf">for</span> m <span class="kw">in</span> modelos_k]</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>siluetas_k <span class="op">=</span> [silhouette_score(Z[<span class="st">"A. Nubes compactas"</span>], m.labels_) <span class="cf">for</span> m <span class="kw">in</span> modelos_k]</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">11</span>, <span class="dv">4</span>))</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].plot(<span class="bu">list</span>(valores_k), inercias, marker<span class="op">=</span><span class="st">"o"</span>, color<span class="op">=</span><span class="st">"#1f4fb8"</span>)</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">0</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Gráfico del codo"</span>, xlabel<span class="op">=</span><span class="st">"Número de grupos, k"</span>, ylabel<span class="op">=</span><span class="st">"Inercia"</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">1</span>].plot(<span class="bu">list</span>(valores_k), siluetas_k, marker<span class="op">=</span><span class="st">"o"</span>, color<span class="op">=</span><span class="st">"#0d7a74"</span>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>axs[<span class="dv">1</span>].<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Silueta media"</span>, xlabel<span class="op">=</span><span class="st">"Número de grupos, k"</span>, ylabel<span class="op">=</span><span class="st">"Silueta"</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"k-means en el escenario A"</span>)</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.DataFrame({<span class="st">"inercia"</span>: inercias, <span class="st">"silueta"</span>: siluetas_k}, index<span class="op">=</span>pd.Index(valores_k, name<span class="op">=</span><span class="st">"k"</span>)).<span class="bu">round</span>(<span class="dv">3</span>).T)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-6-output-1.png" class="img-fluid figure-img" alt="Dos gráficos para k de 2 a 8 en el escenario A. A la izquierda, la inercia baja de forma pronunciada de k igual a 2 a k igual a 3 y después desciende despacio, con un codo en k igual a 3. A la derecha, la silueta media es máxima en k igual a 3, 0,66; con 2 grupos es 0,48 y de 4 a 8 queda entre 0,45 y 0,56."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>k              2        3        4       5       6       7       8
+inercia  542.607  165.938  120.613  91.153  76.710  68.833  63.673
+silueta    0.475    0.657    0.549   0.563   0.542   0.541   0.448</code></pre>
+</div>
+</div>
+<p>La inercia cae de 543 a 166 al pasar de 2 a 3 grupos y después baja despacio: el codo está en <span class="math inline">\(k = 3\)</span>. La silueta coincide: es máxima con <span class="math inline">\(k = 3\)</span> (0,657) y baja con más grupos. En este escenario, construido con tres nubes, los dos indicadores señalan lo mismo; no siempre ocurre, y en datos reales el codo suele ser mucho menos nítido.</p>
+</section>
+<section id="cuatro-métodos-sobre-los-mismos-puntos" class="level2" data-number="9.3">
+<h2 data-number="9.3" class="anchored" data-anchor-id="cuatro-métodos-sobre-los-mismos-puntos"><span class="header-section-number">9.3</span> Cuatro métodos sobre los mismos puntos</h2>
+<p>Aplicamos a cada escenario estos métodos, con los mismos parámetros en los tres escenarios salvo el número de grupos:</p>
+<ol type="1">
+<li><strong>k-means:</strong> <span class="math inline">\(k\)</span> = 3 en A (por el codo y la silueta), 2 en B (dos formas visibles) y 3 en C (sin ningún criterio: no hay grupos); 10 inicializaciones, semilla 42.</li>
+<li><strong>Jerárquico con enlace de Ward</strong>, con el mismo número de grupos.</li>
+<li><strong>Jerárquico con enlace simple</strong>, con el mismo número de grupos.</li>
+<li><strong>DBSCAN</strong> con <code>eps=0.3</code> y <code>min_samples=10</code> (en unidades estandarizadas).</li>
+<li><strong>HDBSCAN</strong> con <code>min_cluster_size=15</code> y <code>min_samples</code> sin indicar, de modo que toma el mismo valor, 15. Pasamos <code>copy=True</code> de forma explícita: en <code>scikit-learn</code> 1.9 el valor por defecto de ese parámetro va a cambiar y el método avisa si no se indica; con datos como estos no altera el resultado.</li>
+</ol>
+<p>Para resumir cada resultado definimos una función que cuenta los grupos (sin el ruido, etiqueta <span class="math inline">\(-1\)</span>), sus tamaños, la proporción de ruido y la silueta. Si quedan menos de dos grupos, la silueta <strong>no se puede calcular</strong> y lo indicamos así. Si hay ruido, la silueta se calcula sin él y la columna «cobertura» dice qué proporción de puntos entra en el cálculo.</p>
+<div id="03283f1f" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>K <span class="op">=</span> {<span class="st">"A. Nubes compactas"</span>: <span class="dv">3</span>, <span class="st">"B. Dos lunas con ruido"</span>: <span class="dv">2</span>, <span class="st">"C. Sin estructura"</span>: <span class="dv">3</span>}</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> metodos(k):</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>        <span class="st">"k-means"</span>: KMeans(n_clusters<span class="op">=</span>k, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span>SEED),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Ward"</span>: AgglomerativeClustering(n_clusters<span class="op">=</span>k, linkage<span class="op">=</span><span class="st">"ward"</span>),</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>        <span class="st">"Enlace simple"</span>: AgglomerativeClustering(n_clusters<span class="op">=</span>k, linkage<span class="op">=</span><span class="st">"single"</span>),</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        <span class="st">"DBSCAN"</span>: DBSCAN(eps<span class="op">=</span><span class="fl">0.3</span>, min_samples<span class="op">=</span><span class="dv">10</span>),</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>        <span class="st">"HDBSCAN"</span>: HDBSCAN(min_cluster_size<span class="op">=</span><span class="dv">15</span>, copy<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> resumir(etiquetas, datos):</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Grupos, tamaños, ruido, cobertura y silueta (sin el ruido; NaN si no es calculable)</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    en_grupo <span class="op">=</span> etiquetas <span class="op">!=</span> <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    grupos <span class="op">=</span> np.unique(etiquetas[en_grupo])</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    tamanos <span class="op">=</span> <span class="bu">sorted</span>(np.bincount(etiquetas[en_grupo]).tolist(), reverse<span class="op">=</span><span class="va">True</span>) <span class="cf">if</span> en_grupo.<span class="bu">any</span>() <span class="cf">else</span> []</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    calculable <span class="op">=</span> <span class="dv">2</span> <span class="op">&lt;=</span> <span class="bu">len</span>(grupos) <span class="op">&lt;</span> en_grupo.<span class="bu">sum</span>()</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    silueta <span class="op">=</span> silhouette_score(datos[en_grupo], etiquetas[en_grupo]) <span class="cf">if</span> calculable <span class="cf">else</span> np.nan</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"grupos"</span>: <span class="bu">len</span>(grupos), <span class="st">"tamaños"</span>: tamanos, <span class="st">"ruido"</span>: <span class="dv">1</span> <span class="op">-</span> en_grupo.mean(),</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>            <span class="st">"cobertura"</span>: en_grupo.mean(), <span class="st">"silueta"</span>: silueta}</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>etiquetas <span class="op">=</span> {}</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>filas <span class="op">=</span> []</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> escenario, datos <span class="kw">in</span> Z.items():</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> metodo, modelo <span class="kw">in</span> metodos(K[escenario]).items():</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>        etiquetas[escenario, metodo] <span class="op">=</span> modelo.fit_predict(datos)</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>        filas.append({<span class="st">"escenario"</span>: escenario, <span class="st">"método"</span>: metodo, <span class="op">**</span>resumir(etiquetas[escenario, metodo], datos)})</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>tabla <span class="op">=</span> pd.DataFrame(filas).set_index([<span class="st">"escenario"</span>, <span class="st">"método"</span>])</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>tabla.style.<span class="bu">format</span>({<span class="st">"ruido"</span>: <span class="st">"</span><span class="sc">{:.1%}</span><span class="st">"</span>, <span class="st">"cobertura"</span>: <span class="st">"</span><span class="sc">{:.1%}</span><span class="st">"</span>, <span class="st">"silueta"</span>: <span class="st">"</span><span class="sc">{:.3f}</span><span class="st">"</span>}, na_rep<span class="op">=</span><span class="st">"no calculable"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<style type="text/css">
+</style>
+
+<table id="T_7bc1f" class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th class="blank" data-quarto-table-cell-role="th">&nbsp;</th>
+<th class="blank level0" data-quarto-table-cell-role="th">&nbsp;</th>
+<th id="T_7bc1f_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">grupos</th>
+<th id="T_7bc1f_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">tamaños</th>
+<th id="T_7bc1f_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">ruido</th>
+<th id="T_7bc1f_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">cobertura</th>
+<th id="T_7bc1f_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">silueta</th>
+</tr>
+<tr class="even">
+<th class="index_name level0" data-quarto-table-cell-role="th">escenario</th>
+<th class="index_name level1" data-quarto-table-cell-role="th">método</th>
+<th class="blank col0" data-quarto-table-cell-role="th">&nbsp;</th>
+<th class="blank col1" data-quarto-table-cell-role="th">&nbsp;</th>
+<th class="blank col2" data-quarto-table-cell-role="th">&nbsp;</th>
+<th class="blank col3" data-quarto-table-cell-role="th">&nbsp;</th>
+<th class="blank col4" data-quarto-table-cell-role="th">&nbsp;</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th rowspan="5" id="T_7bc1f_level0_row0" class="row_heading level0 row0" data-quarto-table-cell-role="th">A. Nubes compactas</th>
+<th id="T_7bc1f_level1_row0" class="row_heading level1 row0" data-quarto-table-cell-role="th">k-means</th>
+<td id="T_7bc1f_row0_col0" class="data row0 col0">3</td>
+<td id="T_7bc1f_row0_col1" class="data row0 col1">[227, 171, 102]</td>
+<td id="T_7bc1f_row0_col2" class="data row0 col2">0.0%</td>
+<td id="T_7bc1f_row0_col3" class="data row0 col3">100.0%</td>
+<td id="T_7bc1f_row0_col4" class="data row0 col4">0.657</td>
+</tr>
+<tr class="even">
+<th id="T_7bc1f_level1_row1" class="row_heading level1 row1" data-quarto-table-cell-role="th">Ward</th>
+<td id="T_7bc1f_row1_col0" class="data row1 col0">3</td>
+<td id="T_7bc1f_row1_col1" class="data row1 col1">[246, 153, 101]</td>
+<td id="T_7bc1f_row1_col2" class="data row1 col2">0.0%</td>
+<td id="T_7bc1f_row1_col3" class="data row1 col3">100.0%</td>
+<td id="T_7bc1f_row1_col4" class="data row1 col4">0.650</td>
+</tr>
+<tr class="odd">
+<th id="T_7bc1f_level1_row2" class="row_heading level1 row2" data-quarto-table-cell-role="th">Enlace simple</th>
+<td id="T_7bc1f_row2_col0" class="data row2 col0">3</td>
+<td id="T_7bc1f_row2_col1" class="data row2 col1">[398, 101, 1]</td>
+<td id="T_7bc1f_row2_col2" class="data row2 col2">0.0%</td>
+<td id="T_7bc1f_row2_col3" class="data row2 col3">100.0%</td>
+<td id="T_7bc1f_row2_col4" class="data row2 col4">0.404</td>
+</tr>
+<tr class="even">
+<th id="T_7bc1f_level1_row3" class="row_heading level1 row3" data-quarto-table-cell-role="th">DBSCAN</th>
+<td id="T_7bc1f_row3_col0" class="data row3 col0">3</td>
+<td id="T_7bc1f_row3_col1" class="data row3 col1">[218, 153, 100]</td>
+<td id="T_7bc1f_row3_col2" class="data row3 col2">5.8%</td>
+<td id="T_7bc1f_row3_col3" class="data row3 col3">94.2%</td>
+<td id="T_7bc1f_row3_col4" class="data row3 col4">0.696</td>
+</tr>
+<tr class="odd">
+<th id="T_7bc1f_level1_row4" class="row_heading level1 row4" data-quarto-table-cell-role="th">HDBSCAN</th>
+<td id="T_7bc1f_row4_col0" class="data row4 col0">3</td>
+<td id="T_7bc1f_row4_col1" class="data row4 col1">[198, 151, 101]</td>
+<td id="T_7bc1f_row4_col2" class="data row4 col2">10.0%</td>
+<td id="T_7bc1f_row4_col3" class="data row4 col3">90.0%</td>
+<td id="T_7bc1f_row4_col4" class="data row4 col4">0.722</td>
+</tr>
+<tr class="even">
+<th rowspan="5" id="T_7bc1f_level0_row5" class="row_heading level0 row5" data-quarto-table-cell-role="th">B. Dos lunas con ruido</th>
+<th id="T_7bc1f_level1_row5" class="row_heading level1 row5" data-quarto-table-cell-role="th">k-means</th>
+<td id="T_7bc1f_row5_col0" class="data row5 col0">2</td>
+<td id="T_7bc1f_row5_col1" class="data row5 col1">[210, 210]</td>
+<td id="T_7bc1f_row5_col2" class="data row5 col2">0.0%</td>
+<td id="T_7bc1f_row5_col3" class="data row5 col3">100.0%</td>
+<td id="T_7bc1f_row5_col4" class="data row5 col4">0.482</td>
+</tr>
+<tr class="odd">
+<th id="T_7bc1f_level1_row6" class="row_heading level1 row6" data-quarto-table-cell-role="th">Ward</th>
+<td id="T_7bc1f_row6_col0" class="data row6 col0">2</td>
+<td id="T_7bc1f_row6_col1" class="data row6 col1">[250, 170]</td>
+<td id="T_7bc1f_row6_col2" class="data row6 col2">0.0%</td>
+<td id="T_7bc1f_row6_col3" class="data row6 col3">100.0%</td>
+<td id="T_7bc1f_row6_col4" class="data row6 col4">0.439</td>
+</tr>
+<tr class="even">
+<th id="T_7bc1f_level1_row7" class="row_heading level1 row7" data-quarto-table-cell-role="th">Enlace simple</th>
+<td id="T_7bc1f_row7_col0" class="data row7 col0">2</td>
+<td id="T_7bc1f_row7_col1" class="data row7 col1">[419, 1]</td>
+<td id="T_7bc1f_row7_col2" class="data row7 col2">0.0%</td>
+<td id="T_7bc1f_row7_col3" class="data row7 col3">100.0%</td>
+<td id="T_7bc1f_row7_col4" class="data row7 col4">0.387</td>
+</tr>
+<tr class="odd">
+<th id="T_7bc1f_level1_row8" class="row_heading level1 row8" data-quarto-table-cell-role="th">DBSCAN</th>
+<td id="T_7bc1f_row8_col0" class="data row8 col0">2</td>
+<td id="T_7bc1f_row8_col1" class="data row8 col1">[206, 203]</td>
+<td id="T_7bc1f_row8_col2" class="data row8 col2">2.6%</td>
+<td id="T_7bc1f_row8_col3" class="data row8 col3">97.4%</td>
+<td id="T_7bc1f_row8_col4" class="data row8 col4">0.379</td>
+</tr>
+<tr class="even">
+<th id="T_7bc1f_level1_row9" class="row_heading level1 row9" data-quarto-table-cell-role="th">HDBSCAN</th>
+<td id="T_7bc1f_row9_col0" class="data row9 col0">2</td>
+<td id="T_7bc1f_row9_col1" class="data row9 col1">[207, 203]</td>
+<td id="T_7bc1f_row9_col2" class="data row9 col2">2.4%</td>
+<td id="T_7bc1f_row9_col3" class="data row9 col3">97.6%</td>
+<td id="T_7bc1f_row9_col4" class="data row9 col4">0.378</td>
+</tr>
+<tr class="odd">
+<th rowspan="5" id="T_7bc1f_level0_row10" class="row_heading level0 row10" data-quarto-table-cell-role="th">C. Sin estructura</th>
+<th id="T_7bc1f_level1_row10" class="row_heading level1 row10" data-quarto-table-cell-role="th">k-means</th>
+<td id="T_7bc1f_row10_col0" class="data row10 col0">3</td>
+<td id="T_7bc1f_row10_col1" class="data row10 col1">[145, 135, 120]</td>
+<td id="T_7bc1f_row10_col2" class="data row10 col2">0.0%</td>
+<td id="T_7bc1f_row10_col3" class="data row10 col3">100.0%</td>
+<td id="T_7bc1f_row10_col4" class="data row10 col4">0.380</td>
+</tr>
+<tr class="even">
+<th id="T_7bc1f_level1_row11" class="row_heading level1 row11" data-quarto-table-cell-role="th">Ward</th>
+<td id="T_7bc1f_row11_col0" class="data row11 col0">3</td>
+<td id="T_7bc1f_row11_col1" class="data row11 col1">[154, 137, 109]</td>
+<td id="T_7bc1f_row11_col2" class="data row11 col2">0.0%</td>
+<td id="T_7bc1f_row11_col3" class="data row11 col3">100.0%</td>
+<td id="T_7bc1f_row11_col4" class="data row11 col4">0.360</td>
+</tr>
+<tr class="odd">
+<th id="T_7bc1f_level1_row12" class="row_heading level1 row12" data-quarto-table-cell-role="th">Enlace simple</th>
+<td id="T_7bc1f_row12_col0" class="data row12 col0">3</td>
+<td id="T_7bc1f_row12_col1" class="data row12 col1">[397, 2, 1]</td>
+<td id="T_7bc1f_row12_col2" class="data row12 col2">0.0%</td>
+<td id="T_7bc1f_row12_col3" class="data row12 col3">100.0%</td>
+<td id="T_7bc1f_row12_col4" class="data row12 col4">0.163</td>
+</tr>
+<tr class="even">
+<th id="T_7bc1f_level1_row13" class="row_heading level1 row13" data-quarto-table-cell-role="th">DBSCAN</th>
+<td id="T_7bc1f_row13_col0" class="data row13 col0">4</td>
+<td id="T_7bc1f_row13_col1" class="data row13 col1">[228, 48, 43, 42]</td>
+<td id="T_7bc1f_row13_col2" class="data row13 col2">9.8%</td>
+<td id="T_7bc1f_row13_col3" class="data row13 col3">90.2%</td>
+<td id="T_7bc1f_row13_col4" class="data row13 col4">0.312</td>
+</tr>
+<tr class="odd">
+<th id="T_7bc1f_level1_row14" class="row_heading level1 row14" data-quarto-table-cell-role="th">HDBSCAN</th>
+<td id="T_7bc1f_row14_col0" class="data row14 col0">3</td>
+<td id="T_7bc1f_row14_col1" class="data row14 col1">[120, 59, 30]</td>
+<td id="T_7bc1f_row14_col2" class="data row14 col2">47.8%</td>
+<td id="T_7bc1f_row14_col3" class="data row14 col3">52.2%</td>
+<td id="T_7bc1f_row14_col4" class="data row14 col4">0.394</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div id="b40926bc" class="cell" data-execution_count="7">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>COLORES <span class="op">=</span> [<span class="st">"#1f4fb8"</span>, <span class="st">"#e69f00"</span>, <span class="st">"#0d7a74"</span>, <span class="st">"#c0392b"</span>, <span class="st">"#7b4fa0"</span>, <span class="st">"#8c6d31"</span>]</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dibujar_grupos(ax, datos, etiq, titulo<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    ruido <span class="op">=</span> etiq <span class="op">==</span> <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> g <span class="kw">in</span> np.unique(etiq[<span class="op">~</span>ruido]):</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>        sel <span class="op">=</span> etiq <span class="op">==</span> g</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>        ax.scatter(datos[sel, <span class="dv">0</span>], datos[sel, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">7</span>, color<span class="op">=</span>COLORES[g <span class="op">%</span> <span class="bu">len</span>(COLORES)])</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    ax.scatter(datos[ruido, <span class="dv">0</span>], datos[ruido, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">12</span>, marker<span class="op">=</span><span class="st">"x"</span>, color<span class="op">=</span><span class="st">"black"</span>, linewidths<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> titulo:</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>        ax.set_title(titulo, fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    ax.set_xticks([])</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    ax.set_yticks([])</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>nombres_metodos <span class="op">=</span> <span class="bu">list</span>(metodos(<span class="dv">2</span>))</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">3</span>, <span class="dv">5</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">7.5</span>))</span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> fila, (escenario, datos) <span class="kw">in</span> <span class="bu">zip</span>(axs, Z.items()):</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> ax, metodo <span class="kw">in</span> <span class="bu">zip</span>(fila, nombres_metodos):</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>        dibujar_grupos(ax, datos, etiquetas[escenario, metodo], metodo <span class="cf">if</span> escenario.startswith(<span class="st">"A"</span>) <span class="cf">else</span> <span class="va">None</span>)</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    fila[<span class="dv">0</span>].set_ylabel(escenario.split(<span class="st">". "</span>)[<span class="dv">1</span>], fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">"Grupos encontrados por cada método (cruces negras: ruido)"</span>)</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-8-output-1.png" class="img-fluid figure-img" alt="Cuadrícula de 15 diagramas: filas para los escenarios A, B y C y columnas para k-means, Ward, enlace simple, DBSCAN y HDBSCAN; cada punto lleva el color de su grupo y el ruido aparece como pequeñas cruces negras. En A, k-means, Ward, DBSCAN y HDBSCAN separan las tres nubes, y los dos últimos marcan como ruido puntos del borde de la nube dispersa; el enlace simple junta dos nubes en un grupo y deja un punto suelto como tercer grupo. En B, k-means y Ward cortan las lunas con una línea casi recta y cada grupo mezcla trozos de las dos; el enlace simple deja casi todo en un grupo; DBSCAN y HDBSCAN siguen la forma de cada luna y marcan como ruido los puntos sueltos más alejados. En C, k-means y Ward dividen el cuadrado en tres regiones; el enlace simple deja casi todo en un grupo; DBSCAN forma un grupo grande y tres pequeños, y HDBSCAN tres grupos con casi la mitad de los puntos como ruido."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Leemos la figura y la tabla por escenarios:</p>
+<ul>
+<li><strong>A. Nubes compactas.</strong> k-means, Ward, DBSCAN y HDBSCAN encuentran las tres nubes. k-means asigna a la nube densa de la derecha algunos puntos del borde de la nube dispersa: busca grupos de dispersión parecida y la frontera queda a medio camino entre los centros. DBSCAN y HDBSCAN marcan como ruido el 5,8 % y el 10 % de los puntos, casi todos del borde de la nube dispersa. El <strong>enlace simple</strong> une la nube dispersa con la densa, porque hay puntos intermedios que hacen de puente, y dedica el tercer grupo a un único punto aislado (tamaños 398, 101 y 1).</li>
+<li><strong>B. Dos lunas con ruido.</strong> k-means y Ward cortan las lunas con una frontera casi recta: cada grupo mezcla un trozo de cada luna. DBSCAN y HDBSCAN siguen la forma de las lunas (206 y 203 puntos, 207 y 203) y marcan como ruido 11 y 10 puntos: 10 y 9 de ellos son puntos sueltos del generador. Los demás puntos sueltos caen cerca de alguna luna y se incorporan a ella, algo que ningún método de densidad puede distinguir. El enlace simple, que en teoría puede seguir formas curvas, falla por culpa de esos puntos sueltos: encadena las dos lunas y deja un solo punto en el segundo grupo.</li>
+<li><strong>C. Sin estructura.</strong> k-means y Ward reparten el cuadrado en tres regiones de tamaño parecido, como se les ha pedido. DBSCAN forma un grupo grande y tres pequeños en zonas algo más densas por azar. HDBSCAN encuentra tres grupos, pero deja como ruido el 47,8 % de los puntos.</li>
+</ul>
+<p>Fíjate en la columna de la silueta. En C, k-means obtiene 0,380 en datos sin ningún grupo real, y HDBSCAN obtiene 0,394 con solo la mitad de los puntos. En B, k-means (0,482) supera a DBSCAN (0,379) aunque es DBSCAN el que recupera las lunas. Y en A, HDBSCAN tiene la silueta más alta (0,722), pero calculada sin el 10 % de puntos más difíciles. La sección siguiente compara las siluetas sobre los mismos puntos.</p>
+</section>
+<section id="comparar-siluetas-sobre-los-mismos-puntos" class="level2" data-number="9.4">
+<h2 data-number="9.4" class="anchored" data-anchor-id="comparar-siluetas-sobre-los-mismos-puntos"><span class="header-section-number">9.4</span> Comparar siluetas sobre los mismos puntos</h2>
+<p>La tabla anterior calcula la silueta de DBSCAN y HDBSCAN sin sus puntos de ruido, y la del resto con todos los puntos: son conjuntos distintos y no deben usarse para ordenar los métodos. Para compararlos, calculamos la silueta de todos los métodos sobre el <strong>subconjunto común</strong>: los puntos que ni DBSCAN ni HDBSCAN marcan como ruido.</p>
+<p>Añadimos también, ahora que todos los métodos están ajustados, la referencia del generador. El <strong>índice de Rand ajustado</strong> (ARI) mide cuánto coincide cada agrupamiento con ella: 1 es coincidencia perfecta y 0 la que se esperaría al azar. Lo calculamos con todos los puntos, tratando el ruido como una categoría más. Recuerda que esta referencia solo existe porque los datos son sintéticos.</p>
+<div id="640db11d" class="cell" data-execution_count="8">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>filas <span class="op">=</span> []</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> escenario <span class="kw">in</span> [<span class="st">"A. Nubes compactas"</span>, <span class="st">"B. Dos lunas con ruido"</span>]:</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    datos <span class="op">=</span> Z[escenario]</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    comun <span class="op">=</span> (etiquetas[escenario, <span class="st">"DBSCAN"</span>] <span class="op">!=</span> <span class="op">-</span><span class="dv">1</span>) <span class="op">&amp;</span> (etiquetas[escenario, <span class="st">"HDBSCAN"</span>] <span class="op">!=</span> <span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> metodo <span class="kw">in</span> nombres_metodos:</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        etiq <span class="op">=</span> etiquetas[escenario, metodo]</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>        en_comun <span class="op">=</span> etiq[comun]</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        sil_comun <span class="op">=</span> (silhouette_score(datos[comun], en_comun)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>                     <span class="cf">if</span> <span class="dv">2</span> <span class="op">&lt;=</span> <span class="bu">len</span>(np.unique(en_comun)) <span class="op">&lt;</span> comun.<span class="bu">sum</span>() <span class="cf">else</span> np.nan)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        filas.append({<span class="st">"escenario"</span>: escenario, <span class="st">"método"</span>: metodo,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>                      <span class="st">"silueta (tabla anterior)"</span>: tabla.loc[(escenario, metodo), <span class="st">"silueta"</span>],</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>                      <span class="st">"puntos comunes"</span>: <span class="bu">int</span>(comun.<span class="bu">sum</span>()),</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>                      <span class="st">"silueta en el subconjunto común"</span>: sil_comun,</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>                      <span class="st">"ARI con la referencia"</span>: adjusted_rand_score(referencia[escenario], etiq)})</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>comparacion <span class="op">=</span> pd.DataFrame(filas).set_index([<span class="st">"escenario"</span>, <span class="st">"método"</span>])</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>comparacion.style.<span class="bu">format</span>(precision<span class="op">=</span><span class="dv">3</span>, na_rep<span class="op">=</span><span class="st">"no calculable"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<style type="text/css">
+</style>
+
+<table id="T_49896" class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th class="blank" data-quarto-table-cell-role="th">&nbsp;</th>
+<th class="blank level0" data-quarto-table-cell-role="th">&nbsp;</th>
+<th id="T_49896_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">silueta (tabla anterior)</th>
+<th id="T_49896_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">puntos comunes</th>
+<th id="T_49896_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">silueta en el subconjunto común</th>
+<th id="T_49896_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">ARI con la referencia</th>
+</tr>
+<tr class="even">
+<th class="index_name level0" data-quarto-table-cell-role="th">escenario</th>
+<th class="index_name level1" data-quarto-table-cell-role="th">método</th>
+<th class="blank col0" data-quarto-table-cell-role="th">&nbsp;</th>
+<th class="blank col1" data-quarto-table-cell-role="th">&nbsp;</th>
+<th class="blank col2" data-quarto-table-cell-role="th">&nbsp;</th>
+<th class="blank col3" data-quarto-table-cell-role="th">&nbsp;</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th rowspan="5" id="T_49896_level0_row0" class="row_heading level0 row0" data-quarto-table-cell-role="th">A. Nubes compactas</th>
+<th id="T_49896_level1_row0" class="row_heading level1 row0" data-quarto-table-cell-role="th">k-means</th>
+<td id="T_49896_row0_col0" class="data row0 col0">0.657</td>
+<td id="T_49896_row0_col1" class="data row0 col1">449</td>
+<td id="T_49896_row0_col2" class="data row0 col2">0.719</td>
+<td id="T_49896_row0_col3" class="data row0 col3">0.852</td>
+</tr>
+<tr class="even">
+<th id="T_49896_level1_row1" class="row_heading level1 row1" data-quarto-table-cell-role="th">Ward</th>
+<td id="T_49896_row1_col0" class="data row1 col0">0.650</td>
+<td id="T_49896_row1_col1" class="data row1 col1">449</td>
+<td id="T_49896_row1_col2" class="data row1 col2">0.722</td>
+<td id="T_49896_row1_col3" class="data row1 col3">0.974</td>
+</tr>
+<tr class="odd">
+<th id="T_49896_level1_row2" class="row_heading level1 row2" data-quarto-table-cell-role="th">Enlace simple</th>
+<td id="T_49896_row2_col0" class="data row2 col0">0.404</td>
+<td id="T_49896_row2_col1" class="data row2 col1">449</td>
+<td id="T_49896_row2_col2" class="data row2 col2">0.540</td>
+<td id="T_49896_row2_col3" class="data row2 col3">0.441</td>
+</tr>
+<tr class="even">
+<th id="T_49896_level1_row3" class="row_heading level1 row3" data-quarto-table-cell-role="th">DBSCAN</th>
+<td id="T_49896_row3_col0" class="data row3 col0">0.696</td>
+<td id="T_49896_row3_col1" class="data row3 col1">449</td>
+<td id="T_49896_row3_col2" class="data row3 col2">0.722</td>
+<td id="T_49896_row3_col3" class="data row3 col3">0.864</td>
+</tr>
+<tr class="odd">
+<th id="T_49896_level1_row4" class="row_heading level1 row4" data-quarto-table-cell-role="th">HDBSCAN</th>
+<td id="T_49896_row4_col0" class="data row4 col0">0.722</td>
+<td id="T_49896_row4_col1" class="data row4 col1">449</td>
+<td id="T_49896_row4_col2" class="data row4 col2">0.723</td>
+<td id="T_49896_row4_col3" class="data row4 col3">0.811</td>
+</tr>
+<tr class="even">
+<th rowspan="5" id="T_49896_level0_row5" class="row_heading level0 row5" data-quarto-table-cell-role="th">B. Dos lunas con ruido</th>
+<th id="T_49896_level1_row5" class="row_heading level1 row5" data-quarto-table-cell-role="th">k-means</th>
+<td id="T_49896_row5_col0" class="data row5 col0">0.482</td>
+<td id="T_49896_row5_col1" class="data row5 col1">409</td>
+<td id="T_49896_row5_col2" class="data row5 col2">0.494</td>
+<td id="T_49896_row5_col3" class="data row5 col3">0.430</td>
+</tr>
+<tr class="odd">
+<th id="T_49896_level1_row6" class="row_heading level1 row6" data-quarto-table-cell-role="th">Ward</th>
+<td id="T_49896_row6_col0" class="data row6 col0">0.439</td>
+<td id="T_49896_row6_col1" class="data row6 col1">409</td>
+<td id="T_49896_row6_col2" class="data row6 col2">0.449</td>
+<td id="T_49896_row6_col3" class="data row6 col3">0.586</td>
+</tr>
+<tr class="even">
+<th id="T_49896_level1_row7" class="row_heading level1 row7" data-quarto-table-cell-role="th">Enlace simple</th>
+<td id="T_49896_row7_col0" class="data row7 col0">0.387</td>
+<td id="T_49896_row7_col1" class="data row7 col1">409</td>
+<td id="T_49896_row7_col2" class="data row7 col2">no calculable</td>
+<td id="T_49896_row7_col3" class="data row7 col3">0.007</td>
+</tr>
+<tr class="odd">
+<th id="T_49896_level1_row8" class="row_heading level1 row8" data-quarto-table-cell-role="th">DBSCAN</th>
+<td id="T_49896_row8_col0" class="data row8 col0">0.379</td>
+<td id="T_49896_row8_col1" class="data row8 col1">409</td>
+<td id="T_49896_row8_col2" class="data row8 col2">0.379</td>
+<td id="T_49896_row8_col3" class="data row8 col3">0.947</td>
+</tr>
+<tr class="even">
+<th id="T_49896_level1_row9" class="row_heading level1 row9" data-quarto-table-cell-role="th">HDBSCAN</th>
+<td id="T_49896_row9_col0" class="data row9 col0">0.378</td>
+<td id="T_49896_row9_col1" class="data row9 col1">409</td>
+<td id="T_49896_row9_col2" class="data row9 col2">0.379</td>
+<td id="T_49896_row9_col3" class="data row9 col3">0.942</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>En el escenario A, el subconjunto común tiene 449 de los 500 puntos. Sobre él, k-means, Ward, DBSCAN y HDBSCAN obtienen prácticamente la misma silueta (entre 0,719 y 0,723): la ventaja aparente de HDBSCAN en la tabla anterior se debía a que había dejado fuera los puntos difíciles, no a que agrupara mejor. Por eso dos siluetas calculadas sobre puntos distintos no sirven para ordenar métodos.</p>
+<p>En el escenario B, incluso sobre los mismos 409 puntos, k-means (0,494) supera a DBSCAN y HDBSCAN (0,379), y sin embargo su ARI con la referencia es 0,430, frente a 0,947 y 0,942. La silueta premia los grupos compactos, y los semicírculos que dibuja k-means lo son más que las lunas. El enlace simple no tiene silueta calculable en el subconjunto común: su segundo grupo era un punto que queda fuera, y dentro solo queda un grupo.</p>
+<p>El ARI de A también tiene su lectura: Ward (0,974) es el que más se acerca a la referencia; HDBSCAN (0,811) queda por debajo porque el ARI cuenta su ruido como una categoría que la referencia no tiene. Ningún indicador resume por sí solo la calidad de un agrupamiento.</p>
+</section>
+<section id="el-dendrograma" class="level2" data-number="9.5">
+<h2 data-number="9.5" class="anchored" data-anchor-id="el-dendrograma"><span class="header-section-number">9.5</span> El dendrograma</h2>
+<p>El agrupamiento jerárquico construye una jerarquía completa. Con cientos de puntos, el dendrograma completo es ilegible, así que lo <strong>truncamos</strong>: mostramos solo las 25 últimas uniones; cada hoja indica entre paréntesis cuántos puntos agrupa. Calculamos la jerarquía con <code>scipy</code> (la misma que usa <code>AgglomerativeClustering</code>) para el escenario A con el enlace de Ward y para el B con el enlace simple. La línea discontinua marca el corte que da el número de grupos usado arriba.</p>
+<div id="15a3d7b9" class="cell" data-execution_count="9">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> altura_corte(enlaces, k):</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Punto medio entre la unión que deja k grupos y la que deja k - 1</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    alturas <span class="op">=</span> enlaces[:, <span class="dv">2</span>]</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (alturas[<span class="op">-</span>k] <span class="op">+</span> alturas[<span class="op">-</span>(k <span class="op">-</span> <span class="dv">1</span>)]) <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">4.5</span>))</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, escenario, metodo <span class="kw">in</span> <span class="bu">zip</span>(axs, [<span class="st">"A. Nubes compactas"</span>, <span class="st">"B. Dos lunas con ruido"</span>], [<span class="st">"ward"</span>, <span class="st">"single"</span>]):</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    enlaces <span class="op">=</span> linkage(Z[escenario], method<span class="op">=</span>metodo)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    dendrogram(enlaces, truncate_mode<span class="op">=</span><span class="st">"lastp"</span>, p<span class="op">=</span><span class="dv">25</span>, ax<span class="op">=</span>ax, color_threshold<span class="op">=</span><span class="dv">0</span>,</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>               above_threshold_color<span class="op">=</span><span class="st">"#1f4fb8"</span>, leaf_font_size<span class="op">=</span><span class="dv">7</span>)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    ax.axhline(altura_corte(enlaces, K[escenario]), color<span class="op">=</span><span class="st">"#c0392b"</span>, linestyle<span class="op">=</span><span class="st">"--"</span>,</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>               label<span class="op">=</span><span class="ss">f"Corte en </span><span class="sc">{</span>K[escenario]<span class="sc">}</span><span class="ss"> grupos"</span>)</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    nombre_enlace <span class="op">=</span> <span class="st">"Ward"</span> <span class="cf">if</span> metodo <span class="op">==</span> <span class="st">"ward"</span> <span class="cf">else</span> <span class="st">"enlace simple"</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>escenario<span class="sc">}</span><span class="ss">: </span><span class="sc">{</span>nombre_enlace<span class="sc">}</span><span class="ss">"</span>, xlabel<span class="op">=</span><span class="st">"Puntos o grupos (entre paréntesis, tamaño)"</span>,</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>           ylabel<span class="op">=</span><span class="st">"Distancia de unión"</span>)</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    ax.legend(loc<span class="op">=</span><span class="st">"upper right"</span>)</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-10-output-1.png" class="img-fluid figure-img" alt="Dos dendrogramas truncados a 25 hojas. A la izquierda, escenario A con enlace de Ward: tres ramas se unen a alturas bajas y las dos últimas uniones ocurren mucho más arriba, de modo que la línea discontinua del corte en tres grupos atraviesa un tramo vertical largo. A la derecha, escenario B con enlace simple: las uniones se suceden a alturas bajas y parecidas, la última une un punto aislado con todo lo demás y la línea del corte en dos grupos cae muy cerca de las uniones anteriores, sin un tramo largo que la justifique."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>En el dendrograma de A, las uniones dentro de cada nube ocurren por debajo de una distancia de 10, y las dos últimas, que juntan las nubes, por encima de 27. El corte en tres grupos cae en un tramo vertical muy largo: hay que subir mucho para la siguiente unión, señal de grupos bien separados.</p>
+<p>En el de B con enlace simple, las uniones se suceden a alturas parecidas, entre 0,2 y 1,1, sin ningún salto claro. La última unión, a 1,08, añade un único punto aislado (la hoja 411) a todo lo demás, y por eso el corte en dos grupos lo separa a él solo. Es el encadenamiento: con enlace simple basta una sucesión de puntos cercanos para unir regiones que, a simple vista, son distintas. Un dendrograma sin un tramo largo no ofrece un corte natural.</p>
+</section>
+<section id="datos-sin-estructura-grupos-que-no-existen" class="level2" data-number="9.6">
+<h2 data-number="9.6" class="anchored" data-anchor-id="datos-sin-estructura-grupos-que-no-existen"><span class="header-section-number">9.6</span> Datos sin estructura: grupos que no existen</h2>
+<p>En el escenario C no hay grupos. Veamos qué devuelven los métodos de densidad al variar su parámetro principal, y qué ocurre con la silueta cuando hay un solo grupo o todo es ruido.</p>
+<div id="3c7f711a" class="cell" data-execution_count="10">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>variantes <span class="op">=</span> {</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"DBSCAN, eps=0.3"</span>: DBSCAN(eps<span class="op">=</span><span class="fl">0.3</span>, min_samples<span class="op">=</span><span class="dv">10</span>),</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"DBSCAN, eps=0.4"</span>: DBSCAN(eps<span class="op">=</span><span class="fl">0.4</span>, min_samples<span class="op">=</span><span class="dv">10</span>),</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"DBSCAN, eps=0.5"</span>: DBSCAN(eps<span class="op">=</span><span class="fl">0.5</span>, min_samples<span class="op">=</span><span class="dv">10</span>),</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"HDBSCAN, min_cluster_size=15"</span>: HDBSCAN(min_cluster_size<span class="op">=</span><span class="dv">15</span>, copy<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"HDBSCAN, min_cluster_size=30"</span>: HDBSCAN(min_cluster_size<span class="op">=</span><span class="dv">30</span>, copy<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"HDBSCAN, min_cluster_size=50"</span>: HDBSCAN(min_cluster_size<span class="op">=</span><span class="dv">50</span>, copy<span class="op">=</span><span class="va">True</span>),</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>sin_estructura <span class="op">=</span> pd.DataFrame({nombre: resumir(modelo.fit_predict(Z[<span class="st">"C. Sin estructura"</span>]), Z[<span class="st">"C. Sin estructura"</span>])</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>                               <span class="cf">for</span> nombre, modelo <span class="kw">in</span> variantes.items()}).T</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>sin_estructura.style.<span class="bu">format</span>({<span class="st">"ruido"</span>: <span class="st">"</span><span class="sc">{:.1%}</span><span class="st">"</span>, <span class="st">"cobertura"</span>: <span class="st">"</span><span class="sc">{:.1%}</span><span class="st">"</span>, <span class="st">"silueta"</span>: <span class="st">"</span><span class="sc">{:.3f}</span><span class="st">"</span>}, na_rep<span class="op">=</span><span class="st">"no calculable"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="10">
+<style type="text/css">
+</style>
+
+<table id="T_5c550" class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th class="blank level0" data-quarto-table-cell-role="th">&nbsp;</th>
+<th id="T_5c550_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">grupos</th>
+<th id="T_5c550_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">tamaños</th>
+<th id="T_5c550_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">ruido</th>
+<th id="T_5c550_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">cobertura</th>
+<th id="T_5c550_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">silueta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th id="T_5c550_level0_row0" class="row_heading level0 row0" data-quarto-table-cell-role="th">DBSCAN, eps=0.3</th>
+<td id="T_5c550_row0_col0" class="data row0 col0">4</td>
+<td id="T_5c550_row0_col1" class="data row0 col1">[228, 48, 43, 42]</td>
+<td id="T_5c550_row0_col2" class="data row0 col2">9.8%</td>
+<td id="T_5c550_row0_col3" class="data row0 col3">90.2%</td>
+<td id="T_5c550_row0_col4" class="data row0 col4">0.312</td>
+</tr>
+<tr class="even">
+<th id="T_5c550_level0_row1" class="row_heading level0 row1" data-quarto-table-cell-role="th">DBSCAN, eps=0.4</th>
+<td id="T_5c550_row1_col0" class="data row1 col0">1</td>
+<td id="T_5c550_row1_col1" class="data row1 col1">[397]</td>
+<td id="T_5c550_row1_col2" class="data row1 col2">0.7%</td>
+<td id="T_5c550_row1_col3" class="data row1 col3">99.2%</td>
+<td id="T_5c550_row1_col4" class="data row1 col4">no calculable</td>
+</tr>
+<tr class="odd">
+<th id="T_5c550_level0_row2" class="row_heading level0 row2" data-quarto-table-cell-role="th">DBSCAN, eps=0.5</th>
+<td id="T_5c550_row2_col0" class="data row2 col0">1</td>
+<td id="T_5c550_row2_col1" class="data row2 col1">[400]</td>
+<td id="T_5c550_row2_col2" class="data row2 col2">0.0%</td>
+<td id="T_5c550_row2_col3" class="data row2 col3">100.0%</td>
+<td id="T_5c550_row2_col4" class="data row2 col4">no calculable</td>
+</tr>
+<tr class="even">
+<th id="T_5c550_level0_row3" class="row_heading level0 row3" data-quarto-table-cell-role="th">HDBSCAN, min_cluster_size=15</th>
+<td id="T_5c550_row3_col0" class="data row3 col0">3</td>
+<td id="T_5c550_row3_col1" class="data row3 col1">[120, 59, 30]</td>
+<td id="T_5c550_row3_col2" class="data row3 col2">47.8%</td>
+<td id="T_5c550_row3_col3" class="data row3 col3">52.2%</td>
+<td id="T_5c550_row3_col4" class="data row3 col4">0.394</td>
+</tr>
+<tr class="odd">
+<th id="T_5c550_level0_row4" class="row_heading level0 row4" data-quarto-table-cell-role="th">HDBSCAN, min_cluster_size=30</th>
+<td id="T_5c550_row4_col0" class="data row4 col0">2</td>
+<td id="T_5c550_row4_col1" class="data row4 col1">[65, 50]</td>
+<td id="T_5c550_row4_col2" class="data row4 col2">71.2%</td>
+<td id="T_5c550_row4_col3" class="data row4 col3">28.7%</td>
+<td id="T_5c550_row4_col4" class="data row4 col4">0.470</td>
+</tr>
+<tr class="even">
+<th id="T_5c550_level0_row5" class="row_heading level0 row5" data-quarto-table-cell-role="th">HDBSCAN, min_cluster_size=50</th>
+<td id="T_5c550_row5_col0" class="data row5 col0">0</td>
+<td id="T_5c550_row5_col1" class="data row5 col1">[]</td>
+<td id="T_5c550_row5_col2" class="data row5 col2">100.0%</td>
+<td id="T_5c550_row5_col3" class="data row5 col3">0.0%</td>
+<td id="T_5c550_row5_col4" class="data row5 col4">no calculable</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>En datos sin estructura, el resultado depende por completo de los parámetros:</p>
+<ul>
+<li><strong>DBSCAN</strong> con <code>eps=0.3</code> forma cuatro grupos y deja un 9,8 % de ruido; con <code>eps=0.4</code>, un solo grupo con el 99,2 % de los puntos; con <code>eps=0.5</code>, un único grupo con todos.</li>
+<li><strong>HDBSCAN</strong> con <code>min_cluster_size=15</code> forma tres grupos; con 30, dos grupos que cubren solo el 28,7 % de los puntos, con una silueta de 0,470; con 50, no encuentra ninguno y marca <strong>todo como ruido</strong>.</li>
+</ul>
+<p>Cuando queda un único grupo o ningún grupo, la silueta <strong>no se puede calcular</strong>, porque no hay un «grupo más cercano» con el que comparar. La tabla lo dice así, en lugar de poner un 0 que podría leerse como un valor. Y la silueta de 0,470 con el 28,7 % de los puntos muestra lo engañosa que puede ser una silueta alta cuando no se informa de la cobertura.</p>
+<div id="4b921024" class="cell" data-execution_count="11">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Descripción de los grupos de k-means en C y ANOVA sobre las mismas variables que los formaron</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>grupos_c <span class="op">=</span> etiquetas[<span class="st">"C. Sin estructura"</span>, <span class="st">"k-means"</span>]</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>descripcion <span class="op">=</span> pd.DataFrame(X_c, columns<span class="op">=</span>[<span class="st">"variable 1"</span>, <span class="st">"variable 2"</span>]).groupby(grupos_c).agg([<span class="st">"mean"</span>, <span class="st">"size"</span>])</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(descripcion.<span class="bu">round</span>(<span class="dv">2</span>))</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> j, nombre <span class="kw">in</span> <span class="bu">enumerate</span>([<span class="st">"variable 1"</span>, <span class="st">"variable 2"</span>]):</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    f, p <span class="op">=</span> f_oneway(<span class="op">*</span>[X_c[grupos_c <span class="op">==</span> g, j] <span class="cf">for</span> g <span class="kw">in</span> np.unique(grupos_c)])</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"ANOVA de la </span><span class="sc">{</span>nombre<span class="sc">}</span><span class="ss"> entre los grupos de k-means: F = </span><span class="sc">{</span>f<span class="sc">:.1f}</span><span class="ss">, p = </span><span class="sc">{</span>p<span class="sc">:.3g}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  variable 1      variable 2     
+        mean size       mean size
+0       0.42  145       0.21  145
+1       0.23  120       0.70  120
+2       0.79  135       0.65  135
+ANOVA de la variable 1 entre los grupos de k-means: F = 273.1, p = 2.53e-75
+ANOVA de la variable 2 entre los grupos de k-means: F = 357.0, p = 1.95e-89</code></pre>
+</div>
+</div>
+<p>Los tres grupos de k-means en C tienen medias claramente distintas en las dos variables, y el ANOVA da p-valores del orden de <span class="math inline">\(10^{-75}\)</span> y <span class="math inline">\(10^{-89}\)</span>. Pero estos datos son uniformes: <strong>no hay grupos</strong>. El p-valor es minúsculo porque k-means ha trazado las fronteras precisamente para separar las medias, de modo que la hipótesis nula de medias iguales es falsa por construcción.</p>
+<p>Las diferencias entre grupos en las variables usadas para formarlos son <strong>descriptivas</strong>: dicen cómo ha repartido el algoritmo los puntos, no que los grupos existan. Para apoyar que existen hacen falta comprobaciones independientes, como la estabilidad del ejercicio 3.</p>
+</section>
+<section id="agrupar-descripciones-de-recetas-con-tf-idf" class="level2" data-number="9.7">
+<h2 data-number="9.7" class="anchored" data-anchor-id="agrupar-descripciones-de-recetas-con-tf-idf"><span class="header-section-number">9.7</span> Agrupar descripciones de recetas con TF-IDF</h2>
+<p>Cambiamos de datos: 36 descripciones breves de recetas, redactadas para este curso. Las escribimos pensando en tres tipos de plato (postres, platos fríos o frescos y guisos de cuchara), pero el algoritmo no recibe esa información: la guardamos en <code>escrita_como</code> para compararla al final.</p>
+<p>Este corpus es <strong>material de demostración</strong>. Su tamaño lo limita que está redactado a mano, con textos originales; con tan pocos documentos, el vocabulario es pequeño y una sola palabra puede cambiar el grupo de una receta. Un análisis real necesitaría miles de textos, cuya procedencia y licencia habría que verificar antes de usarlos.</p>
+<div id="225ac8b2" class="cell" data-execution_count="12">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>RECETAS <span class="op">=</span> [</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Bizcocho esponjoso de yogur con harina, azúcar, huevos y ralladura de limón, horneado cuarenta minutos.'</span>,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Tarta de queso cremosa al horno con galletas trituradas, azúcar y un toque de vainilla.'</span>,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Galletas de mantequilla y azúcar moreno con trocitos de chocolate, horneadas hasta dorar los bordes.'</span>,</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Flan casero de huevo y leche con caramelo de azúcar, cocido al baño maría en el horno.'</span>,</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Magdalenas de harina, huevos, azúcar y aceite suave con ralladura de naranja, horneadas en moldes de papel.'</span>,</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Brownie denso de chocolate negro, mantequilla, azúcar y nueces, horneado veinte minutos.'</span>,</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Arroz con leche cocido a fuego lento con canela, piel de limón y azúcar, servido frío.'</span>,</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Tarta de manzana con hojaldre, azúcar, canela y mantequilla, horneada hasta caramelizar la fruta.'</span>,</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Natillas de leche, yemas de huevo, azúcar y vainilla, espesadas a fuego suave y servidas con galleta.'</span>,</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Rosquillas fritas de harina, huevo, azúcar y anís, rebozadas en azúcar al salir del aceite.'</span>,</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Mousse de chocolate con nata montada, claras de huevo y azúcar, enfriada en la nevera.'</span>,</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Compota de pera con canela y un poco de azúcar, cocida a fuego lento y servida templada.'</span>,</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Ensalada de tomate, pepino, cebolla morada y aceitunas aliñada con aceite de oliva y orégano.'</span>,</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Gazpacho frío de tomate maduro, pepino, pimiento verde, ajo, aceite de oliva y vinagre, triturado y colado.'</span>,</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Ensalada de lechuga, rúcula, queso de cabra, nueces y vinagreta de miel y mostaza.'</span>,</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Ensalada de pasta fría con tomate cherry, atún, maíz, aceitunas negras y aceite de oliva.'</span>,</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Salmorejo de tomate, pan del día anterior, ajo y aceite de oliva, servido frío con huevo duro.'</span>,</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Ensalada de aguacate, tomate, cebolla y cilantro aliñada con zumo de lima y sal.'</span>,</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Ensalada de espinacas frescas, fresas, queso fresco y pipas de calabaza con vinagre balsámico.'</span>,</span>
+<span id="cb15-21"><a href="#cb15-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Carpaccio de calabacín en láminas finas con limón, aceite de oliva, parmesano y pimienta.'</span>,</span>
+<span id="cb15-22"><a href="#cb15-22" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Ensalada de arroz con pimiento rojo, guisantes, huevo duro y vinagreta de mostaza, servida fría.'</span>,</span>
+<span id="cb15-23"><a href="#cb15-23" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Tabulé de cuscús con tomate, pepino, perejil, menta, zumo de limón y aceite de oliva.'</span>,</span>
+<span id="cb15-24"><a href="#cb15-24" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Ensalada templada de lentejas con cebolla morada, pimiento, tomate y vinagreta de aceite y vinagre.'</span>,</span>
+<span id="cb15-25"><a href="#cb15-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Pipirrana de tomate, pimiento verde, cebolla y pepino picados con aceite de oliva y vinagre.'</span>,</span>
+<span id="cb15-26"><a href="#cb15-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Lentejas estofadas con chorizo, patata, zanahoria, cebolla y pimentón, cocidas a fuego lento.'</span>,</span>
+<span id="cb15-27"><a href="#cb15-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Cocido de garbanzos con carne de ternera, tocino, chorizo, repollo y zanahoria, servido en dos vuelcos.'</span>,</span>
+<span id="cb15-28"><a href="#cb15-28" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Fabada de alubias blancas con chorizo, morcilla y tocino, guisada lentamente en cazuela de barro.'</span>,</span>
+<span id="cb15-29"><a href="#cb15-29" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Guiso de ternera con patatas, zanahoria, guisantes y vino tinto, cocido una hora a fuego lento.'</span>,</span>
+<span id="cb15-30"><a href="#cb15-30" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Potaje de garbanzos con espinacas, bacalao, huevo duro y pimentón, típico de vigilia.'</span>,</span>
+<span id="cb15-31"><a href="#cb15-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Pollo guisado con cebolla, ajo, laurel, vino blanco y patatas, cocinado en cazuela tapada.'</span>,</span>
+<span id="cb15-32"><a href="#cb15-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Alubias pintas estofadas con arroz, cebolla, pimiento y pimentón dulce, a fuego lento.'</span>,</span>
+<span id="cb15-33"><a href="#cb15-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Caldo de puchero con huesos de ternera, pollo, garbanzos, puerro y zanahoria, cocido tres horas.'</span>,</span>
+<span id="cb15-34"><a href="#cb15-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Marmitako de bonito con patata, pimiento, cebolla y tomate, guisado en cazuela con su caldo.'</span>,</span>
+<span id="cb15-35"><a href="#cb15-35" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Estofado de cordero con zanahoria, cebolla, ajo, romero y vino tinto, cocinado a fuego lento.'</span>,</span>
+<span id="cb15-36"><a href="#cb15-36" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Crema caliente de calabaza y zanahoria con cebolla y caldo de verduras, triturada y servida con picatostes.'</span>,</span>
+<span id="cb15-37"><a href="#cb15-37" aria-hidden="true" tabindex="-1"></a>    <span class="st">'Sopa de cebolla gratinada con caldo de carne, pan tostado y queso, horneada unos minutos.'</span>,</span>
+<span id="cb15-38"><a href="#cb15-38" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb15-39"><a href="#cb15-39" aria-hidden="true" tabindex="-1"></a>escrita_como <span class="op">=</span> [<span class="st">"postre"</span>] <span class="op">*</span> <span class="dv">12</span> <span class="op">+</span> [<span class="st">"fresco"</span>] <span class="op">*</span> <span class="dv">12</span> <span class="op">+</span> [<span class="st">"guiso"</span>] <span class="op">*</span> <span class="dv">12</span></span>
+<span id="cb15-40"><a href="#cb15-40" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(RECETAS)<span class="sc">}</span><span class="ss"> recetas; longitud media: </span><span class="sc">{</span>np<span class="sc">.</span>mean([<span class="bu">len</span>(r.split()) <span class="cf">for</span> r <span class="kw">in</span> RECETAS])<span class="sc">:.1f}</span><span class="ss"> palabras"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>36 recetas; longitud media: 15.1 palabras</code></pre>
+</div>
+</div>
+<p>Representamos cada receta con TF-IDF. <code>scikit-learn</code> solo trae una lista de palabras vacías en inglés, así que escribimos una breve en español. Con <code>min_df=2</code> descartamos las palabras que aparecen en una sola receta: no pueden aportar vocabulario compartido. Cada vector queda normalizado a longitud 1.</p>
+<div id="0fd7755c" class="cell" data-execution_count="13">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>PALABRAS_VACIAS <span class="op">=</span> (<span class="st">"a al con de del el en la las lo los para por su sus un una unos unas y o "</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"hasta se servido servida servidos servidas"</span>).split()</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>tfidf <span class="op">=</span> TfidfVectorizer(stop_words<span class="op">=</span>PALABRAS_VACIAS, min_df<span class="op">=</span><span class="dv">2</span>)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>T_recetas <span class="op">=</span> tfidf.fit_transform(RECETAS)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>terminos <span class="op">=</span> tfidf.get_feature_names_out()</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Matriz TF-IDF: </span><span class="sc">{</span>T_recetas<span class="sc">.</span>shape[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> recetas × </span><span class="sc">{</span>T_recetas<span class="sc">.</span>shape[<span class="dv">1</span>]<span class="sc">}</span><span class="ss"> términos "</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"(</span><span class="sc">{</span>T_recetas<span class="sc">.</span>nnz <span class="op">/</span> np<span class="sc">.</span>prod(T_recetas.shape)<span class="sc">:.0%}</span><span class="ss"> de celdas distintas de cero)"</span>)</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>sil_texto <span class="op">=</span> {k: silhouette_score(T_recetas, KMeans(n_clusters<span class="op">=</span>k, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span>SEED)</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>                                 .fit_predict(T_recetas), metric<span class="op">=</span><span class="st">"cosine"</span>) <span class="cf">for</span> k <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>, <span class="dv">6</span>)}</span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Silueta (distancia coseno) según k:"</span>, {k: <span class="bu">round</span>(s, <span class="dv">3</span>) <span class="cf">for</span> k, s <span class="kw">in</span> sil_texto.items()})</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Matriz TF-IDF: 36 recetas × 68 términos (10% de celdas distintas de cero)
+Silueta (distancia coseno) según k: {2: 0.111, 3: 0.151, 4: 0.142, 5: 0.126}</code></pre>
+</div>
+</div>
+<p>La matriz tiene 68 términos, y solo el 10 % de sus celdas es distinto de cero: cada receta usa pocas de las palabras compartidas. La silueta con distancia coseno es baja para cualquier <span class="math inline">\(k\)</span> (entre 0,11 y 0,15), lo habitual con textos breves, en los que dos documentos comparten pocas palabras. Es máxima con <span class="math inline">\(k = 3\)</span>, y usamos ese valor.</p>
+<div id="c99dea06" class="cell" data-execution_count="14">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>km_texto <span class="op">=</span> KMeans(n_clusters<span class="op">=</span><span class="dv">3</span>, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span>SEED).fit(T_recetas)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>grupo_texto <span class="op">=</span> km_texto.labels_</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>centros <span class="op">=</span> km_texto.cluster_centers_</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> g <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>):</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Términos de más peso en el centro y las dos recetas más cercanas a él (similitud coseno)</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    principales <span class="op">=</span> terminos[np.argsort(centros[g])[::<span class="op">-</span><span class="dv">1</span>][:<span class="dv">7</span>]]</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    miembros <span class="op">=</span> np.flatnonzero(grupo_texto <span class="op">==</span> g)</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    similitud <span class="op">=</span> (T_recetas[miembros] <span class="op">@</span> centros[g]) <span class="op">/</span> np.linalg.norm(centros[g])</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    cercanas <span class="op">=</span> miembros[np.argsort(similitud)[::<span class="op">-</span><span class="dv">1</span>][:<span class="dv">2</span>]]</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Grupo </span><span class="sc">{</span>g<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span><span class="bu">len</span>(miembros)<span class="sc">}</span><span class="ss"> recetas). Términos: </span><span class="sc">{</span><span class="st">', '</span><span class="sc">.</span>join(principales)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> cercanas:</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"   · </span><span class="sc">{</span>RECETAS[i]<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Grupo 0 (13 recetas). Términos: azúcar, huevo, chocolate, canela, mantequilla, leche, harina
+   · Rosquillas fritas de harina, huevo, azúcar y anís, rebozadas en azúcar al salir del aceite.
+   · Mousse de chocolate con nata montada, claras de huevo y azúcar, enfriada en la nevera.
+Grupo 1 (14 recetas). Términos: zanahoria, cebolla, caldo, garbanzos, cazuela, lento, chorizo
+   · Lentejas estofadas con chorizo, patata, zanahoria, cebolla y pimentón, cocidas a fuego lento.
+   · Estofado de cordero con zanahoria, cebolla, ajo, romero y vino tinto, cocinado a fuego lento.
+Grupo 2 (9 recetas). Términos: oliva, aceite, tomate, pepino, ensalada, limón, cebolla
+   · Pipirrana de tomate, pimiento verde, cebolla y pepino picados con aceite de oliva y vinagre.
+   · Ensalada de tomate, pepino, cebolla morada y aceitunas aliñada con aceite de oliva y orégano.</code></pre>
+</div>
+</div>
+<div id="105e0720" class="cell" data-execution_count="15">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ahora, y solo ahora, comparamos con el tipo de plato con el que se escribió cada receta</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>pd.crosstab(pd.Series(grupo_texto, name<span class="op">=</span><span class="st">"grupo"</span>), pd.Series(escrita_como, name<span class="op">=</span><span class="st">"escrita como"</span>))</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="15">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">escrita como</th>
+<th data-quarto-table-cell-role="th">fresco</th>
+<th data-quarto-table-cell-role="th">guiso</th>
+<th data-quarto-table-cell-role="th">postre</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">grupo</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>1</td>
+<td>0</td>
+<td>12</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2</td>
+<td>12</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>9</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<div id="ba7157a6" class="cell" data-execution_count="16">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Recetas cuyo grupo no coincide con el mayoritario de su tipo, con sus términos de más peso</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>mayoritario <span class="op">=</span> pd.crosstab(grupo_texto, escrita_como).idxmax(axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i, (g, tipo) <span class="kw">in</span> <span class="bu">enumerate</span>(<span class="bu">zip</span>(grupo_texto, escrita_como)):</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> g <span class="op">!=</span> mayoritario[tipo]:</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>        fila <span class="op">=</span> T_recetas[i].toarray().ravel()</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>        pesos <span class="op">=</span> <span class="st">", "</span>.join(<span class="ss">f"</span><span class="sc">{</span>terminos[j]<span class="sc">}</span><span class="ss"> </span><span class="sc">{</span>fila[j]<span class="sc">:.2f}</span><span class="ss">"</span>.replace(<span class="st">"."</span>, <span class="st">","</span>) <span class="cf">for</span> j <span class="kw">in</span> np.argsort(fila)[::<span class="op">-</span><span class="dv">1</span>][:<span class="dv">5</span>])</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="ss">f"[</span><span class="sc">{</span>tipo<span class="sc">}</span><span class="ss"> → grupo </span><span class="sc">{</span>g<span class="sc">}</span><span class="ss">] </span><span class="sc">{</span>RECETAS[i]<span class="sc">}</span><span class="ch">\n</span><span class="ss">    términos de más peso: </span><span class="sc">{</span>pesos<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[fresco → grupo 1] Ensalada de lechuga, rúcula, queso de cabra, nueces y vinagreta de miel y mostaza.
+    términos de más peso: mostaza 0,49, nueces 0,49, vinagreta 0,45, queso 0,42, ensalada 0,36
+[fresco → grupo 1] Ensalada de espinacas frescas, fresas, queso fresco y pipas de calabaza con vinagre balsámico.
+    términos de más peso: espinacas 0,50, calabaza 0,50, queso 0,43, vinagre 0,43, ensalada 0,36
+[fresco → grupo 0] Ensalada de arroz con pimiento rojo, guisantes, huevo duro y vinagreta de mostaza, servida fría.
+    términos de más peso: guisantes 0,37, fría 0,37, mostaza 0,37, vinagreta 0,34, arroz 0,34</code></pre>
+</div>
+</div>
+<p>Los tres grupos se reconocen por su vocabulario:</p>
+<ul>
+<li><strong>Grupo 0, repostería:</strong> azúcar, huevo, chocolate, canela, mantequilla, leche, harina.</li>
+<li><strong>Grupo 1, cocina de cuchara:</strong> zanahoria, cebolla, caldo, garbanzos, cazuela, «lento» (de «a fuego lento»), chorizo.</li>
+<li><strong>Grupo 2, platos fríos y aliñados:</strong> aceite, oliva, tomate, pepino, ensalada, limón.</li>
+</ul>
+<p>Las 12 recetas escritas como postre y las 12 escritas como guiso caen en su grupo, pero tres de las doce ensaladas no. Sus términos de más peso explican por qué: TF-IDF solo ve <strong>palabras compartidas</strong>, no significados.</p>
+<ul>
+<li>Las dos ensaladas con «queso» (de cabra y fresco) van al grupo de la cocina de cuchara, junto a la sopa de cebolla gratinada con queso. Sus palabras más distintivas (mostaza, nueces, espinacas, calabaza) son raras en las demás ensaladas, y no contienen «aceite», «oliva» ni «tomate», el vocabulario que define el grupo de las ensaladas aliñadas: lo poco que comparten pesa más que su tipo de plato.</li>
+<li>La ensalada de arroz va al grupo de repostería: comparte «arroz» con el arroz con leche y «huevo» con muchos postres, y tampoco contiene «aceite», «oliva» ni «tomate».</li>
+</ul>
+<p>Un lector humano no dudaría de que las tres son ensaladas. El agrupamiento no está «equivocado»: responde fielmente a la representación que le hemos dado.</p>
+<div id="231f2aa8" class="cell" data-execution_count="17">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>svd <span class="op">=</span> TruncatedSVD(n_components<span class="op">=</span><span class="dv">2</span>, random_state<span class="op">=</span>SEED)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> svd.fit_transform(T_recetas)  <span class="co"># solo para dibujar: el agrupamiento se ajustó en el espacio TF-IDF</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>marcadores <span class="op">=</span> {<span class="st">"postre"</span>: <span class="st">"o"</span>, <span class="st">"fresco"</span>: <span class="st">"s"</span>, <span class="st">"guiso"</span>: <span class="st">"^"</span>}</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tipo, marca <span class="kw">in</span> marcadores.items():</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>    sel <span class="op">=</span> np.array(escrita_como) <span class="op">==</span> tipo</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>    ax.scatter(P[sel, <span class="dv">0</span>], P[sel, <span class="dv">1</span>], s<span class="op">=</span><span class="dv">45</span>, marker<span class="op">=</span>marca, c<span class="op">=</span>[COLORES[g] <span class="cf">for</span> g <span class="kw">in</span> grupo_texto[sel]],</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>               edgecolors<span class="op">=</span><span class="st">"black"</span>, linewidths<span class="op">=</span><span class="fl">0.4</span>)</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> tipo, marca <span class="kw">in</span> marcadores.items():</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>    ax.scatter([], [], marker<span class="op">=</span>marca, color<span class="op">=</span><span class="st">"white"</span>, edgecolors<span class="op">=</span><span class="st">"black"</span>, label<span class="op">=</span><span class="ss">f"Escrita como </span><span class="sc">{</span>tipo<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> g <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>):</span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a>    ax.scatter([], [], marker<span class="op">=</span><span class="st">"o"</span>, color<span class="op">=</span>COLORES[g], label<span class="op">=</span><span class="ss">f"Grupo </span><span class="sc">{</span>g<span class="sc">}</span><span class="ss"> de k-means"</span>)</span>
+<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Recetas proyectadas con SVD truncada (agrupamiento ajustado con TF-IDF)"</span>,</span>
+<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a>       xlabel<span class="op">=</span><span class="st">"Componente 1 de la SVD"</span>, ylabel<span class="op">=</span><span class="st">"Componente 2 de la SVD"</span>)</span>
+<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a>ax.legend(loc<span class="op">=</span><span class="st">"center left"</span>, bbox_to_anchor<span class="op">=</span>(<span class="fl">1.02</span>, <span class="fl">0.5</span>))</span>
+<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-18-output-1.png" class="img-fluid figure-img" alt="Diagrama de dispersión de las 36 recetas proyectadas en dos dimensiones con SVD truncada, con el color del grupo de k-means ajustado en el espacio TF-IDF y la forma del marcador según el tipo con el que se escribió cada receta. Los postres, círculos azules, ocupan una zona separada arriba. Los guisos, triángulos naranjas, ocupan el centro izquierda, y las ensaladas, cuadrados verdes, abajo a la derecha. Tres ensaladas tienen otro color: dos cuadrados naranjas entre los guisos y un cuadrado azul, asignado al grupo de los postres, situado entre los guisos y las ensaladas, lejos de los círculos azules."></p>
+</figure>
+</div>
+</div>
+</div>
+<p>La figura proyecta los vectores TF-IDF en dos dimensiones con SVD truncada, una variante de PCA que trabaja directamente con matrices dispersas. <strong>El agrupamiento se ajustó en el espacio TF-IDF de 68 dimensiones</strong>, no en esta proyección: el color viene de ese ajuste y la proyección solo sirve para dibujarlo. Los postres ocupan una zona separada; las ensaladas y los guisos quedan en zonas distintas pero próximas, y de las tres ensaladas que cambian de grupo, dos aparecen entre los guisos y la tercera, asignada a los postres, queda entre los guisos y las ensaladas, lejos de los postres. Como en el Módulo 3, la proyección pierde información: dos recetas cercanas en el dibujo pueden no serlo en las 68 dimensiones.</p>
+<div id="60f405e0" class="cell" data-execution_count="18">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Tiempo de ejecución del cuaderno hasta aquí: </span><span class="sc">{</span>time<span class="sc">.</span>perf_counter() <span class="op">-</span> inicio_cuaderno<span class="sc">:.1f}</span><span class="ss"> s"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Tiempo de ejecución del cuaderno hasta aquí: 2.4 s</code></pre>
+</div>
+</div>
+</section>
+<section id="conclusiones" class="level2" data-number="9.8">
+<h2 data-number="9.8" class="anchored" data-anchor-id="conclusiones"><span class="header-section-number">9.8</span> Conclusiones</h2>
+<ul>
+<li>Con los mismos puntos y la misma escala, los métodos dan respuestas distintas: k-means y Ward buscan grupos compactos, el enlace simple se encadena con pocos puntos intermedios y DBSCAN y HDBSCAN siguen regiones densas y marcan ruido.</li>
+<li>En datos sin estructura, k-means y Ward siempre devuelven los grupos pedidos; los métodos de densidad pueden devolver grupos pequeños, uno solo o ninguno, según sus parámetros.</li>
+<li>La silueta solo se calcula con dos o más grupos. Si se excluye el ruido, hay que informar de la cobertura, y solo se comparan siluetas calculadas sobre los mismos puntos: así, la ventaja de HDBSCAN en A desaparece.</li>
+<li>La silueta favorece los grupos compactos: en las lunas prefiere k-means, que las corta, a DBSCAN, que las recupera.</li>
+<li>Un ANOVA sobre las variables que formaron los grupos da p-valores minúsculos incluso sin grupos reales: describe, no valida.</li>
+<li>Con TF-IDF, las recetas se agrupan por palabras compartidas; los grupos se interpretan con sus términos y ejemplos, y los errores se explican por el vocabulario.</li>
+<li>Los puntos y el corpus son de demostración: muestran cómo se comportan los métodos, no hallazgos sobre datos reales.</li>
+</ul>
+</section>
+<section id="ejercicios-propuestos" class="level2" data-number="9.9">
+<h2 data-number="9.9" class="anchored" data-anchor-id="ejercicios-propuestos"><span class="header-section-number">9.9</span> Ejercicios propuestos</h2>
+<ol type="1">
+<li><strong>La escala decide los grupos.</strong> Multiplica la primera coordenada del escenario A por 10, como si estuviera medida en otra unidad, y aplica k-means con <span class="math inline">\(k = 3\)</span> <strong>sin estandarizar</strong>. Compara el resultado con el de los datos estandarizados mediante una figura y el ARI con la referencia. ¿Qué variable decide ahora los grupos?</li>
+<li><strong>Elegir <code>eps</code> en DBSCAN.</strong> En el escenario B, dibuja las distancias de cada punto a su 10.º vecino más cercano (contándose a sí mismo, como hace <code>min_samples=10</code>), ordenadas de menor a mayor. ¿Dónde se dispara la curva? Prueba DBSCAN con <code>eps</code> igual a 0,15, 0,3 y 0,6 y resume cada resultado con <code>resumir</code>.</li>
+<li><strong>Estabilidad.</strong> Para los escenarios A y C, ajusta k-means con <span class="math inline">\(k = 3\)</span> sobre 10 submuestras aleatorias del 80 % de los puntos (semillas de submuestreo y de k-means de 0 a 9), asigna con cada modelo <strong>todos</strong> los puntos y calcula el ARI medio entre las 45 parejas de asignaciones. ¿Qué escenario da grupos estables?</li>
+<li><strong>Otro número de grupos para las recetas.</strong> Agrupa las recetas con <span class="math inline">\(k = 4\)</span>. ¿Qué grupo se divide? Interpreta el grupo nuevo con sus términos de más peso.</li>
+</ol>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Escribe tu solución aquí</span></span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="soluciones" class="level2" data-number="9.10">
+<h2 data-number="9.10" class="anchored" data-anchor-id="soluciones"><span class="header-section-number">9.10</span> Soluciones</h2>
+<p>Intenta resolver los ejercicios antes de desplegar cada solución. Las soluciones se ejecutan con los mismos datos y semillas que el resto del cuaderno.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 1
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Cambiamos la unidad de la primera coordenada y agrupamos los datos sin estandarizar.</p>
+<div id="53b98500" class="cell" data-execution_count="19">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>X_escala <span class="op">=</span> X_a <span class="op">*</span> np.array([<span class="dv">10</span>, <span class="dv">1</span>])</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>km_bruto <span class="op">=</span> KMeans(n_clusters<span class="op">=</span><span class="dv">3</span>, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span>SEED).fit_predict(X_escala)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>km_estand <span class="op">=</span> etiquetas[<span class="st">"A. Nubes compactas"</span>, <span class="st">"k-means"</span>]</span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>fig, axs <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">11</span>, <span class="dv">4</span>))</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>dibujar_grupos(axs[<span class="dv">0</span>], Z[<span class="st">"A. Nubes compactas"</span>], km_estand, <span class="st">"Estandarizadas"</span>)</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>dibujar_grupos(axs[<span class="dv">1</span>], X_escala, km_bruto, <span class="st">"Primera coordenada × 10, sin estandarizar"</span>)</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axs:</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Variable 1"</span>, ylabel<span class="op">=</span><span class="st">"Variable 2"</span>)</span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ARI con la referencia: estandarizadas </span><span class="sc">{</span>adjusted_rand_score(ref_a, km_estand)<span class="sc">:.3f}</span><span class="ss">; "</span></span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"sin estandarizar </span><span class="sc">{</span>adjusted_rand_score(ref_a, km_bruto)<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-20-output-1.png" class="img-fluid figure-img" alt="Dos diagramas del escenario A coloreados por el grupo de k-means con k igual a 3. A la izquierda, con las variables estandarizadas, los tres grupos coinciden casi con las tres nubes. A la derecha, con la primera coordenada multiplicada por 10 y sin estandarizar, los grupos se cortan según la primera coordenada: la nube grande y dispersa queda partida en dos grupos y la nube de arriba se reparte entre dos grupos."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>ARI con la referencia: estandarizadas 0.852; sin estandarizar 0.601</code></pre>
+</div>
+</div>
+<p>Con la primera coordenada multiplicada por 10 y sin estandarizar, su varianza es unas cien veces mayor y domina la distancia euclídea. k-means corta casi solo según esa coordenada: separa la nube dispersa en dos mitades y reparte la nube de arriba entre dos grupos. El ARI con la referencia baja de 0,852 a 0,601. Estandarizar evita que la unidad decida los grupos, aunque también es una decisión: supone que ambas variables deben pesar lo mismo.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><code>NearestNeighbors</code> con <code>n_neighbors=10</code> devuelve como primer vecino el propio punto, igual que DBSCAN lo cuenta en <code>min_samples</code>.</p>
+<div id="d39b5d79" class="cell" data-execution_count="20">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>distancias <span class="op">=</span> NearestNeighbors(n_neighbors<span class="op">=</span><span class="dv">10</span>).fit(Z[<span class="st">"B. Dos lunas con ruido"</span>]).kneighbors()[<span class="dv">0</span>][:, <span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots()</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>ax.plot(np.sort(distancias), color<span class="op">=</span><span class="st">"#1f4fb8"</span>)</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> eps, color <span class="kw">in</span> <span class="bu">zip</span>([<span class="fl">0.15</span>, <span class="fl">0.3</span>, <span class="fl">0.6</span>], [<span class="st">"#e69f00"</span>, <span class="st">"#0d7a74"</span>, <span class="st">"#c0392b"</span>]):</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    ax.axhline(eps, color<span class="op">=</span>color, linestyle<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="ss">f"eps = </span><span class="sc">{</span>eps<span class="sc">}</span><span class="ss">"</span>.replace(<span class="st">"."</span>, <span class="st">","</span>))</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Distancia al 10.º vecino (escenario B)"</span>, xlabel<span class="op">=</span><span class="st">"Puntos ordenados por su distancia"</span>,</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a>       ylabel<span class="op">=</span><span class="st">"Distancia al 10.º vecino (unidades estandarizadas)"</span>)</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a>ax.legend(loc<span class="op">=</span><span class="st">"upper left"</span>)</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a>variantes_eps <span class="op">=</span> pd.DataFrame({<span class="ss">f"eps=</span><span class="sc">{</span>eps<span class="sc">}</span><span class="ss">"</span>: resumir(DBSCAN(eps<span class="op">=</span>eps, min_samples<span class="op">=</span><span class="dv">10</span>).fit_predict(Z[<span class="st">"B. Dos lunas con ruido"</span>]),</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a>                                                   Z[<span class="st">"B. Dos lunas con ruido"</span>]) <span class="cf">for</span> eps <span class="kw">in</span> [<span class="fl">0.15</span>, <span class="fl">0.3</span>, <span class="fl">0.6</span>]}).T</span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a>variantes_eps.style.<span class="bu">format</span>({<span class="st">"ruido"</span>: <span class="st">"</span><span class="sc">{:.1%}</span><span class="st">"</span>, <span class="st">"cobertura"</span>: <span class="st">"</span><span class="sc">{:.1%}</span><span class="st">"</span>, <span class="st">"silueta"</span>: <span class="st">"</span><span class="sc">{:.3f}</span><span class="st">"</span>}, na_rep<span class="op">=</span><span class="st">"no calculable"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="practica_files/figure-html/cell-21-output-1.png" class="img-fluid figure-img" alt="Curva de las distancias de los 420 puntos del escenario B a su décimo vecino, ordenadas de menor a mayor. La curva es casi plana, entre 0,1 y 0,25, para unos 380 puntos, sube a partir de ahí y se dispara en los últimos, hasta más de 1,5. Tres líneas horizontales discontinuas marcan eps igual a 0,15, por debajo de buena parte del tramo plano; 0,3, junto al codo de la curva; y 0,6, en el tramo empinado."></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="20">
+<style type="text/css">
+</style>
+
+<table id="T_3de4a" class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th class="blank level0" data-quarto-table-cell-role="th">&nbsp;</th>
+<th id="T_3de4a_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">grupos</th>
+<th id="T_3de4a_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">tamaños</th>
+<th id="T_3de4a_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">ruido</th>
+<th id="T_3de4a_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">cobertura</th>
+<th id="T_3de4a_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">silueta</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th id="T_3de4a_level0_row0" class="row_heading level0 row0" data-quarto-table-cell-role="th">eps=0.15</th>
+<td id="T_3de4a_row0_col0" class="data row0 col0">13</td>
+<td id="T_3de4a_row0_col1" class="data row0 col1">[45, 25, 22, 20, 19, 18, 17, 17, 16, 16, 14, 12, 12]</td>
+<td id="T_3de4a_row0_col2" class="data row0 col2">39.8%</td>
+<td id="T_3de4a_row0_col3" class="data row0 col3">60.2%</td>
+<td id="T_3de4a_row0_col4" class="data row0 col4">0.623</td>
+</tr>
+<tr class="even">
+<th id="T_3de4a_level0_row1" class="row_heading level0 row1" data-quarto-table-cell-role="th">eps=0.3</th>
+<td id="T_3de4a_row1_col0" class="data row1 col0">2</td>
+<td id="T_3de4a_row1_col1" class="data row1 col1">[206, 203]</td>
+<td id="T_3de4a_row1_col2" class="data row1 col2">2.6%</td>
+<td id="T_3de4a_row1_col3" class="data row1 col3">97.4%</td>
+<td id="T_3de4a_row1_col4" class="data row1 col4">0.379</td>
+</tr>
+<tr class="odd">
+<th id="T_3de4a_level0_row2" class="row_heading level0 row2" data-quarto-table-cell-role="th">eps=0.6</th>
+<td id="T_3de4a_row2_col0" class="data row2 col0">1</td>
+<td id="T_3de4a_row2_col1" class="data row2 col1">[415]</td>
+<td id="T_3de4a_row2_col2" class="data row2 col2">1.2%</td>
+<td id="T_3de4a_row2_col3" class="data row2 col3">98.8%</td>
+<td id="T_3de4a_row2_col4" class="data row2 col4">no calculable</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>La curva es casi plana, entre 0,1 y 0,25, para unos 380 de los 420 puntos, y se dispara en los últimos, que son los puntos aislados. El codo está en torno a 0,3, el valor que usamos.</p>
+<ul>
+<li>Con <code>eps=0.15</code>, por debajo del tramo plano, muchos puntos no alcanzan 10 vecinos: DBSCAN fragmenta las lunas en 13 grupos y deja como ruido el 39,8 % de los puntos. Su silueta, 0,623, es la más alta de las tres, pero solo cubre el 60 % de los puntos.</li>
+<li>Con <code>eps=0.3</code> obtenemos las dos lunas con un 2,6 % de ruido.</li>
+<li>Con <code>eps=0.6</code>, ya en la zona empinada, las dos lunas se funden en un único grupo de 415 puntos: la silueta no es calculable.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Cada modelo se ajusta con una submuestra distinta, pero todos asignan los mismos puntos, así que sus etiquetas son comparables con el ARI (que no depende de cómo se numeren los grupos).</p>
+<div id="52d040d8" class="cell" data-execution_count="21">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> estabilidad(datos, k<span class="op">=</span><span class="dv">3</span>, repeticiones<span class="op">=</span><span class="dv">10</span>):</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    asignaciones <span class="op">=</span> []</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> s <span class="kw">in</span> <span class="bu">range</span>(repeticiones):</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>        indices <span class="op">=</span> np.random.default_rng(s).choice(<span class="bu">len</span>(datos), <span class="bu">int</span>(<span class="fl">0.8</span> <span class="op">*</span> <span class="bu">len</span>(datos)), replace<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>        modelo <span class="op">=</span> KMeans(n_clusters<span class="op">=</span>k, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span>s).fit(datos[indices])</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>        asignaciones.append(modelo.predict(datos))</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>    ari <span class="op">=</span> [adjusted_rand_score(a, b) <span class="cf">for</span> a, b <span class="kw">in</span> combinations(asignaciones, <span class="dv">2</span>)]</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> {<span class="st">"ARI medio"</span>: np.mean(ari), <span class="st">"ARI mínimo"</span>: np.<span class="bu">min</span>(ari)}</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({e: estabilidad(Z[e]) <span class="cf">for</span> e <span class="kw">in</span> [<span class="st">"A. Nubes compactas"</span>, <span class="st">"C. Sin estructura"</span>]}).T.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="21">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">ARI medio</th>
+<th data-quarto-table-cell-role="th">ARI mínimo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">A. Nubes compactas</th>
+<td>0.979</td>
+<td>0.955</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">C. Sin estructura</th>
+<td>0.575</td>
+<td>0.250</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>En el escenario A, las asignaciones de las diez submuestras coinciden casi por completo (ARI medio 0,979 y mínimo 0,955): los grupos no dependen de qué puntos se usen para ajustar. En C, el ARI medio baja a 0,575 y el mínimo a 0,250: cada submuestra traza las fronteras por un sitio distinto, porque no hay grupos reales que fijarlas. La estabilidad es una comprobación que sí distingue los dos escenarios, a diferencia del ANOVA.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Solución del ejercicio 4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Repetimos el agrupamiento con cuatro grupos y comparamos con el de tres.</p>
+<div id="64e6d310" class="cell" data-execution_count="22">
+<details class="code-fold">
+<summary>Código</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>km4 <span class="op">=</span> KMeans(n_clusters<span class="op">=</span><span class="dv">4</span>, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span>SEED).fit(T_recetas)</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(pd.crosstab(pd.Series(grupo_texto, name<span class="op">=</span><span class="st">"grupo con k = 3"</span>), pd.Series(km4.labels_, name<span class="op">=</span><span class="st">"grupo con k = 4"</span>)))</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> g <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">4</span>):</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Grupo </span><span class="sc">{</span>g<span class="sc">}</span><span class="ss"> (</span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">sum</span>(km4.labels_ <span class="op">==</span> g)<span class="sc">}</span><span class="ss"> recetas): "</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"</span><span class="sc">{</span><span class="st">', '</span><span class="sc">.</span>join(terminos[np.argsort(km4.cluster_centers_[g])[::<span class="op">-</span><span class="dv">1</span>][:<span class="dv">6</span>]])<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>nuevo <span class="op">=</span> pd.crosstab(grupo_texto, km4.labels_).<span class="bu">max</span>(axis<span class="op">=</span><span class="dv">0</span>).idxmin()  <span class="co"># el grupo de k = 4 sin equivalente claro</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>()</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Recetas del grupo </span><span class="sc">{</span>nuevo<span class="sc">}</span><span class="ss"> con k = 4:"</span>)</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> np.flatnonzero(km4.labels_ <span class="op">==</span> nuevo):</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"   · [</span><span class="sc">{</span>escrita_como[i]<span class="sc">}</span><span class="ss">] </span><span class="sc">{</span>RECETAS[i]<span class="sc">}</span><span class="ss">"</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>grupo con k = 4  0   1  2  3
+grupo con k = 3             
+0                1  12  0  0
+1                4   1  9  0
+2                1   0  0  8
+Grupo 0 (6 recetas): ensalada, vinagreta, pimiento, mostaza, queso, estofadas
+Grupo 1 (13 recetas): azúcar, huevo, chocolate, canela, mantequilla, leche
+Grupo 2 (9 recetas): zanahoria, caldo, cebolla, cazuela, ternera, vino
+Grupo 3 (8 recetas): oliva, aceite, tomate, pepino, limón, zumo
+
+Recetas del grupo 0 con k = 4:
+   · [fresco] Ensalada de lechuga, rúcula, queso de cabra, nueces y vinagreta de miel y mostaza.
+   · [fresco] Ensalada de espinacas frescas, fresas, queso fresco y pipas de calabaza con vinagre balsámico.
+   · [fresco] Ensalada de arroz con pimiento rojo, guisantes, huevo duro y vinagreta de mostaza, servida fría.
+   · [fresco] Ensalada templada de lentejas con cebolla morada, pimiento, tomate y vinagreta de aceite y vinagre.
+   · [guiso] Lentejas estofadas con chorizo, patata, zanahoria, cebolla y pimentón, cocidas a fuego lento.
+   · [guiso] Alubias pintas estofadas con arroz, cebolla, pimiento y pimentón dulce, a fuego lento.</code></pre>
+</div>
+</div>
+<p>Con <span class="math inline">\(k = 4\)</span>, los grupos de repostería, cuchara y ensaladas aliñadas se mantienen casi iguales, y aparece un grupo nuevo de 6 recetas con los términos ensalada, vinagreta, pimiento, mostaza, queso y «estofadas». Reúne las tres ensaladas que antes caían fuera de su grupo, la ensalada de lentejas y dos guisos de legumbres (las lentejas y las alubias estofadas), unidos por palabras como «lentejas», «arroz», «pimiento» o «estofadas». Es un grupo de vocabulario, no de tipo de plato: mezcla ensaladas y guisos. Con un corpus tan pequeño, cambiar <span class="math inline">\(k\)</span> reorganiza los grupos alrededor de unas pocas palabras.</p>
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Navegación del libro (F5.2). Se carga al final de cada página desde
+   _quarto.yml (format.html.include-after-body). Solo complementa el menú
+   lateral nativo de Quarto; no cambia su estructura ni su plegado.
+
+   1. Teclado: Quarto genera las cabeceras de grupo («4 Inferencia») como
+      enlaces sin href, que no reciben el foco. Se convierten en botones
+      accesibles (tabindex, role, aria-controls) que se activan con Intro o
+      Espacio; el plegado lo sigue haciendo Bootstrap (data-bs-toggle). La
+      flecha duplicada queda fuera del orden de tabulación.
+   2. Pie de página «anterior / siguiente»: como el menú usa etiquetas cortas
+      («Práctica»), se les antepone el grupo: «4 Inferencia · Práctica». */
+function mejorarNavegacion() {
+  "use strict";
+  var sidebar = document.getElementById("quarto-sidebar");
+  if (!sidebar) return;
+
+  sidebar.querySelectorAll(".sidebar-item-section > .sidebar-item-container").forEach(function (box) {
+    var label = box.querySelector("a.sidebar-item-text[data-bs-toggle='collapse']");
+    var toggle = box.querySelector("a.sidebar-item-toggle");
+    if (!label) return;
+    var target = (label.getAttribute("data-bs-target") || "").replace("#", "");
+    label.setAttribute("role", "button");
+    label.setAttribute("tabindex", "0");
+    if (target) label.setAttribute("aria-controls", target);
+    label.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        label.click();
+      }
+    });
+    if (toggle) {
+      toggle.setAttribute("tabindex", "-1");
+      toggle.setAttribute("aria-hidden", "true");
+      toggle.removeAttribute("role");
+    }
+  });
+
+  document.querySelectorAll(".nav-page a.pagination-link").forEach(function (link) {
+    var match = Array.prototype.find.call(sidebar.querySelectorAll("a.sidebar-link[href]"), function (a) {
+      return a.href === link.href;
+    });
+    var section = match && match.closest(".sidebar-item-section");
+    var group = section && section.querySelector(":scope > .sidebar-item-container .menu-text");
+    var title = link.querySelector(".chapter-title");
+    if (!group || !title) return;
+    var nombre = group.cloneNode(true);
+    nombre.querySelectorAll(".eb-menu-count").forEach(function (n) { n.remove(); }); // contador de F5.3
+    var full = nombre.textContent.trim() + " · " + title.textContent.trim();
+    title.textContent = full;
+    link.setAttribute("aria-label", full);
+  });
+}
+
+// El pie «anterior / siguiente» se escribe después de este script: esperar al DOM completo.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mejorarNavegacion);
+} else {
+  mejorarNavegacion();
+}
+
+/* F5.3: cuestionarios y progreso. Un único archivo compartido
+   (assets/curso.js, copiado como recurso en _quarto.yml) que se carga desde
+   la raíz del libro con la ruta relativa que Quarto publica en
+   <meta name="quarto:offset">. */
+(function () {
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var script = document.createElement("script");
+  script.src = (meta ? meta.getAttribute("content") : "./") + "assets/curso.js";
+  document.body.appendChild(script);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Código desplazable","output":"Salida desplazable"};
+  </script>
+<nav class="page-navigation" aria-label="Página">
+  <div class="nav-page nav-page-previous">
+      <a href="../../notebooks/04_agrupamiento/teoria.html" class="pagination-link" aria-label="Teoría">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../notebooks/05_modelos_supervisados/teoria.html" class="pagination-link" aria-label="Teoría">
+        <span class="nav-page-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>

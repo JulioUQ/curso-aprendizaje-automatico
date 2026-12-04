@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>10&nbsp; Modelos Supervisados – Aprendizaje Automático</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../notebooks/05_modelos_supervisados/practica.html" rel="next">
+<link href="../../notebooks/04_agrupamiento/practica.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-39cbe70d8ad49dd0f8de25287be8b35c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Saltar al contenido principal</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Barra de herramientas">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Hilo de Ariadna"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/05_modelos_supervisados/teoria.html">5&nbsp;Modelos supervisados</a></li><li class="breadcrumb-item"><a href="../../notebooks/05_modelos_supervisados/teoria.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Sitio web">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../../index.html" class="sidebar-logo-link">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: dos grupos de puntos separados por una frontera de decisión" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: dos grupos de puntos separados por una frontera de decisión" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Aprendizaje Automático</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/JulioUQ/curso-aprendizaje-automatico" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Inicio</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">1&nbsp;Fundamentos del aprendizaje automático</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_aprendizaje/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_aprendizaje/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">2&nbsp;Preparación de datos</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_preparacion_datos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_preparacion_datos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">3&nbsp;Reducción de dimensionalidad</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_reduccion_dimensionalidad/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_reduccion_dimensionalidad/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">4&nbsp;Agrupamiento</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_agrupamiento/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_agrupamiento/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">5&nbsp;Modelos supervisados</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_modelos_supervisados/teoria.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_modelos_supervisados/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">6&nbsp;Combinación de modelos</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_combinacion_modelos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_combinacion_modelos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Proyecto integrador</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/07_proyecto_integrador/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Gravedad en accidentes sintéticos</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Apéndices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/que_modelo_usar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">¿Qué modelo usar?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/lectura_critica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Lectura crítica</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/notacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Notación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/glosario.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Glosario</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#introducción" id="toc-introducción" class="nav-link active" data-scroll-target="#introducción"><span class="header-section-number">10.1</span> Introducción</a></li>
+  <li><a href="#clasificación-y-regresión" id="toc-clasificación-y-regresión" class="nav-link" data-scroll-target="#clasificación-y-regresión"><span class="header-section-number">10.2</span> Clasificación y regresión</a></li>
+  <li><a href="#k-vecinos-más-próximos-knn" id="toc-k-vecinos-más-próximos-knn" class="nav-link" data-scroll-target="#k-vecinos-más-próximos-knn"><span class="header-section-number">10.3</span> k vecinos más próximos (KNN)</a></li>
+  <li><a href="#máquinas-de-vectores-de-soporte-svm" id="toc-máquinas-de-vectores-de-soporte-svm" class="nav-link" data-scroll-target="#máquinas-de-vectores-de-soporte-svm"><span class="header-section-number">10.4</span> Máquinas de vectores de soporte (SVM)</a></li>
+  <li><a href="#árboles-de-decisión" id="toc-árboles-de-decisión" class="nav-link" data-scroll-target="#árboles-de-decisión"><span class="header-section-number">10.5</span> Árboles de decisión</a></li>
+  <li><a href="#la-escala-de-las-variables" id="toc-la-escala-de-las-variables" class="nav-link" data-scroll-target="#la-escala-de-las-variables"><span class="header-section-number">10.6</span> La escala de las variables</a></li>
+  <li><a href="#elegir-hiperparámetros-con-el-entrenamiento" id="toc-elegir-hiperparámetros-con-el-entrenamiento" class="nav-link" data-scroll-target="#elegir-hiperparámetros-con-el-entrenamiento"><span class="header-section-number">10.7</span> Elegir hiperparámetros con el entrenamiento</a></li>
+  <li><a href="#métricas-ligadas-a-la-tarea-y-referencias-sencillas" id="toc-métricas-ligadas-a-la-tarea-y-referencias-sencillas" class="nav-link" data-scroll-target="#métricas-ligadas-a-la-tarea-y-referencias-sencillas"><span class="header-section-number">10.8</span> Métricas ligadas a la tarea y referencias sencillas</a></li>
+  <li><a href="#evaluar-una-regresión" id="toc-evaluar-una-regresión" class="nav-link" data-scroll-target="#evaluar-una-regresión"><span class="header-section-number">10.9</span> Evaluar una regresión</a></li>
+  <li><a href="#autoevaluación" id="toc-autoevaluación" class="nav-link" data-scroll-target="#autoevaluación"><span class="header-section-number">10.10</span> Autoevaluación</a></li>
+  <li><a href="#cierre" id="toc-cierre" class="nav-link" data-scroll-target="#cierre"><span class="header-section-number">10.11</span> Cierre</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Hilo de Ariadna"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/05_modelos_supervisados/teoria.html">5&nbsp;Modelos supervisados</a></li><li class="breadcrumb-item"><a href="../../notebooks/05_modelos_supervisados/teoria.html"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Modelos Supervisados</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Objetivos del módulo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Distinguir los problemas de clasificación de los de regresión y elegir métricas adecuadas para cada uno.</li>
+<li>Explicar cómo predicen los k vecinos más próximos (KNN), las máquinas de vectores de soporte (SVM) y los árboles de decisión, y qué decide cada hiperparámetro.</li>
+<li>Justificar cuándo hay que escalar las variables y por qué un árbol no lo necesita.</li>
+<li>Elegir hiperparámetros con búsqueda en rejilla y validación cruzada usando solo el conjunto de entrenamiento.</li>
+<li>Interpretar un resultado frente a una referencia sencilla y con una métrica ligada a la tarea.</li>
+<li>Evaluar una regresión con el error absoluto medio, los residuos y <span class="math inline">\(R^2\)</span>, e interpretar un <span class="math inline">\(R^2\)</span> de prueba negativo.</li>
+</ul>
+</div>
+</div>
+<section id="introducción" class="level2" data-number="10.1">
+<h2 data-number="10.1" class="anchored" data-anchor-id="introducción"><span class="header-section-number">10.1</span> Introducción</h2>
+<p>En el <a href="../../notebooks/04_agrupamiento/teoria.html">Módulo 4</a> buscamos grupos sin ninguna variable objetivo y vimos lo difícil que es validar un resultado cuando no hay una respuesta con la que compararlo. En este módulo volvemos al aprendizaje <strong>supervisado</strong>: cada observación de entrenamiento lleva su respuesta, y el modelo aprende a predecirla para observaciones nuevas. Ahora sí podemos medir cuánto acierta, y el reto es medirlo de forma honesta.</p>
+<p>Partimos de lo visto en módulos anteriores. Del <a href="../../notebooks/01_fundamentos_aprendizaje/teoria.html">Módulo 1</a>, la separación entre entrenamiento y prueba, la validación cruzada y las métricas de clasificación; del <a href="../../notebooks/02_preparacion_datos/teoria.html">Módulo 2</a>, el <code>Pipeline</code> y el tratamiento del desequilibrio de clases. Y de la Parte 1, la <a href="https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/05_regresion/teoria.html#regresión-lineal-simple">regresión lineal simple</a>, su <a href="https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/05_regresion/teoria.html#bondad-de-ajuste-r2">coeficiente <span class="math inline">\(R^2\)</span></a> y el <a href="https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/05_regresion/teoria.html#supuestos-del-modelo-y-diagnóstico-de-residuos">diagnóstico de residuos</a>.</p>
+<p>El mapa resume el recorrido.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+    P[Problema con&lt;br/&gt;variable objetivo] --&gt; T{¿Qué tipo de&lt;br/&gt;respuesta?}
+    T --&gt;|Categoría| C[Clasificación:&lt;br/&gt;sensibilidad, precisión, AP]
+    T --&gt;|Número| R[Regresión:&lt;br/&gt;MAE, residuos, R²]
+    C --&gt; S[Separar entrenamiento&lt;br/&gt;y prueba]
+    R --&gt; S
+    S --&gt; L[Pipeline: imputar,&lt;br/&gt;codificar y escalar]
+    L --&gt; M[Candidatos: referencia,&lt;br/&gt;KNN, SVM, árbol]
+    M --&gt; G[Rejilla y validación&lt;br/&gt;cruzada en entrenamiento]
+    G --&gt; E[Elegir un procedimiento]
+    E --&gt; F[Evaluarlo una sola vez&lt;br/&gt;con la prueba]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="clasificación-y-regresión" class="level2" data-number="10.2">
+<h2 data-number="10.2" class="anchored" data-anchor-id="clasificación-y-regresión"><span class="header-section-number">10.2</span> Clasificación y regresión</h2>
+<p><strong>Intuición.</strong> Si la respuesta es una categoría (grave o no grave, spam o no spam), el problema es de <strong>clasificación</strong>. Si es un número (un precio, una temperatura, un tiempo de espera), es de <strong>regresión</strong>. Los mismos algoritmos suelen tener una versión para cada caso, pero las métricas cambian por completo.</p>
+<p><strong>Definición.</strong> Con una variable objetivo <span class="math inline">\(y\)</span> y predictores <span class="math inline">\(\mathbf{x}\)</span>, un modelo supervisado aprende una función <span class="math inline">\(\hat f\)</span> a partir de pares <span class="math inline">\((\mathbf{x}_i, y_i)\)</span> de entrenamiento. En clasificación, <span class="math inline">\(\hat f\)</span> devuelve una clase o una <strong>puntuación</strong> (una probabilidad o un valor de decisión) que se convierte en clase con un <strong>umbral</strong>. En regresión, devuelve directamente un número <span class="math inline">\(\hat y\)</span>.</p>
+<p><strong>Interpretación.</strong> Una puntuación no es todavía una decisión. Cambiar el umbral cambia cuántos casos positivos se detectan y cuántas falsas alarmas se producen, sin cambiar el modelo. Por eso conviene evaluar las puntuaciones con métricas que no dependen del umbral y fijar el umbral después, con criterios de la tarea y con datos de entrenamiento.</p>
+</section>
+<section id="k-vecinos-más-próximos-knn" class="level2" data-number="10.3">
+<h2 data-number="10.3" class="anchored" data-anchor-id="k-vecinos-más-próximos-knn"><span class="header-section-number">10.3</span> k vecinos más próximos (KNN)</h2>
+<p><strong>Intuición.</strong> Para predecir un caso nuevo, se buscan los casos de entrenamiento más parecidos y se copia su respuesta: «dime con quién andas y te diré quién eres».</p>
+<p><strong>Definición.</strong> Dado un punto <span class="math inline">\(\mathbf{x}\)</span>, KNN localiza sus <span class="math inline">\(k\)</span> vecinos más cercanos <span class="math inline">\(N_k(\mathbf{x})\)</span> según una distancia, normalmente la euclídea. En clasificación, la puntuación de la clase positiva es la proporción de vecinos positivos; en regresión, la predicción es la media de sus respuestas:</p>
+<p><span class="math display">\[
+\hat p(\mathbf{x}) = \frac{1}{k}\sum_{i \in N_k(\mathbf{x})} \mathbb{1}(y_i = 1),
+\qquad
+\hat y(\mathbf{x}) = \frac{1}{k}\sum_{i \in N_k(\mathbf{x})} y_i .
+\]</span></p>
+<p>Con <code>weights="distance"</code>, los vecinos más cercanos pesan más que los lejanos.</p>
+<p><strong>Ejemplo.</strong> Si los 5 vecinos de un accidente incluyen 1 grave, su puntuación es <span class="math inline">\(1/5 = 0{,}2\)</span>. Con <span class="math inline">\(k = 45\)</span> y 6 graves entre los vecinos, sería <span class="math inline">\(6/45 \approx 0{,}13\)</span>: la puntuación varía más suavemente, porque promedia más casos.</p>
+<p><strong>Interpretación.</strong> Un <span class="math inline">\(k\)</span> pequeño se adapta a detalles locales y al ruido (sobreajuste); uno grande suaviza demasiado y tiende a predecir la clase mayoritaria. KNN no «aprende» parámetros: guarda los datos y hace todo el trabajo al predecir, lo que lo hace lento con muchos casos. Y, como en el agrupamiento, <strong>depende por completo de la escala</strong>: sin estandarizar, la edad en años dominaría la distancia frente al número de vehículos.</p>
+</section>
+<section id="máquinas-de-vectores-de-soporte-svm" class="level2" data-number="10.4">
+<h2 data-number="10.4" class="anchored" data-anchor-id="máquinas-de-vectores-de-soporte-svm"><span class="header-section-number">10.4</span> Máquinas de vectores de soporte (SVM)</h2>
+<p><strong>Intuición.</strong> Entre todas las fronteras que separan dos clases, la SVM elige la que deja el <strong>margen</strong> más ancho, la franja vacía más amplia entre las clases. Los casos que tocan el margen, los <strong>vectores de soporte</strong>, son los únicos que determinan la frontera.</p>
+<p><strong>Definición.</strong> Una SVM lineal busca un hiperplano <span class="math inline">\(\mathbf{w}^\top\mathbf{x} + b = 0\)</span>. Como las clases rara vez son separables, se usa un margen <strong>blando</strong>: se permite que algunos casos queden dentro del margen o mal clasificados, pagando una penalización. El problema es</p>
+<p><span class="math display">\[
+\min_{\mathbf{w},\, b}\ \frac{1}{2}\lVert\mathbf{w}\rVert^2 + C \sum_{i=1}^{n} \max\bigl(0,\ 1 - y_i(\mathbf{w}^\top\mathbf{x}_i + b)\bigr),
+\qquad y_i \in \{-1, 1\},
+\]</span></p>
+<p>donde <span class="math inline">\(C\)</span> controla el equilibrio entre un margen ancho y pocos errores de entrenamiento. Para fronteras curvas se usa un <strong>núcleo</strong>; el más habitual, el gaussiano o RBF, mide la semejanza entre dos casos como <span class="math inline">\(\exp(-\gamma\lVert\mathbf{x}_i - \mathbf{x}_j\rVert^2)\)</span>. La salida natural es el <strong>valor de decisión</strong> (con signo y distancia relativa a la frontera), no una probabilidad.</p>
+<p><strong>Ejemplo.</strong> Con <span class="math inline">\(C\)</span> pequeño, la SVM acepta muchos errores a cambio de un margen ancho y una frontera simple; con <span class="math inline">\(C\)</span> grande, se esfuerza en clasificar bien cada caso de entrenamiento y la frontera se retuerce. Con <span class="math inline">\(\gamma\)</span> grande, cada caso solo influye en su entorno inmediato y la frontera puede rodear casos aislados; con <span class="math inline">\(\gamma\)</span> pequeño, la frontera es suave.</p>
+<p><strong>Interpretación.</strong> Valores altos de <span class="math inline">\(C\)</span> y de <span class="math inline">\(\gamma\)</span> llevan al sobreajuste; valores bajos, a una frontera demasiado rígida. Como el núcleo usa distancias, la SVM también <strong>exige escalar</strong> las variables. Con clases desequilibradas, <code>class_weight="balanced"</code> encarece los errores en la clase minoritaria, como vimos en el Módulo 2.</p>
+</section>
+<section id="árboles-de-decisión" class="level2" data-number="10.5">
+<h2 data-number="10.5" class="anchored" data-anchor-id="árboles-de-decisión"><span class="header-section-number">10.5</span> Árboles de decisión</h2>
+<p><strong>Intuición.</strong> Un árbol hace preguntas sucesivas del tipo «¿hay algún peatón?» o «¿la hora es anterior a las 7?», y cada respuesta lleva a una nueva pregunta hasta una <strong>hoja</strong>, que da la predicción.</p>
+<p><strong>Definición.</strong> El árbol se construye de arriba abajo: en cada nodo elige la variable y el punto de corte que más reducen la <strong>impureza</strong> de los dos nodos hijos. En clasificación, la impureza de Gini de un nodo con proporción <span class="math inline">\(p\)</span> de positivos es <span class="math inline">\(2p(1-p)\)</span>, nula si el nodo es puro; en regresión, se usa el error cuadrático respecto a la media del nodo. La predicción de una hoja es la proporción de positivos (clasificación) o la media de la respuesta (regresión) de sus casos de entrenamiento.</p>
+<p><strong>Ejemplo.</strong> Un nodo con 100 accidentes y 10 graves tiene Gini <span class="math inline">\(2 \cdot 0{,}1 \cdot 0{,}9 = 0{,}18\)</span>. Si una pregunta lo divide en un nodo de 20 accidentes con 6 graves y otro de 80 con 4, las impurezas son <span class="math inline">\(0{,}42\)</span> y <span class="math inline">\(0{,}095\)</span>, y su media ponderada, <span class="math inline">\(0{,}2 \cdot 0{,}42 + 0{,}8 \cdot 0{,}095 = 0{,}16\)</span>, es menor que <span class="math inline">\(0{,}18\)</span>: la pregunta ayuda.</p>
+<p><strong>Interpretación.</strong> Sin límites, un árbol crece hasta tener hojas puras y memoriza el entrenamiento. Dos hiperparámetros lo controlan:</p>
+<ul>
+<li><strong><code>max_depth</code></strong>, la profundidad máxima: cuántas preguntas encadenadas puede hacer.</li>
+<li><strong><code>min_samples_leaf</code></strong>, el tamaño mínimo de hoja: una hoja con muy pocos casos da proporciones o medias muy inestables.</li>
+</ul>
+<p>Un árbol <strong>no necesita escalar</strong> las variables, porque solo compara cada variable con un umbral. Es fácil de leer cuando es pequeño, pero inestable: un cambio pequeño en los datos puede cambiar la primera pregunta y todo lo que cuelga de ella. Sus predicciones son escalones, y fuera del rango de entrenamiento se quedan constantes: un árbol no extrapola.</p>
+</section>
+<section id="la-escala-de-las-variables" class="level2" data-number="10.6">
+<h2 data-number="10.6" class="anchored" data-anchor-id="la-escala-de-las-variables"><span class="header-section-number">10.6</span> La escala de las variables</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Modelo</th>
+<th>¿Necesita escalar?</th>
+<th>Por qué</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>KNN</td>
+<td>Sí</td>
+<td>La distancia suma diferencias en las unidades de cada variable</td>
+</tr>
+<tr class="even">
+<td>SVM con núcleo RBF</td>
+<td>Sí</td>
+<td>El núcleo y el margen se basan en distancias</td>
+</tr>
+<tr class="odd">
+<td>Árbol de decisión</td>
+<td>No</td>
+<td>Cada corte compara una sola variable con un umbral</td>
+</tr>
+<tr class="even">
+<td>Regresión lineal</td>
+<td>No para predecir; sí para comparar coeficientes o regularizar</td>
+<td>Los coeficientes absorben las unidades</td>
+</tr>
+</tbody>
+</table>
+<p>El escalado, como la imputación y la codificación, <strong>aprende</strong> de los datos (medias y desviaciones típicas), así que va dentro del <code>Pipeline</code> y se ajusta solo con la parte de entrenamiento de cada partición.</p>
+</section>
+<section id="elegir-hiperparámetros-con-el-entrenamiento" class="level2" data-number="10.7">
+<h2 data-number="10.7" class="anchored" data-anchor-id="elegir-hiperparámetros-con-el-entrenamiento"><span class="header-section-number">10.7</span> Elegir hiperparámetros con el entrenamiento</h2>
+<p><strong>Búsqueda en rejilla.</strong> Se define una lista pequeña de valores para cada hiperparámetro y se prueban todas las combinaciones. Cada combinación se evalúa con <strong>validación cruzada</strong> sobre el conjunto de entrenamiento: con <span class="math inline">\(K\)</span> particiones, se ajusta <span class="math inline">\(K\)</span> veces con <span class="math inline">\(K-1\)</span> de ellas y se mide en la restante. En <code>scikit-learn</code>, <code>GridSearchCV</code> lo hace con un <code>Pipeline</code> completo, de modo que el preprocesamiento también se ajusta dentro de cada partición.</p>
+<p><strong>Mismas particiones para todos.</strong> Para comparar modelos distintos, todos deben evaluarse sobre las mismas particiones: así las diferencias no se deben a que a uno le tocaran particiones más fáciles.</p>
+<p><strong>El conjunto de prueba se usa al final, una vez.</strong> Se elige el modelo y sus hiperparámetros con la validación cruzada y solo entonces se evalúa el elegido en la prueba. Si se mira la prueba para elegir, la prueba deja de estimar el rendimiento en datos nuevos.</p>
+<p><strong>El mejor valor de la rejilla es optimista.</strong> Al quedarnos con la combinación que mejor puntúa en validación, una parte de su ventaja puede ser suerte de esas particiones, y más cuanto más grande es la rejilla. Por eso conviene usar rejillas pequeñas, mirar la variabilidad entre particiones (la desviación típica) y no dar importancia a diferencias menores que esa variabilidad.</p>
+</section>
+<section id="métricas-ligadas-a-la-tarea-y-referencias-sencillas" class="level2" data-number="10.8">
+<h2 data-number="10.8" class="anchored" data-anchor-id="métricas-ligadas-a-la-tarea-y-referencias-sencillas"><span class="header-section-number">10.8</span> Métricas ligadas a la tarea y referencias sencillas</h2>
+<p><strong>Una referencia sencilla.</strong> Antes de valorar un modelo hay que saber qué se obtiene sin aprender nada. En clasificación, la referencia es predecir siempre la proporción de positivos del entrenamiento (<code>DummyClassifier</code>); en regresión, predecir siempre la media (<code>DummyRegressor</code>). Un modelo solo aporta lo que mejora a esa referencia.</p>
+<p><strong>La exactitud engaña con clases desequilibradas.</strong> En los accidentes sintéticos del Módulo 2, solo un 7 % son graves. Un modelo que diga siempre «no grave» acierta el 93 % de las veces y no detecta ningún grave: su exactitud es alta y su <strong>sensibilidad</strong> (la proporción de positivos detectados), cero. Como vimos en el Módulo 1, la sensibilidad y la <strong>precisión</strong> (la proporción de alarmas que son positivos reales) describen mejor lo que importa.</p>
+<p><strong>Una métrica que no dependa del umbral.</strong> Para comparar modelos en validación usamos la <strong>precisión media</strong> (AP): resume la curva de precisión frente a sensibilidad para todos los umbrales y se centra en la clase positiva. Su valor de referencia es la <strong>prevalencia</strong>: un modelo que puntúa al azar tiene una AP igual a la proporción de positivos. El área bajo la curva ROC también es independiente del umbral, pero con pocos positivos puede ser alta aunque las alarmas sean casi todas falsas.</p>
+<p><strong>El umbral, también con el entrenamiento.</strong> Si la tarea exige, por ejemplo, detectar al menos el 70 % de los casos graves, el umbral se elige con las puntuaciones de validación cruzada del entrenamiento y después se aplica, sin tocarlo, a la prueba.</p>
+</section>
+<section id="evaluar-una-regresión" class="level2" data-number="10.9">
+<h2 data-number="10.9" class="anchored" data-anchor-id="evaluar-una-regresión"><span class="header-section-number">10.9</span> Evaluar una regresión</h2>
+<p><strong>Error absoluto medio.</strong> Es la distancia media entre la predicción y el valor real, en las unidades de la respuesta:</p>
+<p><span class="math display">\[
+\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} \lvert y_i - \hat y_i \rvert .
+\]</span></p>
+<p>Un MAE de 0,8 significa que, de media, la predicción se desvía 0,8 unidades. Se interpreta comparándolo con el de la referencia (predecir la media).</p>
+<p><strong>Residuos.</strong> Como en la Parte 1, el residuo es <span class="math inline">\(e_i = y_i - \hat y_i\)</span>. Un gráfico de residuos frente a la variable explicativa o a la predicción no debería mostrar ningún patrón; si muestra una onda o una curva, el modelo no ha captado parte de la relación.</p>
+<p><strong><span class="math inline">\(R^2\)</span> en la prueba.</strong> En la Parte 1 definimos</p>
+<p><span class="math display">\[
+R^2 = 1 - \frac{\sum_i (y_i - \hat y_i)^2}{\sum_i (y_i - \bar y)^2} .
+\]</span></p>
+<p>En entrenamiento, con una regresión lineal por mínimos cuadrados, <span class="math inline">\(R^2\)</span> está entre 0 y 1. Pero <strong>en la prueba</strong>, <span class="math inline">\(\bar y\)</span> es la media de la prueba y las predicciones vienen de un modelo ajustado con otros datos, así que nada impide que el numerador supere al denominador. Un <strong><span class="math inline">\(R^2\)</span> de prueba negativo</strong> significa que el modelo predice peor que la constante «media de la prueba», una referencia que ni siquiera podríamos usar sin conocer las respuestas. Incluso predecir la media del <strong>entrenamiento</strong> suele dar un <span class="math inline">\(R^2\)</span> de prueba ligeramente negativo, porque esa media no coincide exactamente con la de la prueba.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Ideas clave
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Clasificación predice categorías a partir de puntuaciones y un umbral; regresión predice números. Cada una tiene sus métricas.</li>
+<li>KNN copia la respuesta de los <span class="math inline">\(k\)</span> casos más parecidos; <span class="math inline">\(k\)</span> controla el equilibrio entre detalle y suavidad.</li>
+<li>La SVM busca la frontera de margen más ancho; <span class="math inline">\(C\)</span> y <span class="math inline">\(\gamma\)</span> controlan su flexibilidad.</li>
+<li>Un árbol hace preguntas sucesivas; la profundidad y el tamaño mínimo de hoja limitan el sobreajuste. No necesita escalar ni puede extrapolar.</li>
+<li>KNN y SVM exigen escalar las variables, dentro del <code>Pipeline</code>.</li>
+<li>Los hiperparámetros se eligen con rejilla y validación cruzada sobre el entrenamiento, con las mismas particiones para todos los modelos; la prueba se usa una sola vez al final.</li>
+<li>Con clases desequilibradas, la exactitud engaña: compara con una referencia sencilla y usa una métrica centrada en la clase positiva, como la AP, cuya referencia es la prevalencia.</li>
+<li>En regresión, el MAE se lee en las unidades de la respuesta; los residuos muestran lo que el modelo no capta; un <span class="math inline">\(R^2\)</span> de prueba negativo indica un modelo peor que predecir la media de la prueba.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="autoevaluación" class="level2" data-number="10.10">
+<h2 data-number="10.10" class="anchored" data-anchor-id="autoevaluación"><span class="header-section-number">10.10</span> Autoevaluación</h2>
+<div class="eb-cuestionario">
+<div class="eb-cuestionario-ayuda">
+<p>Intenta responder cada pregunta antes de desplegar la respuesta.</p>
+</div>
+<div class="eb-pregunta" data-correcta="c">
+<p><strong>1.</strong> En unos datos con un 7 % de casos positivos, un clasificador obtiene una exactitud del 93 % en la prueba. ¿Qué puedes concluir?</p>
+<ol type="a">
+<li>Que es un buen modelo, porque acierta en más del 90 % de los casos.</li>
+<li>Que tiene una sensibilidad del 93 %.</li>
+<li>Poco: predecir siempre la clase negativa ya da un 93 % de exactitud, con sensibilidad cero; hay que compararlo con esa referencia y mirar la sensibilidad y la precisión.</li>
+<li>Que está sobreajustado.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: c.</span> Con clases desequilibradas, la exactitud está dominada por la clase mayoritaria. La referencia que siempre dice «negativo» obtiene la misma exactitud sin detectar un solo positivo. Las métricas centradas en la clase positiva, como la sensibilidad, la precisión o la AP, muestran si el modelo aporta algo.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="a">
+<p><strong>2.</strong> Ajustas KNN con la edad del conductor (en años) y el número de vehículos (de 1 a 3) sin estandarizar. ¿Qué ocurre?</p>
+<ol type="a">
+<li>Los vecinos se eligen casi solo por la edad, porque sus diferencias dominan la distancia.</li>
+<li>Nada: KNN es invariante a la escala.</li>
+<li>Los vecinos se eligen casi solo por el número de vehículos, porque es discreto.</li>
+<li>KNN no se puede ajustar con variables en unidades distintas.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: a.</span> La distancia euclídea suma diferencias al cuadrado en las unidades de cada variable: 10 años de diferencia pesan 100, y un vehículo de diferencia, 1. Estandarizando dentro del <code>Pipeline</code>, cada variable contribuye en una escala comparable. Un árbol, en cambio, no se vería afectado.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="d">
+<p><strong>3.</strong> Un modelo de regresión obtiene <span class="math inline">\(R^2 = -0{,}3\)</span> en la prueba. ¿Qué significa?</p>
+<ol type="a">
+<li>Que hay un error de cálculo, porque <span class="math inline">\(R^2\)</span> está entre 0 y 1.</li>
+<li>Que la relación entre las variables es negativa.</li>
+<li>Que el modelo explica el 30 % de la varianza en sentido contrario.</li>
+<li>Que sus predicciones tienen un error cuadrático mayor que el de predecir siempre la media de la prueba.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: d.</span> En la prueba, <span class="math inline">\(R^2 = 1 - SS_{\text{res}}/SS_{\text{tot}}\)</span> compara el error del modelo con el de la constante «media de la prueba». Si el modelo se equivoca más, el cociente supera 1 y <span class="math inline">\(R^2\)</span> es negativo. Solo en entrenamiento, con mínimos cuadrados, está garantizado que no baje de 0.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="b">
+<p><strong>4.</strong> Un árbol sin límite de profundidad obtiene un <span class="math inline">\(R^2\)</span> de 1 en entrenamiento y de 0,58 en la prueba; uno con profundidad 4 obtiene 0,86 y 0,72. ¿Qué explica la diferencia?</p>
+<ol type="a">
+<li>El árbol profundo es mejor, porque ajusta perfectamente el entrenamiento.</li>
+<li>El árbol profundo memoriza el ruido del entrenamiento (sobreajuste); limitar la profundidad o el tamaño mínimo de hoja, elegidos con validación cruzada, lo evita.</li>
+<li>El árbol de profundidad 4 está mal ajustado, porque no llega a <span class="math inline">\(R^2 = 1\)</span>.</li>
+<li>Los árboles no sirven para regresión.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: b.</span> Sin límites, cada hoja acaba con muy pocos casos y reproduce exactamente sus respuestas, incluido el ruido, así que el ajuste en entrenamiento es perfecto y la generalización empeora. Un árbol menos profundo comete algunos errores en entrenamiento, pero capta la tendencia. La profundidad se elige con validación cruzada en el entrenamiento, no mirando la prueba.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="c">
+<p><strong>5.</strong> Con la validación cruzada eliges una SVM. Al evaluar en la prueba, ves que el árbol, que quedó segundo, habría obtenido una AP algo mayor. ¿Qué haces?</p>
+<ol type="a">
+<li>Cambiar al árbol, porque es mejor en la prueba.</li>
+<li>Repetir la búsqueda en rejilla hasta que la SVM gane también en la prueba.</li>
+<li>Mantener la SVM e informar de su resultado en la prueba: elegir con la prueba haría que su estimación dejara de ser honesta.</li>
+<li>Promediar los resultados de validación y de prueba para decidir.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: c.</span> La prueba estima cómo se comportará el procedimiento elegido en datos nuevos. Si se usa para elegir, se convierte en otra validación y su estimación se vuelve optimista. Además, con pocos casos positivos, una diferencia pequeña en la prueba puede deberse al azar. Lo correcto es decidir con la validación cruzada e informar de la prueba tal como sale.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="cierre" class="level2" data-number="10.11">
+<h2 data-number="10.11" class="anchored" data-anchor-id="cierre"><span class="header-section-number">10.11</span> Cierre</h2>
+<p>Ya sabes cómo predicen KNN, las SVM y los árboles, qué controla cada hiperparámetro y cómo elegirlos con validación cruzada sin tocar la prueba, comparando siempre con una referencia sencilla. En la <a href="../../notebooks/05_modelos_supervisados/practica.html">práctica</a> comparamos los tres modelos y la referencia en el conjunto sintético de accidentes del Módulo 2, evaluamos el elegido una sola vez en la prueba y ajustamos una regresión lineal y un árbol de regresión a una relación no lineal.</p>
+<p>Los árboles son inestables y una SVM o un KNN bien ajustados pueden quedarse cortos. En el <a href="../../notebooks/06_combinacion_modelos/teoria.html">siguiente módulo</a> veremos cómo <strong>combinar modelos</strong>: promediar muchos árboles (<em>bagging</em> y bosques aleatorios), encadenar modelos que corrigen los errores de los anteriores (<em>boosting</em>) o apilar modelos distintos, y cómo ajustar el umbral de decisión de la combinación resultante.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Navegación del libro (F5.2). Se carga al final de cada página desde
+   _quarto.yml (format.html.include-after-body). Solo complementa el menú
+   lateral nativo de Quarto; no cambia su estructura ni su plegado.
+
+   1. Teclado: Quarto genera las cabeceras de grupo («4 Inferencia») como
+      enlaces sin href, que no reciben el foco. Se convierten en botones
+      accesibles (tabindex, role, aria-controls) que se activan con Intro o
+      Espacio; el plegado lo sigue haciendo Bootstrap (data-bs-toggle). La
+      flecha duplicada queda fuera del orden de tabulación.
+   2. Pie de página «anterior / siguiente»: como el menú usa etiquetas cortas
+      («Práctica»), se les antepone el grupo: «4 Inferencia · Práctica». */
+function mejorarNavegacion() {
+  "use strict";
+  var sidebar = document.getElementById("quarto-sidebar");
+  if (!sidebar) return;
+
+  sidebar.querySelectorAll(".sidebar-item-section > .sidebar-item-container").forEach(function (box) {
+    var label = box.querySelector("a.sidebar-item-text[data-bs-toggle='collapse']");
+    var toggle = box.querySelector("a.sidebar-item-toggle");
+    if (!label) return;
+    var target = (label.getAttribute("data-bs-target") || "").replace("#", "");
+    label.setAttribute("role", "button");
+    label.setAttribute("tabindex", "0");
+    if (target) label.setAttribute("aria-controls", target);
+    label.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        label.click();
+      }
+    });
+    if (toggle) {
+      toggle.setAttribute("tabindex", "-1");
+      toggle.setAttribute("aria-hidden", "true");
+      toggle.removeAttribute("role");
+    }
+  });
+
+  document.querySelectorAll(".nav-page a.pagination-link").forEach(function (link) {
+    var match = Array.prototype.find.call(sidebar.querySelectorAll("a.sidebar-link[href]"), function (a) {
+      return a.href === link.href;
+    });
+    var section = match && match.closest(".sidebar-item-section");
+    var group = section && section.querySelector(":scope > .sidebar-item-container .menu-text");
+    var title = link.querySelector(".chapter-title");
+    if (!group || !title) return;
+    var nombre = group.cloneNode(true);
+    nombre.querySelectorAll(".eb-menu-count").forEach(function (n) { n.remove(); }); // contador de F5.3
+    var full = nombre.textContent.trim() + " · " + title.textContent.trim();
+    title.textContent = full;
+    link.setAttribute("aria-label", full);
+  });
+}
+
+// El pie «anterior / siguiente» se escribe después de este script: esperar al DOM completo.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mejorarNavegacion);
+} else {
+  mejorarNavegacion();
+}
+
+/* F5.3: cuestionarios y progreso. Un único archivo compartido
+   (assets/curso.js, copiado como recurso en _quarto.yml) que se carga desde
+   la raíz del libro con la ruta relativa que Quarto publica en
+   <meta name="quarto:offset">. */
+(function () {
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var script = document.createElement("script");
+  script.src = (meta ? meta.getAttribute("content") : "./") + "assets/curso.js";
+  document.body.appendChild(script);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Código desplazable","output":"Salida desplazable"};
+  </script>
+<nav class="page-navigation" aria-label="Página">
+  <div class="nav-page nav-page-previous">
+      <a href="../../notebooks/04_agrupamiento/practica.html" class="pagination-link" aria-label="Práctica">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../notebooks/05_modelos_supervisados/practica.html" class="pagination-link" aria-label="Práctica">
+        <span class="nav-page-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>

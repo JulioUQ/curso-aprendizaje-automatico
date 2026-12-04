@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>6&nbsp; Reducción de Dimensionalidad – Aprendizaje Automático</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../notebooks/03_reduccion_dimensionalidad/practica.html" rel="next">
+<link href="../../notebooks/02_preparacion_datos/practica.html" rel="prev">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-39cbe70d8ad49dd0f8de25287be8b35c.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No se han encontrado resultados",
+    "search-matching-documents-text": "documentos encontrados",
+    "search-copy-link-title": "Copiar el enlace en la búsqueda",
+    "search-hide-matches-text": "Ocultar resultados adicionales",
+    "search-more-match-text": "resultado adicional en este documento",
+    "search-more-matches-text": "resultados adicionales en este documento",
+    "search-clear-button-title": "Borrar",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancelar",
+    "search-submit-button-title": "Enviar",
+    "search-label": "Buscar"
+  }
+}</script>
+<script src="../../site_libs/quarto-diagram/mermaid.min.js"></script>
+<script src="../../site_libs/quarto-diagram/mermaid-init.js"></script>
+<link href="../../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar floating quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Saltar al contenido principal</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Barra de herramientas">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Alternar barra lateral" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Hilo de Ariadna"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/03_reduccion_dimensionalidad/teoria.html">3&nbsp;Reducción de dimensionalidad</a></li><li class="breadcrumb-item"><a href="../../notebooks/03_reduccion_dimensionalidad/teoria.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Buscar" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto" aria-label="Sitio web">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header sidebar-header-stacked">
+      <a href="../../index.html" class="sidebar-logo-link">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: dos grupos de puntos separados por una frontera de decisión" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../../assets/logo.svg" alt="Logotipo del curso: dos grupos de puntos separados por una frontera de decisión" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+    <div class="sidebar-title mb-0 py-0">
+      <a href="../../">Aprendizaje Automático</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/JulioUQ/curso-aprendizaje-automatico" title="Ejecutar el código" class="quarto-navigation-tool px-1" aria-label="Ejecutar el código"><i class="bi bi-github"></i></a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Buscar"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Inicio</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">1&nbsp;Fundamentos del aprendizaje automático</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_aprendizaje/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/01_fundamentos_aprendizaje/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">2&nbsp;Preparación de datos</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_preparacion_datos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/02_preparacion_datos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">3&nbsp;Reducción de dimensionalidad</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_reduccion_dimensionalidad/teoria.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/03_reduccion_dimensionalidad/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">4&nbsp;Agrupamiento</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_agrupamiento/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/04_agrupamiento/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" aria-controls="quarto-sidebar-section-5" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-5-label">5&nbsp;Modelos supervisados</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-5" aria-labelledby="quarto-sidebar-section-5-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_modelos_supervisados/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/05_modelos_supervisados/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-6" aria-controls="quarto-sidebar-section-6" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-6-label">6&nbsp;Combinación de modelos</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-6" aria-labelledby="quarto-sidebar-section-6-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_combinacion_modelos/teoria.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Teoría</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/06_combinacion_modelos/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Práctica</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-7" aria-controls="quarto-sidebar-section-7" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-7-label">Proyecto integrador</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-7" aria-labelledby="quarto-sidebar-section-7-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../notebooks/07_proyecto_integrador/practica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Gravedad en accidentes sintéticos</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-8" aria-controls="quarto-sidebar-section-8" aria-expanded="false">
+ <span class="menu-text" id="quarto-sidebar-section-8-label">Apéndices</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-8" aria-labelledby="quarto-sidebar-section-8-label" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/que_modelo_usar.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">A</span>&nbsp; <span class="chapter-title">¿Qué modelo usar?</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/lectura_critica.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">B</span>&nbsp; <span class="chapter-title">Lectura crítica</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/notacion.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">C</span>&nbsp; <span class="chapter-title">Notación</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../apendices/glosario.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">D</span>&nbsp; <span class="chapter-title">Glosario</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#introducción" id="toc-introducción" class="nav-link active" data-scroll-target="#introducción"><span class="header-section-number">6.1</span> Introducción</a></li>
+  <li><a href="#qué-se-gana-y-qué-se-pierde-al-proyectar" id="toc-qué-se-gana-y-qué-se-pierde-al-proyectar" class="nav-link" data-scroll-target="#qué-se-gana-y-qué-se-pierde-al-proyectar"><span class="header-section-number">6.2</span> Qué se gana y qué se pierde al proyectar</a></li>
+  <li><a href="#análisis-de-componentes-principales-pca" id="toc-análisis-de-componentes-principales-pca" class="nav-link" data-scroll-target="#análisis-de-componentes-principales-pca"><span class="header-section-number">6.3</span> Análisis de componentes principales (PCA)</a>
+  <ul class="collapse">
+  <li><a href="#centrar-y-escalar" id="toc-centrar-y-escalar" class="nav-link" data-scroll-target="#centrar-y-escalar"><span class="header-section-number">6.3.1</span> Centrar y escalar</a></li>
+  <li><a href="#direcciones-principales-y-varianza-explicada" id="toc-direcciones-principales-y-varianza-explicada" class="nav-link" data-scroll-target="#direcciones-principales-y-varianza-explicada"><span class="header-section-number">6.3.2</span> Direcciones principales y varianza explicada</a></li>
+  <li><a href="#cargas-qué-representa-cada-componente" id="toc-cargas-qué-representa-cada-componente" class="nav-link" data-scroll-target="#cargas-qué-representa-cada-componente"><span class="header-section-number">6.3.3</span> Cargas: qué representa cada componente</a></li>
+  <li><a href="#cuántas-componentes-conservar" id="toc-cuántas-componentes-conservar" class="nav-link" data-scroll-target="#cuántas-componentes-conservar"><span class="header-section-number">6.3.4</span> ¿Cuántas componentes conservar?</a></li>
+  <li><a href="#varianza-explicada-no-es-utilidad-predictiva" id="toc-varianza-explicada-no-es-utilidad-predictiva" class="nav-link" data-scroll-target="#varianza-explicada-no-es-utilidad-predictiva"><span class="header-section-number">6.3.5</span> Varianza explicada no es utilidad predictiva</a></li>
+  </ul></li>
+  <li><a href="#t-sne-y-umap-mapas-de-vecindades" id="toc-t-sne-y-umap-mapas-de-vecindades" class="nav-link" data-scroll-target="#t-sne-y-umap-mapas-de-vecindades"><span class="header-section-number">6.4</span> t-SNE y UMAP: mapas de vecindades</a>
+  <ul class="collapse">
+  <li><a href="#t-sne" id="toc-t-sne" class="nav-link" data-scroll-target="#t-sne"><span class="header-section-number">6.4.1</span> t-SNE</a></li>
+  <li><a href="#umap" id="toc-umap" class="nav-link" data-scroll-target="#umap"><span class="header-section-number">6.4.2</span> UMAP</a></li>
+  <li><a href="#cómo-leer-un-mapa-no-lineal" id="toc-cómo-leer-un-mapa-no-lineal" class="nav-link" data-scroll-target="#cómo-leer-un-mapa-no-lineal"><span class="header-section-number">6.4.3</span> Cómo leer un mapa no lineal</a></li>
+  </ul></li>
+  <li><a href="#exploración-frente-a-flujo-predictivo" id="toc-exploración-frente-a-flujo-predictivo" class="nav-link" data-scroll-target="#exploración-frente-a-flujo-predictivo"><span class="header-section-number">6.5</span> Exploración frente a flujo predictivo</a></li>
+  <li><a href="#autoevaluación" id="toc-autoevaluación" class="nav-link" data-scroll-target="#autoevaluación"><span class="header-section-number">6.6</span> Autoevaluación</a></li>
+  <li><a href="#cierre" id="toc-cierre" class="nav-link" data-scroll-target="#cierre"><span class="header-section-number">6.7</span> Cierre</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Hilo de Ariadna"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../../notebooks/03_reduccion_dimensionalidad/teoria.html">3&nbsp;Reducción de dimensionalidad</a></li><li class="breadcrumb-item"><a href="../../notebooks/03_reduccion_dimensionalidad/teoria.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Teoría</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Reducción de Dimensionalidad</span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Nota</span>Objetivos del módulo
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Explicar qué se gana y qué información se pierde al proyectar datos de muchas variables en pocas dimensiones.</li>
+<li>Relacionar el análisis de componentes principales (PCA) con la varianza, la covarianza y la correlación.</li>
+<li>Interpretar la varianza explicada y las cargas de las componentes, y elegir cuántas conservar según el objetivo.</li>
+<li>Distinguir la varianza que explica una componente de su utilidad para predecir.</li>
+<li>Describir cómo construyen un mapa t-SNE y UMAP y qué cambia al variar la perplejidad o el número de vecinos.</li>
+<li>Leer un mapa no lineal sin sobreinterpretar sus ejes, tamaños, separaciones y distancias.</li>
+<li>Separar una visualización exploratoria de un flujo predictivo, en el que imputación, escalado y proyección se ajustan solo con el entrenamiento.</li>
+</ul>
+</div>
+</div>
+<section id="introducción" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="introducción"><span class="header-section-number">6.1</span> Introducción</h2>
+<p>En el <a href="../../notebooks/02_preparacion_datos/teoria.html">Módulo 2</a> construimos un conjunto con una fila por accidente y 17 columnas, y vimos que la imputación y el escalado aprenden parámetros de los datos y deben ajustarse solo con el entrenamiento. Al codificar las variables categóricas, el número de columnas crece todavía más. Con tantas columnas no podemos dibujar los datos, muchas variables repiten información y algunos métodos que se basan en distancias empiezan a funcionar peor.</p>
+<p><strong>Reducir la dimensionalidad</strong> es describir cada observación con menos números conservando lo que nos interesa de ella. Este módulo presenta dos familias de técnicas con propósitos distintos:</p>
+<ul>
+<li>el <strong>análisis de componentes principales</strong> (PCA), lineal, que conserva la mayor varianza posible y se puede aplicar a observaciones nuevas;</li>
+<li><strong>t-SNE</strong> y <strong>UMAP</strong>, no lineales, que construyen un mapa en dos dimensiones donde los vecinos cercanos siguen cerca, útiles sobre todo para explorar.</li>
+</ul>
+<p>PCA se apoya en conceptos de la Parte 1: la <a href="https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/01_estadistica_descriptiva/teoria.html#varianza-y-desviación-estándar">varianza</a>, que mide cuánto se dispersa una variable, y la <a href="https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/05_regresion/teoria.html#covarianza-y-correlación">covarianza y la correlación</a>, que miden cuánto varían juntas dos variables. El mapa resume el recorrido.</p>
+<div class="cell" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class="figure"><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart TD
+    D[(Conjunto preparado)] --&gt; V[Elegir variables:&lt;br/&gt;sin identificadores&lt;br/&gt;ni variable objetivo]
+    V --&gt; X{¿Para qué&lt;br/&gt;proyectar?}
+    X --&gt;|Explorar| I[Imputar y escalar&lt;br/&gt;con toda la muestra]
+    I --&gt; P[PCA: varianza&lt;br/&gt;explicada y cargas]
+    I --&gt; N[t-SNE y UMAP:&lt;br/&gt;mapas de vecindades]
+    P --&gt; M[Mapa en 2D:&lt;br/&gt;hipótesis que comprobar]
+    N --&gt; M
+    X --&gt;|Predecir| S[Separar entrenamiento&lt;br/&gt;y prueba]
+    S --&gt; T[Pipeline ajustado solo&lt;br/&gt;con entrenamiento: imputar,&lt;br/&gt;escalar, PCA o UMAP]
+    T --&gt; E[Modelo y evaluación&lt;br/&gt;con datos no vistos]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+</section>
+<section id="qué-se-gana-y-qué-se-pierde-al-proyectar" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="qué-se-gana-y-qué-se-pierde-al-proyectar"><span class="header-section-number">6.2</span> Qué se gana y qué se pierde al proyectar</h2>
+<p><strong>Intuición.</strong> Una fotografía es una proyección de una escena en tres dimensiones sobre un plano. Desde un buen ángulo se reconocen las formas; desde otro, dos objetos alejados parecen superpuestos. Al reducir la dimensionalidad elegimos un «ángulo» y aceptamos perder parte de la información.</p>
+<p><strong>Definición.</strong> Una <strong>proyección</strong> asigna a cada observación <span class="math inline">\(\mathbf{x}_i \in \mathbb{R}^p\)</span>, descrita por <span class="math inline">\(p\)</span> variables, un punto <span class="math inline">\(\mathbf{z}_i \in \mathbb{R}^q\)</span> con <span class="math inline">\(q &lt; p\)</span>.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Qué se gana</th>
+<th>Qué se pierde o se arriesga</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Poder dibujar los datos en dos o tres dimensiones</td>
+<td>La información de las direcciones descartadas</td>
+</tr>
+<tr class="even">
+<td>Resumir variables redundantes (muy correlacionadas) en una sola</td>
+<td>La lectura directa de cada variable original</td>
+</tr>
+<tr class="odd">
+<td>Menos columnas para los modelos y menos coste de cálculo</td>
+<td>Parte de las distancias: dos puntos cercanos en el mapa pueden estar lejos en el espacio original</td>
+</tr>
+<tr class="even">
+<td>Atenuar el ruido de las direcciones con poca variación</td>
+<td>La garantía de conservar lo que sirve para predecir: una dirección con poca varianza puede ser la importante</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Interpretación.</strong> No existe una proyección «correcta» en abstracto: cada técnica decide qué conservar. PCA conserva la varianza global; t-SNE y UMAP conservan las vecindades locales. Antes de proyectar hay que saber para qué: visualizar, comprimir o preparar las variables de un modelo.</p>
+</section>
+<section id="análisis-de-componentes-principales-pca" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="análisis-de-componentes-principales-pca"><span class="header-section-number">6.3</span> Análisis de componentes principales (PCA)</h2>
+<section id="centrar-y-escalar" class="level3" data-number="6.3.1">
+<h3 data-number="6.3.1" class="anchored" data-anchor-id="centrar-y-escalar"><span class="header-section-number">6.3.1</span> Centrar y escalar</h3>
+<p><strong>Intuición.</strong> PCA busca las direcciones en las que los datos varían más. Si una variable se mide en años y otra en número de vehículos, la primera tiene una varianza mucho mayor solo por su unidad, y dominará cualquier dirección de «máxima varianza».</p>
+<p><strong>Definición.</strong> PCA siempre <strong>centra</strong> cada variable (le resta su media), de modo que las componentes pasan por el centro de los datos. Además, si las variables tienen unidades o escalas distintas, conviene <strong>estandarizarlas</strong>: restar la media y dividir por la desviación típica, <span class="math inline">\(\tilde x_{ij} = (x_{ij} - \bar x_j)/s_j\)</span>. Con datos centrados, PCA trabaja sobre la <strong>matriz de covarianzas</strong> <span class="math inline">\(\mathbf{S}\)</span>; con datos estandarizados, sobre la <strong>matriz de correlaciones</strong> <span class="math inline">\(\mathbf{R}\)</span>, porque la covarianza de dos variables estandarizadas es su correlación de Pearson.</p>
+<p><strong>Ejemplo.</strong> En los accidentes, la edad mínima del conductor tiene una desviación típica de unos 12 años, y el número de vehículos, de 0,6. Sin estandarizar, la primera componente es casi exactamente la edad; estandarizando, cada variable empieza con varianza 1 y las componentes reflejan cómo se relacionan.</p>
+<p><strong>Interpretación.</strong> Estandarizar no es obligatorio: si todas las variables comparten unidad y su varianza importa (por ejemplo, intensidades medidas con el mismo instrumento), se puede usar la matriz de covarianzas. Pero, con unidades distintas, el resultado sin estandarizar depende de la unidad elegida, igual que el coeficiente de variación de la Parte 1 dependía del origen de la escala. La media y la desviación típica se <strong>aprenden</strong> de los datos: en un flujo predictivo se calculan con el entrenamiento.</p>
+</section>
+<section id="direcciones-principales-y-varianza-explicada" class="level3" data-number="6.3.2">
+<h3 data-number="6.3.2" class="anchored" data-anchor-id="direcciones-principales-y-varianza-explicada"><span class="header-section-number">6.3.2</span> Direcciones principales y varianza explicada</h3>
+<p><strong>Intuición.</strong> La primera componente principal es la recta, por el centro de los datos, sobre la que los puntos proyectados quedan más dispersos. La segunda es la de mayor dispersión entre las direcciones perpendiculares a la primera, y así sucesivamente.</p>
+<p><strong>Definición.</strong> Sea <span class="math inline">\(\mathbf{S}\)</span> la matriz de covarianzas de los datos centrados (o <span class="math inline">\(\mathbf{R}\)</span>, si están estandarizados). La primera dirección principal es el vector unitario <span class="math inline">\(\mathbf{v}_1\)</span> que maximiza la varianza de las proyecciones:</p>
+<p><span class="math display">\[
+\mathbf{v}_1 = \arg\max_{\lVert \mathbf{v} \rVert = 1} \operatorname{Var}(\mathbf{v}^\top \tilde{\mathbf{x}}) = \arg\max_{\lVert \mathbf{v} \rVert = 1} \mathbf{v}^\top \mathbf{S}\, \mathbf{v}.
+\]</span></p>
+<p>La solución es el <strong>autovector</strong> de <span class="math inline">\(\mathbf{S}\)</span> con mayor <strong>autovalor</strong> <span class="math inline">\(\lambda_1\)</span>, y la varianza de las proyecciones es precisamente <span class="math inline">\(\lambda_1\)</span>. Las siguientes direcciones son los demás autovectores, ordenados de mayor a menor autovalor, y son perpendiculares entre sí. La <strong>puntuación</strong> de la observación <span class="math inline">\(i\)</span> en la componente <span class="math inline">\(k\)</span> es <span class="math inline">\(z_{ik} = \mathbf{v}_k^\top \tilde{\mathbf{x}}_i\)</span>, y las puntuaciones de componentes distintas están incorreladas.</p>
+<p>La suma de los autovalores es la varianza total (con datos estandarizados, <span class="math inline">\(\sum_k \lambda_k = p\)</span>). La <strong>proporción de varianza explicada</strong> por la componente <span class="math inline">\(k\)</span> y la acumulada por las <span class="math inline">\(q\)</span> primeras son</p>
+<p><span class="math display">\[
+\frac{\lambda_k}{\sum_{j=1}^{p} \lambda_j}
+\qquad\text{y}\qquad
+\frac{\sum_{k=1}^{q} \lambda_k}{\sum_{j=1}^{p} \lambda_j}.
+\]</span></p>
+<p>La varianza de los autovalores descartados, <span class="math inline">\(\lambda_{q+1} + \dots + \lambda_p\)</span>, es la que se pierde: mide cuánto se alejan, en promedio, los datos de su reconstrucción a partir de las <span class="math inline">\(q\)</span> componentes conservadas.</p>
+<p><strong>Ejemplo.</strong> Tomemos dos variables estandarizadas con correlación <span class="math inline">\(r\)</span>. Su matriz de correlaciones y sus componentes son</p>
+<p><span class="math display">\[
+\mathbf{R} = \begin{pmatrix} 1 &amp; r \\ r &amp; 1 \end{pmatrix},
+\qquad
+\lambda_1 = 1 + r,\quad \mathbf{v}_1 = \tfrac{1}{\sqrt 2}(1,\ 1),
+\qquad
+\lambda_2 = 1 - r,\quad \mathbf{v}_2 = \tfrac{1}{\sqrt 2}(1,\ -1).
+\]</span></p>
+<p>En los accidentes, el número de vehículos y el número de personas tienen una correlación de <span class="math inline">\(r = 0{,}64\)</span>. La primera componente, su suma estandarizada, explica <span class="math inline">\((1 + 0{,}64)/2 = 82\ \%\)</span> de la varianza de las dos; la segunda, su diferencia, el 18 % restante. Si en cambio <span class="math inline">\(r = 0\)</span>, cada componente explica el 50 % y PCA no resume nada: no hay redundancia que aprovechar.</p>
+<p><strong>Interpretación.</strong> PCA comprime bien cuando las variables están correlacionadas. Con <span class="math inline">\(p\)</span> variables estandarizadas e incorreladas, cada componente explicaría <span class="math inline">\(1/p\)</span> de la varianza; esa es una referencia útil para juzgar si una componente resume algo. Cuando dos autovalores son casi iguales, sus direcciones están mal determinadas: una pequeña variación en los datos puede girarlas, y conviene no interpretarlas una por una.</p>
+</section>
+<section id="cargas-qué-representa-cada-componente" class="level3" data-number="6.3.3">
+<h3 data-number="6.3.3" class="anchored" data-anchor-id="cargas-qué-representa-cada-componente"><span class="header-section-number">6.3.3</span> Cargas: qué representa cada componente</h3>
+<p><strong>Definición.</strong> Los coeficientes del vector <span class="math inline">\(\mathbf{v}_k\)</span> indican cuánto pesa cada variable en la componente <span class="math inline">\(k\)</span>. En este curso los llamamos <strong>cargas</strong>, como hace <code>scikit-learn</code> en el atributo <code>components_</code>. Algunos textos llaman cargas a <span class="math inline">\(\mathbf{v}_k \sqrt{\lambda_k}\)</span>, que con datos estandarizados es la correlación entre cada variable y la componente; el signo y el orden de importancia son los mismos.</p>
+<p><strong>Ejemplo.</strong> En el ejemplo de dos variables, las cargas de la primera componente son <span class="math inline">\((0{,}71,\ 0{,}71)\)</span>: las dos variables pesan igual y en el mismo sentido, así que la componente se lee como «tamaño del accidente». Las de la segunda, <span class="math inline">\((0{,}71,\ -0{,}71)\)</span>, contraponen las dos variables: valores altos indican más vehículos que personas en relación con lo habitual.</p>
+<p><strong>Interpretación.</strong> Para leer una componente, se miran las cargas grandes en valor absoluto y sus signos. El signo global de una componente es arbitrario: multiplicar <span class="math inline">\(\mathbf{v}_k\)</span> por <span class="math inline">\(-1\)</span> da la misma componente, y distintas versiones de una biblioteca pueden devolver signos opuestos. Una carga describe una asociación lineal en estos datos, no una causa.</p>
+</section>
+<section id="cuántas-componentes-conservar" class="level3" data-number="6.3.4">
+<h3 data-number="6.3.4" class="anchored" data-anchor-id="cuántas-componentes-conservar"><span class="header-section-number">6.3.4</span> ¿Cuántas componentes conservar?</h3>
+<p>No hay un umbral de varianza válido para todos los problemas. Un 80 % puede ser mucho en datos con variables casi independientes y poco en datos muy redundantes. El criterio depende del objetivo:</p>
+<ul>
+<li><strong>Visualizar:</strong> dos o tres componentes, informando de cuánta varianza recogen para que el lector sepa qué parte de los datos ve.</li>
+<li><strong>Comprimir o eliminar ruido:</strong> el gráfico de varianza explicada (gráfico de sedimentación) ayuda a ver dónde dejan de aportar las componentes; la comparación con <span class="math inline">\(1/p\)</span> indica si una componente resume más que una variable aislada.</li>
+<li><strong>Predecir:</strong> el número de componentes es un hiperparámetro y se elige con validación cruzada, como el <span class="math inline">\(k\)</span> de los vecinos en el Módulo 1.</li>
+</ul>
+</section>
+<section id="varianza-explicada-no-es-utilidad-predictiva" class="level3" data-number="6.3.5">
+<h3 data-number="6.3.5" class="anchored" data-anchor-id="varianza-explicada-no-es-utilidad-predictiva"><span class="header-section-number">6.3.5</span> Varianza explicada no es utilidad predictiva</h3>
+<p>PCA no mira la variable objetivo: ordena las direcciones por su varianza, no por su relación con lo que queremos predecir. Una componente con mucha varianza puede no tener nada que ver con la gravedad de un accidente, y una dirección con poca varianza puede contener justo la señal que importa. Por eso, sustituir las variables por las primeras componentes puede empeorar un modelo, y la única forma de saberlo es compararlo con validación cruzada.</p>
+<p>PCA tiene además limitaciones que conviene recordar: solo capta relaciones <strong>lineales</strong>; es sensible a los valores atípicos, porque la varianza lo es; y con variables binarias o categóricas codificadas, sus componentes son más difíciles de interpretar (existen variantes como el análisis de correspondencias múltiples, que no tratamos aquí).</p>
+</section>
+</section>
+<section id="t-sne-y-umap-mapas-de-vecindades" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="t-sne-y-umap-mapas-de-vecindades"><span class="header-section-number">6.4</span> t-SNE y UMAP: mapas de vecindades</h2>
+<p>PCA proyecta sobre un plano fijo. Si los datos se organizan en estructuras curvadas o en grupos que no se separan con una recta, ninguna proyección lineal los muestra bien. t-SNE y UMAP renuncian a una fórmula lineal y buscan directamente una posición en dos dimensiones para cada observación, de modo que <strong>los vecinos cercanos en el espacio original sigan siendo vecinos en el mapa</strong>.</p>
+<section id="t-sne" class="level3" data-number="6.4.1">
+<h3 data-number="6.4.1" class="anchored" data-anchor-id="t-sne"><span class="header-section-number">6.4.1</span> t-SNE</h3>
+<p><strong>Intuición.</strong> Para cada punto, t-SNE (<em>t-distributed stochastic neighbor embedding</em>) reparte una «probabilidad de ser su vecino» entre los demás puntos, alta para los cercanos y casi nula para los lejanos. Después coloca los puntos en el plano y los mueve hasta que esas probabilidades se parezcan a las del espacio original.</p>
+<p><strong>Definición.</strong> En el espacio original, la afinidad de <span class="math inline">\(j\)</span> con <span class="math inline">\(i\)</span> es</p>
+<p><span class="math display">\[
+p_{j\mid i} = \frac{\exp\!\left(-\lVert \mathbf{x}_i - \mathbf{x}_j \rVert^2 / 2\sigma_i^2\right)}{\sum_{k \ne i} \exp\!\left(-\lVert \mathbf{x}_i - \mathbf{x}_k \rVert^2 / 2\sigma_i^2\right)},
+\]</span></p>
+<p>donde la anchura <span class="math inline">\(\sigma_i\)</span> se ajusta para cada punto de modo que su distribución de vecinos tenga una <strong>perplejidad</strong> fijada, que se interpreta como el <strong>número efectivo de vecinos</strong> que se tienen en cuenta. En el mapa, las afinidades <span class="math inline">\(q_{ij}\)</span> se calculan con una distribución t de Student de un grado de libertad, de colas pesadas, y las posiciones se ajustan minimizando la divergencia de Kullback-Leibler entre ambas distribuciones. Las colas pesadas permiten que los puntos no vecinos se separen mucho en el mapa, lo que forma grupos nítidos.</p>
+<p><strong>Qué cambia con la perplejidad.</strong> Con una perplejidad baja (por ejemplo, 5), cada punto solo atiende a unos pocos vecinos: el mapa muestra estructura muy local y puede fragmentar un grupo real en muchos grupitos. Con una perplejidad alta (por ejemplo, 100), cada punto atiende a muchos vecinos: el mapa refleja agrupaciones más amplias, pero puede fundir grupos pequeños y el cálculo es más lento. La perplejidad debe ser menor que el número de observaciones; los valores habituales van de 5 a 50.</p>
+<p><strong>Observaciones nuevas.</strong> La implementación de <code>scikit-learn</code> (<code>sklearn.manifold.TSNE</code>) solo ofrece <code>fit_transform</code>: calcula las posiciones de las observaciones con las que se ajusta, pero <strong>no tiene un método <code>transform</code></strong> para colocar observaciones nuevas en un mapa ya construido. Para incluirlas habría que recalcular el mapa completo, que cambiaría. Por eso, en este curso, t-SNE es una herramienta de exploración, no un paso de un flujo predictivo.</p>
+</section>
+<section id="umap" class="level3" data-number="6.4.2">
+<h3 data-number="6.4.2" class="anchored" data-anchor-id="umap"><span class="header-section-number">6.4.2</span> UMAP</h3>
+<p><strong>Intuición.</strong> UMAP (<em>uniform manifold approximation and projection</em>) construye un grafo que une cada observación con sus vecinos más cercanos y después busca una disposición en el plano que conserve ese grafo: los puntos unidos se atraen y los no unidos se repelen.</p>
+<p><strong>Definición.</strong> Los parámetros principales son:</p>
+<ul>
+<li><code>n_neighbors</code>: cuántos vecinos se usan para construir el grafo. Con pocos vecinos (5) el mapa preserva sobre todo la estructura muy local y puede romperse en fragmentos; con muchos (100) da más peso a la estructura global, a costa del detalle.</li>
+<li><code>min_dist</code>: la distancia mínima entre puntos en el mapa. Valores bajos concentran los puntos en grupos compactos; valores altos los reparten más.</li>
+</ul>
+<p><strong>Observaciones nuevas.</strong> A diferencia de t-SNE en <code>scikit-learn</code>, UMAP tiene un método <code>transform</code>: coloca cada observación nueva cerca de sus vecinos entre las observaciones de ajuste, sin mover el mapa. Es una aproximación, pero permite usar UMAP dentro de un <code>Pipeline</code>.</p>
+<p><strong>Aleatoriedad.</strong> Ambas técnicas parten de una posición inicial y la optimizan con pasos aleatorios. Hay que fijar la semilla para reproducir un mapa, y aun así el resultado puede variar ligeramente entre versiones de las bibliotecas o entre equipos. En UMAP, fijar <code>random_state</code> obliga a usar un solo hilo de cálculo (<code>n_jobs=1</code>).</p>
+</section>
+<section id="cómo-leer-un-mapa-no-lineal" class="level3" data-number="6.4.3">
+<h3 data-number="6.4.3" class="anchored" data-anchor-id="cómo-leer-un-mapa-no-lineal"><span class="header-section-number">6.4.3</span> Cómo leer un mapa no lineal</h3>
+<p>Un mapa t-SNE o UMAP es una herramienta para generar preguntas, no para responderlas. Antes de concluir nada, conviene recordar:</p>
+<ul>
+<li><strong>Los ejes no tienen significado.</strong> A diferencia de las componentes de PCA, no son combinaciones de variables: solo importa qué puntos quedan cerca de cuáles. Girar o reflejar el mapa no cambia nada.</li>
+<li><strong>El tamaño de un grupo no indica su dispersión real.</strong> t-SNE tiende a dar a los grupos densos y a los dispersos tamaños parecidos.</li>
+<li><strong>La distancia entre grupos separados apenas significa algo.</strong> Que dos grupos estén lejos en el mapa no indica que sean muy distintos, ni que el más cercano sea el más parecido.</li>
+<li><strong>Una separación visual puede ser un artefacto.</strong> Una variable discreta (por ejemplo, el número de vehículos, que solo toma tres valores) puede formar «islas» que solo reflejan sus valores, no subpoblaciones interesantes. Para entender un grupo, hay que volver a las variables originales y colorear el mapa con ellas.</li>
+<li><strong>Cambiar un parámetro cambia el mapa.</strong> Una estructura que solo aparece con un valor concreto de perplejidad o de vecinos es poco fiable; una que se mantiene con varios valores y con varias semillas lo es más.</li>
+<li><strong>Colorear con la variable objetivo es descriptivo.</strong> Si el objetivo no se ha usado para construir el mapa, colorearlo después muestra si los casos se concentran en alguna zona, pero no mide cuánto se podrá predecir.</li>
+</ul>
+</section>
+</section>
+<section id="exploración-frente-a-flujo-predictivo" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="exploración-frente-a-flujo-predictivo"><span class="header-section-number">6.5</span> Exploración frente a flujo predictivo</h2>
+<p>Las proyecciones se usan con dos propósitos que siguen reglas distintas:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>Visualización exploratoria</th>
+<th>Flujo predictivo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pregunta</td>
+<td>¿Qué estructura tienen los datos?</td>
+<td>¿Mejora la proyección un modelo para datos nuevos?</td>
+</tr>
+<tr class="even">
+<td>Datos de ajuste</td>
+<td>Toda la muestra que se explora</td>
+<td>Solo el entrenamiento; con validación cruzada, la parte de entrenamiento de cada partición</td>
+</tr>
+<tr class="odd">
+<td>Técnicas</td>
+<td>PCA, t-SNE, UMAP</td>
+<td>PCA o UMAP, que transforman observaciones nuevas</td>
+</tr>
+<tr class="even">
+<td>Resultado</td>
+<td>Un mapa y hipótesis que comprobar</td>
+<td>Una estimación del rendimiento en datos no vistos</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Fuga de información.</strong> Si se estandariza y se ajusta PCA con todos los datos antes de separar la prueba, las medias, las desviaciones típicas y las direcciones principales han visto la prueba. Con PCA el efecto suele ser pequeño, pero el procedimiento ya no es una evaluación honesta, y con técnicas más flexibles, como UMAP, puede ser grande. Igual que con la imputación en el Módulo 2, la solución es un <code>Pipeline</code> que encadena imputación, escalado, proyección y modelo, ajustado solo con el entrenamiento y dentro de cada partición de la validación cruzada.</p>
+<p>Un mapa exploratorio ajustado sobre toda la muestra, aunque muestre los casos graves concentrados en una zona, <strong>no es una evaluación de generalización</strong>: el mapa se ha construido viendo esas mismas observaciones.</p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Ideas clave
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Reducir la dimensionalidad gana legibilidad y compacidad a cambio de perder información; cada técnica decide qué conservar.</li>
+<li>PCA centra los datos y busca las direcciones de máxima varianza, que son los autovectores de la matriz de covarianzas; con unidades distintas, se estandariza y se trabaja con la matriz de correlaciones.</li>
+<li>La varianza explicada de una componente es su autovalor dividido por la varianza total; las cargas indican qué variables la forman y su signo global es arbitrario.</li>
+<li>No hay un umbral universal de varianza: el número de componentes depende del objetivo y, para predecir, se elige con validación cruzada.</li>
+<li>PCA no mira la variable objetivo: mucha varianza no implica utilidad predictiva.</li>
+<li>t-SNE y UMAP conservan vecindades locales; la perplejidad y el número de vecinos controlan la escala de la estructura que muestran.</li>
+<li>En un mapa no lineal, los ejes, los tamaños de los grupos y las distancias entre ellos no se interpretan; una separación puede deberse a una variable discreta.</li>
+<li>t-SNE de <code>scikit-learn</code> no transforma observaciones nuevas; PCA y UMAP sí.</li>
+<li>En un flujo predictivo, imputación, escalado y proyección se ajustan solo con el entrenamiento, dentro de cada partición.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="autoevaluación" class="level2" data-number="6.6">
+<h2 data-number="6.6" class="anchored" data-anchor-id="autoevaluación"><span class="header-section-number">6.6</span> Autoevaluación</h2>
+<div class="eb-cuestionario">
+<div class="eb-cuestionario-ayuda">
+<p>Intenta responder cada pregunta antes de desplegar la respuesta.</p>
+</div>
+<div class="eb-pregunta" data-correcta="d">
+<p><strong>1.</strong> Aplicas PCA sin estandarizar a la edad del conductor (desviación típica de 12 años), la temperatura (6 °C) y el número de vehículos (0,6). ¿Qué esperas de la primera componente?</p>
+<ol type="a">
+<li>Que pese igual las tres variables, porque PCA trata todas las variables por igual.</li>
+<li>Que se parezca sobre todo al número de vehículos, porque es la variable más concentrada.</li>
+<li>Que no cambie si después expresas la edad en meses.</li>
+<li>Que se parezca sobre todo a la edad, porque es la variable con más varianza en sus unidades.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: d.</span> Sin estandarizar, PCA maximiza la varianza en las unidades originales, y la edad tiene una varianza de unos 144 años², muy superior a las demás. Expresarla en meses multiplicaría su varianza por 144 y la dominancia sería aún mayor: el resultado depende de las unidades. Estandarizar da a cada variable varianza 1.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="a">
+<p><strong>2.</strong> Las dos primeras componentes de un PCA explican el 47 % de la varianza de seis variables. ¿Qué puedes concluir sobre su utilidad para predecir si un accidente es grave?</p>
+<ol type="a">
+<li>Nada por sí solo: PCA no usa la variable objetivo, y la utilidad predictiva hay que comprobarla con validación cruzada.</li>
+<li>Que son poco útiles, porque no llegan al 80 %.</li>
+<li>Que son las dos mejores variables posibles para predecir la gravedad.</li>
+<li>Que el modelo acertará el 47 % de los casos.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: a.</span> La varianza explicada describe cuánto de la dispersión de las variables recogen las componentes, no su relación con la gravedad. Una dirección con poca varianza puede contener la señal predictiva. El 80 % no es un umbral universal, y la varianza explicada no es una tasa de aciertos.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="c">
+<p><strong>3.</strong> En un mapa t-SNE aparecen dos grupos muy separados, y uno ocupa el doble de superficie que el otro. ¿Qué interpretación es correcta?</p>
+<ol type="a">
+<li>El grupo grande tiene el doble de dispersión que el pequeño en el espacio original.</li>
+<li>Los dos grupos son muy distintos, porque están lejos en el mapa.</li>
+<li>Ni la superficie ni la distancia entre los grupos se interpretan directamente; hay que comprobar con las variables originales qué los distingue.</li>
+<li>El primer eje del mapa separa los grupos, así que es la variable más importante.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: c.</span> t-SNE conserva vecindades locales: tiende a igualar los tamaños de los grupos y no conserva las distancias entre grupos separados. Sus ejes no son variables. Lo correcto es colorear el mapa con las variables originales o comparar los grupos en el espacio original, y comprobar si la estructura se mantiene al cambiar la perplejidad y la semilla.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="b">
+<p><strong>4.</strong> Has construido un mapa en dos dimensiones con los accidentes de entrenamiento y quieres situar en él los accidentes de prueba sin volver a calcularlo. ¿Qué opción lo permite con las bibliotecas del curso?</p>
+<ol type="a">
+<li>t-SNE de <code>scikit-learn</code>, con su método <code>transform</code>.</li>
+<li>PCA o UMAP ajustados con el entrenamiento, con su método <code>transform</code>.</li>
+<li>Cualquiera de las tres, ajustándola de nuevo con entrenamiento y prueba juntos.</li>
+<li>Ninguna: una proyección nunca se puede aplicar a datos nuevos.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: b.</span> PCA aplica a cada observación nueva la misma combinación lineal aprendida, y UMAP la coloca cerca de sus vecinos de entrenamiento. <code>TSNE</code> de <code>scikit-learn</code> solo tiene <code>fit_transform</code>. Ajustar de nuevo con la prueba cambiaría el mapa y haría que la prueba influyera en él.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="eb-pregunta" data-correcta="a">
+<p><strong>5.</strong> Para evaluar un modelo con validación cruzada, estandarizas las variables y ajustas PCA con todos los datos, y después validas el modelo sobre las componentes. ¿Qué problema tiene el procedimiento?</p>
+<ol type="a">
+<li>Las medias, las desviaciones típicas y las direcciones principales se han calculado con datos de validación: hay fuga de información, y deberían ajustarse en un <code>Pipeline</code> dentro de cada partición.</li>
+<li>Ninguno, porque PCA no usa la variable objetivo.</li>
+<li>Que PCA solo se puede aplicar a la prueba, nunca al entrenamiento.</li>
+<li>Que la validación cruzada no admite variables transformadas.</li>
+</ol>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Respuesta
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="eb-clave">Respuesta correcta: a.</span> Aunque PCA no use el objetivo, aprende parámetros de los datos. Si los aprende con las observaciones de validación, la evaluación ya no simula datos nuevos. Con PCA el efecto suele ser pequeño, pero el procedimiento correcto es el mismo que con la imputación: todo lo que aprende de los datos va en el <code>Pipeline</code>.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="cierre" class="level2" data-number="6.7">
+<h2 data-number="6.7" class="anchored" data-anchor-id="cierre"><span class="header-section-number">6.7</span> Cierre</h2>
+<p>Ya sabes resumir muchas variables en pocas componentes, leer su varianza explicada y sus cargas, y explorar la estructura de unos datos con mapas no lineales sin sobreinterpretarlos. En la <a href="../../notebooks/03_reduccion_dimensionalidad/practica.html">práctica</a> aplicamos PCA a seis variables del conjunto de accidentes del Módulo 2, comparamos los mapas de PCA, t-SNE y UMAP con varios parámetros y, por separado, proyectamos observaciones nuevas con un flujo ajustado solo con el entrenamiento.</p>
+<p>Los mapas de este módulo muestran a veces grupos de observaciones. En el <a href="../../notebooks/04_agrupamiento/teoria.html">siguiente módulo</a> estudiaremos el <strong>agrupamiento</strong>: métodos que forman esos grupos de forma explícita, como k-means, el agrupamiento jerárquico y los métodos basados en densidad, y criterios para decidir si los grupos encontrados son reales y útiles.</p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+/* Navegación del libro (F5.2). Se carga al final de cada página desde
+   _quarto.yml (format.html.include-after-body). Solo complementa el menú
+   lateral nativo de Quarto; no cambia su estructura ni su plegado.
+
+   1. Teclado: Quarto genera las cabeceras de grupo («4 Inferencia») como
+      enlaces sin href, que no reciben el foco. Se convierten en botones
+      accesibles (tabindex, role, aria-controls) que se activan con Intro o
+      Espacio; el plegado lo sigue haciendo Bootstrap (data-bs-toggle). La
+      flecha duplicada queda fuera del orden de tabulación.
+   2. Pie de página «anterior / siguiente»: como el menú usa etiquetas cortas
+      («Práctica»), se les antepone el grupo: «4 Inferencia · Práctica». */
+function mejorarNavegacion() {
+  "use strict";
+  var sidebar = document.getElementById("quarto-sidebar");
+  if (!sidebar) return;
+
+  sidebar.querySelectorAll(".sidebar-item-section > .sidebar-item-container").forEach(function (box) {
+    var label = box.querySelector("a.sidebar-item-text[data-bs-toggle='collapse']");
+    var toggle = box.querySelector("a.sidebar-item-toggle");
+    if (!label) return;
+    var target = (label.getAttribute("data-bs-target") || "").replace("#", "");
+    label.setAttribute("role", "button");
+    label.setAttribute("tabindex", "0");
+    if (target) label.setAttribute("aria-controls", target);
+    label.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        label.click();
+      }
+    });
+    if (toggle) {
+      toggle.setAttribute("tabindex", "-1");
+      toggle.setAttribute("aria-hidden", "true");
+      toggle.removeAttribute("role");
+    }
+  });
+
+  document.querySelectorAll(".nav-page a.pagination-link").forEach(function (link) {
+    var match = Array.prototype.find.call(sidebar.querySelectorAll("a.sidebar-link[href]"), function (a) {
+      return a.href === link.href;
+    });
+    var section = match && match.closest(".sidebar-item-section");
+    var group = section && section.querySelector(":scope > .sidebar-item-container .menu-text");
+    var title = link.querySelector(".chapter-title");
+    if (!group || !title) return;
+    var nombre = group.cloneNode(true);
+    nombre.querySelectorAll(".eb-menu-count").forEach(function (n) { n.remove(); }); // contador de F5.3
+    var full = nombre.textContent.trim() + " · " + title.textContent.trim();
+    title.textContent = full;
+    link.setAttribute("aria-label", full);
+  });
+}
+
+// El pie «anterior / siguiente» se escribe después de este script: esperar al DOM completo.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mejorarNavegacion);
+} else {
+  mejorarNavegacion();
+}
+
+/* F5.3: cuestionarios y progreso. Un único archivo compartido
+   (assets/curso.js, copiado como recurso en _quarto.yml) que se carga desde
+   la raíz del libro con la ruta relativa que Quarto publica en
+   <meta name="quarto:offset">. */
+(function () {
+  var meta = document.querySelector('meta[name="quarto:offset"]');
+  var script = document.createElement("script");
+  script.src = (meta ? meta.getAttribute("content") : "./") + "assets/curso.js";
+  document.body.appendChild(script);
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copiado");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copiado");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Código desplazable","output":"Salida desplazable"};
+  </script>
+<nav class="page-navigation" aria-label="Página">
+  <div class="nav-page nav-page-previous">
+      <a href="../../notebooks/02_preparacion_datos/practica.html" class="pagination-link" aria-label="Práctica">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">Práctica</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="../../notebooks/03_reduccion_dimensionalidad/practica.html" class="pagination-link" aria-label="Práctica">
+        <span class="nav-page-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Práctica</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>
