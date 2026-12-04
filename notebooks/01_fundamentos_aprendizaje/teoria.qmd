@@ -1,0 +1,287 @@
+---
+title: "Fundamentos del Aprendizaje Automático"
+---
+
+::: {.callout-note appearance="simple"}
+## Objetivos del módulo
+
+- Describir un proyecto de aprendizaje automático como un proceso iterativo con las fases de CRISP-DM.
+- Distinguir tareas supervisadas (clasificación y regresión) y no supervisadas (agrupamiento y reducción de dimensionalidad).
+- Separar los datos en entrenamiento y prueba, y explicar por qué el conjunto de prueba se usa una sola vez.
+- Estimar el rendimiento con validación cruzada y reconocer el sobreajuste.
+- Calcular e interpretar la matriz de confusión, la sensibilidad, la precisión, la especificidad y la curva ROC.
+:::
+
+## Introducción
+
+En la Parte 1, el [curso de Estadística Básica](https://juliouq.github.io/Curso-de-Estadistica-Basica/), aprendiste a describir una muestra, a razonar con probabilidades y a generalizar de la muestra a la población con intervalos y contrastes. El aprendizaje automático reutiliza esas mismas ideas con un objetivo algo distinto: en lugar de estimar un parámetro concreto, como una media, busca una **regla** que, a partir de unas variables de entrada, **prediga** una respuesta en casos que todavía no ha visto.
+
+La conexión con lo que ya sabes es directa. La pregunta de la inferencia («¿lo que veo en la muestra vale para la población?») reaparece aquí como la pregunta de la **generalización**: ¿el modelo acertará con datos nuevos tan bien como con los datos con los que aprendió? Y el test médico del Módulo 2 de la Parte 1, donde un 95 % de sensibilidad se traducía en solo un 16 % de probabilidad de estar enfermo tras un positivo, es exactamente el tipo de razonamiento que necesitamos para evaluar un clasificador.
+
+En este módulo vemos el marco común a todo el curso: cómo se organiza un proyecto, qué tipos de tareas existen, cómo se separan los datos para evaluar sin engañarnos y qué métricas usamos para medir un clasificador. El mapa resume el proceso que seguiremos.
+
+```{mermaid}
+flowchart LR
+    N[Comprensión<br/>del problema] --> D[Comprensión<br/>de los datos]
+    D --> N
+    D --> P[Preparación<br/>de los datos]
+    P --> M[Modelado]
+    M --> P
+    M --> E[Evaluación]
+    E -->|no cumple el objetivo| N
+    E -->|cumple el objetivo| S[Despliegue]
+    S -->|nuevos datos o nuevas preguntas| N
+```
+
+## ¿Qué significa aprender de los datos?
+
+**Intuición.** Imagina que quieres anticipar qué correos son spam. Podrías escribir las reglas a mano («si contiene *gratis* y *premio*…»), pero son muchas, cambian con el tiempo y es fácil olvidar casos. La alternativa es reunir muchos correos ya etiquetados y dejar que un algoritmo encuentre la regla por ti.
+
+**Definición.** Decimos que un programa **aprende** de los datos cuando su rendimiento en una tarea, medido con una métrica concreta, mejora a medida que dispone de más ejemplos de esa tarea. Hay tres ingredientes que conviene nombrar siempre:
+
+- la **tarea** (por ejemplo, clasificar correos en spam y no spam);
+- los **datos** (ejemplos con sus variables de entrada y, si la tarea es supervisada, la respuesta correcta);
+- la **métrica** con la que juzgamos el resultado (por ejemplo, la proporción de spam detectado).
+
+**Interpretación.** Sin una métrica no podemos decir si un modelo es bueno, y sin datos nuevos no podemos saber si su buen resultado se mantendrá. Por eso la evaluación ocupa buena parte de este módulo.
+
+## CRISP-DM: un proceso iterativo
+
+**Intuición.** Un proyecto de aprendizaje automático no empieza eligiendo un algoritmo ni termina cuando el modelo da una cifra alta. Empieza con una pregunta y suele dar varias vueltas antes de responderla.
+
+**Definición.** **CRISP-DM** (*Cross Industry Standard Process for Data Mining*) es una metodología, propuesta a finales de los años noventa por un consorcio de empresas, que organiza un proyecto de minería de datos en seis fases:
+
+| Fase | Pregunta que responde | Ejemplo con el filtro de spam |
+|---|---|---|
+| Comprensión del problema | ¿Qué decisión queremos apoyar y cómo sabremos que lo hemos conseguido? | Reducir el spam que llega a la bandeja sin perder correos legítimos |
+| Comprensión de los datos | ¿Qué datos hay, de dónde vienen y qué calidad tienen? | Correos etiquetados por los usuarios; ¿hay errores de etiquetado? |
+| Preparación de los datos | ¿Cómo transformamos los datos en variables útiles? | Convertir el texto en recuentos de palabras |
+| Modelado | ¿Qué modelos probamos y con qué parámetros? | Naive Bayes, regresión logística… |
+| Evaluación | ¿El modelo cumple el objetivo del problema, no solo una métrica? | ¿Cuántos correos legítimos acaban en la carpeta de spam? |
+| Despliegue | ¿Cómo se usa el modelo y cómo se vigila? | Integrarlo en el servidor de correo y revisar su rendimiento cada mes |
+
+**Interpretación.** Las flechas de vuelta del mapa son la parte importante: la evaluación puede mostrar que el objetivo estaba mal planteado, el modelado puede descubrir que faltan variables y el despliegue trae datos nuevos que obligan a revisar el modelo. Los módulos del curso recorren estas fases: la preparación de datos en el Módulo 2, varias familias de modelos en los Módulos 3 a 6 y la evaluación en todos ellos.
+
+## Tipos de tareas
+
+**Intuición.** La primera pregunta ante un problema es si conocemos la respuesta correcta para los ejemplos de los que aprendemos. Si la conocemos, el algoritmo puede compararse con ella y corregirse; si no, solo puede buscar estructura en los datos.
+
+**Definición.** En el **aprendizaje supervisado** cada ejemplo trae una variable respuesta $y$ y el objetivo es aprender una función $\hat f$ que prediga $y$ a partir de las variables de entrada $x$. En el **aprendizaje no supervisado** no hay respuesta: el objetivo es descubrir estructura en las $x$.
+
+| Tipo | Tarea | Respuesta | Ejemplo | Módulo del curso |
+|---|---|---|---|---|
+| Supervisado | Clasificación | Categoría | ¿Será grave este accidente? | 5 y 6 |
+| Supervisado | Regresión | Número | ¿Cuántos días de baja causará? | 5 (y regresión lineal en la Parte 1) |
+| No supervisado | Agrupamiento | — | ¿Hay perfiles de accidentes parecidos? | 4 |
+| No supervisado | Reducción de dimensionalidad | — | ¿Podemos resumir 40 variables en 2 o 3? | 3 |
+
+**Ejemplo.** La regresión lineal simple del Módulo 5 de la Parte 1 ya era aprendizaje supervisado: con los pares (publicidad, ventas) estimábamos una recta para predecir las ventas. La diferencia de enfoque es que allí nos interesaba sobre todo interpretar la pendiente y su incertidumbre, mientras que aquí nos interesará sobre todo **cuánto acierta la predicción en casos nuevos**.
+
+## Entrenamiento y prueba
+
+**Intuición.** Si un estudiante prepara un examen con las mismas preguntas que luego le ponen, su nota no dice cuánto ha aprendido. Con un modelo pasa lo mismo: medir su acierto sobre los mismos datos con los que aprendió da una cifra demasiado optimista.
+
+**Definición.** Antes de modelar, dividimos los datos en dos conjuntos **disjuntos**:
+
+- el **conjunto de entrenamiento**, con el que el modelo aprende y con el que tomamos todas las decisiones (preprocesamiento, elección del modelo, ajuste de sus parámetros);
+- el **conjunto de prueba** (*test*), que se guarda aparte y se usa **una sola vez**, al final, para estimar el rendimiento con datos que el modelo no ha visto.
+
+En clasificación conviene que la partición sea **estratificada**: que cada conjunto conserve la proporción de cada clase. Con clases desequilibradas, una partición al azar podría dejar en la prueba muy pocos casos de la clase minoritaria.
+
+**Interpretación.** Si usamos el conjunto de prueba para decidir algo (qué modelo elegir, qué umbral usar, qué variables quitar), deja de ser un dato nuevo: la cifra final vuelve a ser optimista. A este error se le llama **fuga de información** (*data leakage*), y también se produce si calculamos el preprocesamiento (por ejemplo, la media y la desviación típica para estandarizar) con todos los datos antes de separarlos.
+
+## Validación cruzada
+
+**Intuición.** Para elegir entre modelos necesitamos estimar su rendimiento sin tocar el conjunto de prueba. Podríamos reservar otra parte del entrenamiento para validar, pero con pocos datos esa estimación dependería mucho de qué ejemplos cayeran en ella.
+
+**Definición.** En la **validación cruzada con $k$ particiones** (*k-fold*) dividimos el conjunto de entrenamiento en $k$ partes de tamaño parecido. Entrenamos $k$ veces, cada vez con $k-1$ partes, y evaluamos con la parte restante. La estimación es la media de las $k$ evaluaciones:
+
+$$
+\widehat{\text{rendimiento}}_{\text{VC}} = \frac{1}{k}\sum_{j=1}^{k} m_j,
+$$
+
+donde $m_j$ es la métrica obtenida en la parte $j$. Los valores habituales son $k = 5$ o $k = 10$; en clasificación se usa la versión **estratificada**, que conserva la proporción de clases en cada parte. Cuando $k$ es igual al número de ejemplos se obtiene el caso extremo *leave-one-out*.
+
+**Ejemplo.** Con 105 ejemplos de entrenamiento y $k = 5$, cada modelo se entrena con 84 ejemplos y se evalúa con 21, cinco veces. Si las cinco puntuaciones son $0{,}90$, $0{,}95$, $0{,}86$, $1{,}00$ y $0{,}90$, la estimación es su media, $0{,}922$, y su dispersión ya nos avisa de que el resultado depende de la partición.
+
+**Interpretación.** La validación cruzada aprovecha todo el entrenamiento para estimar el rendimiento y sirve para comparar modelos y ajustar sus parámetros. Si después elegimos el mejor de muchos candidatos, su puntuación de validación cruzada también es algo optimista: por eso la evaluación final sigue haciéndose con el conjunto de prueba.
+
+## Sobreajuste e infraajuste
+
+**Intuición.** Un modelo muy rígido no capta el patrón (como ajustar una recta a una relación curva). Un modelo demasiado flexible capta también el ruido: aprende de memoria los ejemplos y falla con los nuevos.
+
+**Definición.** Hay **sobreajuste** (*overfitting*) cuando el rendimiento en entrenamiento es claramente mejor que el estimado con datos no vistos (validación cruzada o prueba). Hay **infraajuste** (*underfitting*) cuando el rendimiento es pobre incluso en entrenamiento. La flexibilidad del modelo la controlan sus **hiperparámetros**, que no se aprenden de los datos sino que se eligen, por ejemplo con validación cruzada.
+
+**Ejemplo.** En el clasificador de los $k$ vecinos más próximos, que usaremos en la práctica, cada caso nuevo recibe la clase mayoritaria entre sus $k$ vecinos más cercanos del entrenamiento. Con $k = 1$ el modelo acierta siempre en entrenamiento (cada punto es su propio vecino), pero su frontera se adapta a cada punto aislado; con $k$ muy grande, la predicción se acerca a «la clase más frecuente» para todos. Un valor intermedio, elegido por validación cruzada, suele generalizar mejor.
+
+**Interpretación.** La distancia entre el rendimiento en entrenamiento y el de validación es la señal de alarma. Recuerda el $R^2$ del Módulo 5 de la Parte 1: añadir variables nunca lo reduce en los datos de ajuste, pero eso no significa que el modelo prediga mejor casos nuevos.
+
+## Métricas de clasificación
+
+### La matriz de confusión
+
+**Intuición.** Un clasificador binario puede equivocarse de dos maneras muy distintas: dar la alarma cuando no debía o callarse cuando debía darla. Una sola cifra de acierto mezcla los dos errores.
+
+**Definición.** Elegimos una **clase positiva** (la que queremos detectar) y contamos los cuatro resultados posibles:
+
+| | Predicción positiva | Predicción negativa |
+|---|---|---|
+| **Realmente positivo** | Verdaderos positivos ($VP$) | Falsos negativos ($FN$) |
+| **Realmente negativo** | Falsos positivos ($FP$) | Verdaderos negativos ($VN$) |
+
+A partir de ella se definen las métricas principales, cada una con una pregunta distinta:
+
+| Métrica | Fórmula | Pregunta que contesta |
+|---|---|---|
+| Exactitud (*accuracy*) | $\dfrac{VP+VN}{VP+FP+FN+VN}$ | ¿Qué proporción de todos los casos acierta? |
+| Sensibilidad (*recall* de la clase positiva) | $\dfrac{VP}{VP+FN}$ | De los casos realmente positivos, ¿cuántos detecta? |
+| Precisión (*precision* de la clase positiva) o valor predictivo positivo | $\dfrac{VP}{VP+FP}$ | De los casos que marca como positivos, ¿cuántos lo son? |
+| Especificidad | $\dfrac{VN}{VN+FP}$ | De los casos realmente negativos, ¿cuántos clasifica correctamente como negativos? |
+| $F_1$ | $\dfrac{2\cdot\text{precisión}\cdot\text{sensibilidad}}{\text{precisión}+\text{sensibilidad}}$ | ¿Qué equilibrio hay entre precisión y sensibilidad? |
+
+Ten cuidado con la traducción: en español, «precisión» se usa a veces en sentido general, pero en este curso significa siempre la *precision* de la clase positiva, el valor predictivo positivo.
+
+### El test médico, visto como clasificador
+
+**Ejemplo.** Retomamos el test médico del Módulo 2 de la Parte 1: prevalencia del 1 %, sensibilidad del 95 % y un 5 % de falsos positivos entre los sanos. En una población de 10 000 personas, con «enfermo» como clase positiva, esperamos:
+
+| | Test positivo | Test negativo | Total |
+|---|---|---|---|
+| **Enfermo** | $VP = 95$ | $FN = 5$ | 100 |
+| **Sano** | $FP = 495$ | $VN = 9405$ | 9900 |
+| **Total** | 590 | 9410 | 10 000 |
+
+- Sensibilidad: $95/100 = 0{,}95$. El test detecta al 95 % de los enfermos.
+- Especificidad: $9405/9900 = 0{,}95$. Da negativo en el 95 % de los sanos.
+- Precisión: $95/590 \approx 0{,}161$. Solo el 16 % de los positivos están enfermos: es la misma $P(\text{Enfermo}\mid +)$ que calculamos con el teorema de Bayes.
+- Exactitud: $(95 + 9405)/10\,000 = 0{,}95$.
+- $F_1$: $2\cdot 0{,}161\cdot 0{,}95/(0{,}161+0{,}95) \approx 0{,}275$.
+
+**Interpretación.** Un «test» que declarara sano a todo el mundo tendría una exactitud de $9900/10\,000 = 0{,}99$, mayor que la del test real, y una sensibilidad de 0: no detectaría a nadie. Con clases desequilibradas la exactitud engaña, y hay que mirar la sensibilidad y la precisión de la clase que nos importa. Fíjate además en que la sensibilidad y la especificidad no dependen de la prevalencia, pero la precisión sí: el mismo test, aplicado a un grupo donde la enfermedad es más frecuente, tendría una precisión mayor.
+
+### Por qué importa definir la clase positiva
+
+La sensibilidad y la precisión se calculan **para una clase concreta**. Si en el test médico tomáramos «sano» como clase positiva, la «sensibilidad» sería $9405/9900 = 0{,}95$ y la «precisión», $9405/9410 \approx 0{,}999$: cifras correctas, pero que responden a otra pregunta. Antes de informar de una métrica, di siempre cuál es la clase positiva y por qué. En la práctica, cuando una tarea tiene más de dos clases, la convertiremos en binaria eligiendo una clase positiva frente a todas las demás.
+
+## Umbrales y curva ROC
+
+**Intuición.** Muchos clasificadores no dan directamente un «sí» o un «no», sino una **puntuación**, por ejemplo una probabilidad estimada de pertenecer a la clase positiva. La decisión aparece al compararla con un **umbral**: si lo bajamos, marcamos más casos como positivos; si lo subimos, menos.
+
+**Definición.** Para cada umbral $t$ calculamos la **tasa de verdaderos positivos** ($TVP$, la sensibilidad) y la **tasa de falsos positivos** ($TFP = 1 - \text{especificidad}$). La **curva ROC** (*Receiver Operating Characteristic*) dibuja los pares $(TFP, TVP)$ para todos los umbrales posibles:
+
+- un umbral muy alto no marca nada como positivo: punto $(0, 0)$;
+- un umbral muy bajo lo marca todo: punto $(1, 1)$;
+- un clasificador que puntuara al azar seguiría la diagonal, y uno perfecto pasaría por $(0, 1)$.
+
+El **área bajo la curva ROC** (AUC) resume la curva en un número entre 0 y 1: es la probabilidad de que un caso positivo elegido al azar reciba una puntuación mayor que un caso negativo elegido al azar (los empates cuentan la mitad). Una AUC de $0{,}5$ equivale a puntuar al azar.
+
+**Ejemplo.** Al bajar el umbral de un clasificador, la sensibilidad aumenta o se mantiene, porque ningún positivo que ya se detectaba deja de detectarse, mientras que la especificidad disminuye o se mantiene. Cada umbral es un punto de la curva; elegir uno es decidir cuántas falsas alarmas aceptamos a cambio de detectar más positivos. En un cribado médico se prefiere un umbral bajo (no perder enfermos); en un filtro de spam, uno alto (no perder correos legítimos).
+
+**Interpretación.** La curva ROC compara la capacidad de **ordenar** los casos, independientemente del umbral y de la prevalencia. Por eso no basta para decidir: como vimos con el test médico, la precisión depende de la prevalencia, y con una clase positiva rara una AUC alta puede convivir con una precisión baja. El umbral se elige según los costes de cada error, y debe elegirse con los datos de entrenamiento (por ejemplo, con validación cruzada), nunca mirando el conjunto de prueba.
+
+## Lo que una métrica no garantiza
+
+Una métrica calculada en el conjunto de prueba es una **estimación**, no una garantía. Como cualquier proporción muestral (Módulo 4 de la Parte 1), tiene incertidumbre: en la práctica de este módulo, una exactitud de $44/45 \approx 0{,}978$ en el conjunto de prueba tiene un intervalo de Wilson del 95 % que va de $0{,}88$ a $0{,}996$, y una sensibilidad de $14/15$, uno que baja hasta $0{,}70$. Además, solo describe el rendimiento esperado si los datos futuros se parecen a los de prueba: si cambia la población, el instrumento de medida o la prevalencia, el rendimiento puede cambiar. Por eso, al informar de un resultado, indica el tamaño del conjunto de prueba, la clase positiva, el umbral y, si es posible, una medida de incertidumbre.
+
+::: {.callout-tip}
+## Ideas clave
+
+- Un proyecto de aprendizaje automático es iterativo: CRISP-DM va del problema a los datos, el modelo y la evaluación, y vuelve atrás cuando hace falta.
+- En el aprendizaje supervisado conocemos la respuesta de los ejemplos (clasificación o regresión); en el no supervisado buscamos estructura sin ella.
+- El conjunto de prueba se separa antes de modelar y se usa una sola vez; las decisiones se toman con el entrenamiento, por ejemplo con validación cruzada estratificada.
+- El sobreajuste se detecta comparando el rendimiento en entrenamiento con el estimado en datos no vistos.
+- La exactitud engaña con clases desequilibradas: define la clase positiva y mira la sensibilidad, la precisión y la especificidad, que contestan preguntas distintas.
+- La curva ROC muestra el compromiso entre sensibilidad y falsos positivos para todos los umbrales; la precisión depende además de la prevalencia.
+- Una métrica de prueba es una estimación con incertidumbre, no una garantía de rendimiento futuro.
+:::
+
+## Autoevaluación
+
+:::: {.eb-cuestionario}
+
+::: {.eb-cuestionario-ayuda}
+Intenta responder cada pregunta antes de desplegar la respuesta.
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**1.** En un problema con un 2 % de casos positivos, un clasificador predice siempre «negativo». ¿Qué ocurre con su exactitud y su sensibilidad?
+
+a. Exactitud del 2 % y sensibilidad del 100 %.
+b. Exactitud del 98 % y sensibilidad del 0 %.
+c. Exactitud del 98 % y sensibilidad del 98 %.
+d. No se pueden calcular sin la curva ROC.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} Acierta todos los negativos, que son el 98 % de los casos, así que su exactitud es del 98 %. Pero no detecta ningún positivo: $VP = 0$ y la sensibilidad es $0/(0 + FN) = 0$. Por eso la exactitud, por sí sola, no sirve con clases desequilibradas.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="c"}
+**2.** Quieres elegir el número de vecinos $k$ de un clasificador. ¿Qué procedimiento evita la fuga de información?
+
+a. Probar varios valores de $k$ en el conjunto de prueba y quedarte con el que más acierte.
+b. Estandarizar todos los datos, separar después entrenamiento y prueba, y elegir $k$ con validación cruzada.
+c. Separar primero la prueba y elegir $k$ con validación cruzada dentro del entrenamiento, con el preprocesamiento incluido en cada partición; evaluar en la prueba solo el modelo final.
+d. Elegir $k$ con la exactitud en el entrenamiento, porque usa más datos.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: c.]{.eb-clave} Todas las decisiones, incluido el preprocesamiento, deben tomarse solo con el entrenamiento. En la opción a la prueba deja de ser un dato nuevo; en la b la estandarización ha usado información de la prueba; en la d el rendimiento en entrenamiento favorece los modelos sobreajustados (con $k = 1$ la exactitud de entrenamiento es perfecta).
+:::
+:::
+
+::: {.eb-pregunta data-correcta="a"}
+**3.** Un modelo obtiene una exactitud de $0{,}99$ en el entrenamiento y de $0{,}71$ en validación cruzada. ¿Qué indica?
+
+a. Probable sobreajuste: el modelo se adapta a los ejemplos de entrenamiento y generaliza peor.
+b. Probable infraajuste: el modelo es demasiado simple.
+c. Que la validación cruzada está mal calculada, porque debería coincidir con el entrenamiento.
+d. Que el modelo funcionará con una exactitud de $0{,}99$ en datos nuevos.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: a.]{.eb-clave} Una gran distancia entre el rendimiento en entrenamiento y el estimado con datos no vistos es la señal típica del sobreajuste. El infraajuste se reconocería por un rendimiento bajo también en entrenamiento. Para datos nuevos, la estimación razonable es la de validación (o la de prueba), no la de entrenamiento.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="d"}
+**4.** Un clasificador da una probabilidad estimada de pertenecer a la clase positiva y decides bajar el umbral de $0{,}5$ a $0{,}3$. ¿Qué ocurre con la sensibilidad y la especificidad?
+
+a. Las dos aumentan.
+b. La sensibilidad disminuye y la especificidad aumenta.
+c. Ninguna cambia, porque el modelo es el mismo.
+d. La sensibilidad aumenta o se mantiene, y la especificidad disminuye o se mantiene.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: d.]{.eb-clave} Con un umbral más bajo, todos los casos que antes se marcaban como positivos siguen marcándose, y se añaden algunos más. Entre los nuevos puede haber positivos (sube la sensibilidad) y negativos (baja la especificidad). Es un desplazamiento a lo largo de la misma curva ROC.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**5.** El test médico (sensibilidad $0{,}95$, especificidad $0{,}95$) se aplica en un grupo donde la prevalencia es del 10 % en lugar del 1 %. ¿Qué cambia?
+
+a. Aumenta la sensibilidad, porque hay más enfermos.
+b. Aumenta la precisión (valor predictivo positivo), hasta aproximadamente $0{,}68$; la sensibilidad y la especificidad no cambian.
+c. No cambia ninguna métrica, porque el test es el mismo.
+d. Disminuye la precisión, porque hay más falsos positivos.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} En 1000 personas hay 100 enfermos ($VP = 95$) y 900 sanos ($FP = 0{,}05 \cdot 900 = 45$). La precisión es $95/(95 + 45) \approx 0{,}68$, frente a $0{,}16$ con una prevalencia del 1 %. La sensibilidad y la especificidad son propiedades del test respecto de cada clase y no dependen de la prevalencia; la precisión sí.
+:::
+:::
+
+::::
+
+## Cierre
+
+Ya tienes el marco que usaremos en todo el curso: un proceso iterativo, una pregunta supervisada o no supervisada, una separación honesta entre entrenamiento y prueba, la validación cruzada para decidir y unas métricas elegidas según la clase que te importa. En la [práctica](practica.ipynb) aplicamos todo esto a un problema real pequeño: detectar las flores de una especie de iris frente a las demás, comparando un clasificador de referencia con uno de vecinos más próximos.
+
+En el [siguiente módulo](../02_preparacion_datos/teoria.qmd) nos ocuparemos de la fase que más tiempo suele llevar en un proyecto real, la **preparación de los datos**: integrar fuentes, limpiar errores, codificar variables categóricas, escalar las numéricas y tratar las clases desequilibradas, siempre sin filtrar información del conjunto de prueba.

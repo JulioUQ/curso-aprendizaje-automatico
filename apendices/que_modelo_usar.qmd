@@ -1,0 +1,120 @@
+---
+title: "¿Qué modelo usar?"
+---
+
+Esta guía resume las técnicas del curso según la pregunta que se quiere
+responder. No sustituye a la teoría de cada módulo ni señala un algoritmo
+«mejor» en general: propone un **punto de partida razonable**, la
+**comprobación** que hay que hacer antes de fiarse del resultado y el módulo
+donde se explica cada decisión. Qué modelo funciona mejor con unos datos
+concretos se decide comparando con validación cruzada, no con esta tabla.
+
+## Antes de elegir
+
+1. **¿Cuál es la pregunta de trabajo?** Escríbela en una frase. «Ordenar los
+   registros por su probabilidad de ser graves» no pide lo mismo que «describir
+   qué tipos de registros hay». Ver
+   [tipos de tareas](../notebooks/01_fundamentos_aprendizaje/teoria.qmd#tipos-de-tareas).
+2. **¿Hay una variable objetivo?** Si cada caso de entrenamiento tiene una
+   respuesta conocida que se quiere predecir, el problema es **supervisado**;
+   si no, **no supervisado**.
+3. **¿Cuál es la unidad de observación?** Cada fila debe ser un caso de la
+   pregunta (un accidente, no una persona implicada). Ver
+   [la unidad de observación](../notebooks/02_preparacion_datos/teoria.qmd#la-unidad-de-observación).
+4. **¿Qué datos estarán disponibles cuando se use el modelo?** Excluye los
+   identificadores y cualquier variable que contenga la respuesta o se conozca
+   después de ella. Ver
+   [fuga de información](../notebooks/02_preparacion_datos/teoria.qmd#fuga-de-información-por-la-variable-objetivo)
+   y @kaufman2012leakage.
+5. **¿Con qué datos se evaluará?** Reserva una prueba, o un lote nuevo, que no
+   intervenga en ninguna decisión, como en el
+   [proyecto integrador](../notebooks/07_proyecto_integrador/practica.ipynb).
+
+## Diagrama de orientación
+
+```{mermaid}
+%%| fig-cap: "Orientación según la pregunta y la existencia de una variable objetivo"
+flowchart TD
+    A{¿Hay variable<br/>objetivo?} -->|Sí| S[Supervisado<br/>categoría: clasificación<br/>número: regresión]
+    A -->|No| N[No supervisado<br/>variables: reducción<br/>casos: agrupamiento]
+```
+
+## Tabla de referencia
+
+| Pregunta | Punto de partida | Comprobación antes de fiarse | Dónde se explica |
+|---|---|---|---|
+| Clasificar en dos clases | Una referencia que puntúa con la prevalencia y una **regresión logística** con pesos de clase, dentro de un `Pipeline` | ¿Supera a la referencia en AP con validación cruzada? ¿La diferencia es mayor que la variación entre particiones? | [M5](../notebooks/05_modelos_supervisados/teoria.qmd#métricas-ligadas-a-la-tarea-y-referencias-sencillas) |
+| Clasificar con fronteras no lineales | **KNN** o una **SVM** con núcleo RBF (variables escaladas), o un **árbol** con profundidad y hoja mínima limitadas | Rejilla pequeña con las mismas particiones; comparar con el modelo lineal | [M5](../notebooks/05_modelos_supervisados/teoria.qmd#elegir-hiperparámetros-con-el-entrenamiento) |
+| Estabilizar o mejorar un modelo | ***Bagging*** o **Random Forest**; ***boosting*** si el modelo se queda corto | ¿La mejora en validación compensa la complejidad? Aplicar una regla fijada de antemano, como la de una desviación típica | [M6](../notebooks/06_combinacion_modelos/teoria.qmd#por-qué-combinar-diversidad-e-independencia) |
+| Combinar modelos distintos | ***Stacking*** con un metamodelo sencillo | Predicciones fuera de pliegue para el metamodelo; evaluación con particiones externas | [M6](../notebooks/06_combinacion_modelos/teoria.qmd#stacking) |
+| Ahorrar coste o especializar | **Cascada** de dos modelos con una regla de derivación | ¿Cuántos casos se derivan y cuántos positivos pierde el filtro? | [M6](../notebooks/06_combinacion_modelos/teoria.qmd#combinación-en-cascada) |
+| Predecir un número | La media como referencia, una **regresión lineal** y un **árbol de regresión** con la profundidad elegida por validación cruzada | MAE frente a la referencia; residuos sin patrón; $R^2$ de prueba | [M5](../notebooks/05_modelos_supervisados/teoria.qmd#evaluar-una-regresión) |
+| Resumir muchas variables o dibujarlas | **PCA** con variables estandarizadas | Varianza explicada, cargas y su estabilidad; no confundir varianza con utilidad predictiva | [M3](../notebooks/03_reduccion_dimensionalidad/teoria.qmd#análisis-de-componentes-principales-pca) |
+| Explorar vecindades en un mapa | **t-SNE** o **UMAP**, con varios valores de perplejidad o de vecinos | Colorear con las variables originales; repetir con otras semillas y parámetros | [M3](../notebooks/03_reduccion_dimensionalidad/teoria.qmd#cómo-leer-un-mapa-no-lineal) |
+| Buscar grupos compactos | **k-means** o agrupamiento jerárquico con enlace de **Ward** | Silueta para elegir $k$; estabilidad con submuestras; qué variables explican los grupos | [M4](../notebooks/04_agrupamiento/teoria.qmd#k-means) |
+| Buscar regiones densas y ruido | **HDBSCAN** (o DBSCAN, si la densidad es parecida en todo el espacio) | Proporción de ruido y cobertura; siluetas comparadas solo sobre los mismos puntos | [M4](../notebooks/04_agrupamiento/teoria.qmd#hdbscan) |
+| Agrupar textos breves | **TF-IDF** con k-means | Términos y ejemplos de cada grupo; errores explicados por el vocabulario | [M4](../notebooks/04_agrupamiento/teoria.qmd#agrupar-textos-con-tf-idf) |
+
+## Decisiones transversales
+
+### Escalado
+
+| Método | ¿Escalar? |
+|---|---|
+| KNN, SVM con núcleo RBF, PCA, k-means, jerárquico, DBSCAN y HDBSCAN | Sí: usan distancias o varianzas, y una variable en unidades grandes dominaría el resultado |
+| Regresión logística o lineal | No es necesario para predecir sin regularización; sí para comparar coeficientes o si hay regularización (la regresión logística de `scikit-learn` la usa por defecto) |
+| Árboles, *bagging*, Random Forest y *boosting* de árboles | No: cada corte compara una variable con un umbral |
+
+El escalado aprende medias y desviaciones típicas: en un flujo predictivo va
+dentro del `Pipeline` y se ajusta en cada partición. Ver
+[escalado de variables numéricas](../notebooks/02_preparacion_datos/teoria.qmd#escalado-de-variables-numéricas).
+
+### Clases desequilibradas
+
+- Compara primero con la **prevalencia**: es la AP de un modelo sin capacidad
+  para distinguir las clases.
+- Prueba los **pesos de clase** antes que el sobremuestreo; con variables
+  categóricas, SMOTE interpola valores sin sentido.
+- Si remuestreas, hazlo solo con el entrenamiento de cada partición, dentro de
+  un `Pipeline` de `imbalanced-learn`. Ver
+  [clases desequilibradas](../notebooks/02_preparacion_datos/teoria.qmd#clases-desequilibradas).
+- Separa sus efectos de los del umbral: los pesos cambian sobre todo la escala
+  de las puntuaciones. Ver
+  [Módulo 6](../notebooks/06_combinacion_modelos/teoria.qmd#combinar-equilibrar-y-fijar-el-umbral-son-decisiones-distintas).
+
+### Métricas
+
+| Tarea | Métrica principal | Referencia | Cuidado |
+|---|---|---|---|
+| Clasificación con clases equilibradas | Exactitud y AUC ROC | La proporción de la clase mayoritaria; 0,5 de AUC | Mirar también la matriz de confusión |
+| Clasificación con clases desequilibradas | AP (precisión media) | La prevalencia | La exactitud engaña; con pocos positivos, la curva de precisión y sensibilidad informa más que la ROC [@saito2015precision] |
+| Decisión con umbral | Sensibilidad y precisión, con recuentos | La regla de la tarea (por ejemplo, detectar el 70 % de los positivos) | Fijar el umbral con el entrenamiento; dar los denominadores |
+| Regresión | MAE, residuos y $R^2$ | Predecir la media del entrenamiento | Un $R^2$ de prueba puede ser negativo |
+| Agrupamiento | Silueta y estabilidad | — | La silueta favorece grupos convexos; un ANOVA sobre las variables que formaron los grupos no los valida |
+
+### Validación
+
+- **Separa la prueba antes de nada** y úsala una sola vez, al final.
+- Elige hiperparámetros y procedimientos con **validación cruzada
+  estratificada** sobre el entrenamiento, con **las mismas particiones** para
+  todos los candidatos.
+- Todo lo que aprende de los datos (imputar, codificar, escalar, remuestrear,
+  proyectar) va **dentro del `Pipeline`**.
+- Escribe el **criterio de selección** y la **regla del umbral** antes de
+  comparar. Si las diferencias son menores que la variación entre particiones,
+  no declares un ganador general.
+- Si puedes, evalúa con un **lote nuevo**, como en el
+  [proyecto integrador](../notebooks/07_proyecto_integrador/practica.ipynb).
+  Recuerda que un lote nuevo del mismo simulador no equivale a validar con
+  datos reales.
+
+## Recordatorios
+
+- Ningún algoritmo es el mejor para todos los problemas. En los datos
+  sintéticos del curso, una regresión logística quedó a la altura de un bosque
+  aleatorio y de un *boosting*: la complejidad solo se justifica si la
+  validación la respalda.
+- Un modelo que predice bien no explica causas. Los coeficientes, las cargas y
+  los grupos describen asociaciones en los datos de entrenamiento.
+- Los métodos no supervisados siempre devuelven algo: comprueba qué variables
+  explican la estructura antes de interpretarla.

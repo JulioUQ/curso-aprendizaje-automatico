@@ -1,0 +1,211 @@
+---
+title: "Glosario"
+---
+
+Definiciones breves de los términos que se usan en más de un módulo. Entre
+paréntesis, el término inglés cuando es el que aparece en la documentación de
+`scikit-learn` o en los artículos, y un enlace a la sección donde el concepto
+se explica por primera vez con detalle. Los módulos son
+[M1](../notebooks/01_fundamentos_aprendizaje/teoria.qmd) Fundamentos,
+[M2](../notebooks/02_preparacion_datos/teoria.qmd) Preparación de datos,
+[M3](../notebooks/03_reduccion_dimensionalidad/teoria.qmd) Reducción de dimensionalidad,
+[M4](../notebooks/04_agrupamiento/teoria.qmd) Agrupamiento,
+[M5](../notebooks/05_modelos_supervisados/teoria.qmd) Modelos supervisados y
+[M6](../notebooks/06_combinacion_modelos/teoria.qmd) Combinación de modelos.
+Los símbolos están en el apéndice de [notación](notacion.qmd).
+
+::: {.callout-note appearance="simple"}
+## Precisión no es exactitud
+
+En este curso, **precisión** traduce *precision* (la proporción de alarmas que
+son positivos reales) y **exactitud** traduce *accuracy* (la proporción de
+aciertos). **Sensibilidad** traduce *recall*. La **precisión media** (AP) es
+otra cosa: un resumen de la precisión para todos los umbrales.
+:::
+
+## A–C
+
+**Agrupamiento** (*clustering*). Asignación de las observaciones a grupos de
+casos parecidos sin una variable objetivo. Siempre devuelve grupos, aunque los
+datos no tengan estructura. ([M4](../notebooks/04_agrupamiento/teoria.qmd#qué-pregunta-responde-el-agrupamiento))
+
+**AUC ROC.** Área bajo la curva ROC, que representa la sensibilidad frente a la
+tasa de falsos positivos para todos los umbrales. Mide la capacidad de
+ordenar los casos; con una clase positiva rara puede ser alta aunque casi
+todas las alarmas sean falsas. ([M1](../notebooks/01_fundamentos_aprendizaje/teoria.qmd#umbrales-y-curva-roc))
+
+***Bagging*** (*bootstrap aggregating*). Entrenar el mismo modelo en muchas
+muestras bootstrap del entrenamiento y promediar sus predicciones. Reduce la
+varianza, no el sesgo. ([M6](../notebooks/06_combinacion_modelos/teoria.qmd#bagging))
+
+***Boosting***. Secuencia de modelos simples en la que cada uno corrige lo
+que los anteriores hacen mal; sus contribuciones se suman, multiplicadas por
+una tasa de aprendizaje. Reduce sobre todo el sesgo y puede sobreajustar
+[@friedman2001greedy]. ([M6](../notebooks/06_combinacion_modelos/teoria.qmd#boosting))
+
+**Carga** (*loading*). Coeficiente de una variable en una componente
+principal: indica cuánto pesa y en qué sentido. En el curso son los
+coeficientes del autovector (`components_` en `scikit-learn`); algunos textos
+llaman cargas a esos coeficientes multiplicados por $\sqrt{\lambda_k}$. Las
+cargas describen la componente, no explican causas. ([M3](../notebooks/03_reduccion_dimensionalidad/teoria.qmd#cargas-qué-representa-cada-componente))
+
+**Cascada** (*cascade*). Combinación en la que un primer modelo resuelve los
+casos claros y una **regla de derivación** envía los dudosos a un segundo
+modelo. Cada caso recibe la decisión de un solo modelo; los positivos que
+descarta el filtro no se recuperan. ([M6](../notebooks/06_combinacion_modelos/teoria.qmd#combinación-en-cascada))
+
+**Clase positiva.** La clase que se quiere detectar (por ejemplo, «grave»).
+La sensibilidad, la precisión y la AP se calculan respecto de ella, así que hay
+que nombrarla siempre. ([M1](../notebooks/01_fundamentos_aprendizaje/teoria.qmd#por-qué-importa-definir-la-clase-positiva))
+
+**Clases desequilibradas** (*imbalanced classes*). Situación en la que una
+clase es mucho menos frecuente que la otra; la exactitud deja de ser
+informativa. Se trata con pesos de clase, submuestreo o sobremuestreo, siempre
+dentro del entrenamiento. ([M2](../notebooks/02_preparacion_datos/teoria.qmd#clases-desequilibradas))
+
+**Codificación *one-hot*.** Sustituir una variable categórica por una columna
+indicadora (0 o 1) por categoría. Las categorías se aprenden del
+entrenamiento, así que va dentro del *pipeline*. ([M2](../notebooks/02_preparacion_datos/teoria.qmd#codificación-de-variables-categóricas))
+
+## D–M
+
+**DBSCAN y HDBSCAN.** Métodos de agrupamiento por densidad: un grupo es una
+región densa separada de otras por zonas poco densas. HDBSCAN explora todos
+los radios y conserva los grupos que persisten. ([M4](../notebooks/04_agrupamiento/teoria.qmd#dbscan))
+
+**Entrenamiento y prueba** (*training*, *test*). Partición de los datos en
+una parte para ajustar y elegir el modelo y otra que se reserva para estimar
+su rendimiento una sola vez, al final. ([M1](../notebooks/01_fundamentos_aprendizaje/teoria.qmd#entrenamiento-y-prueba))
+
+**Exactitud** (*accuracy*). Proporción de casos clasificados correctamente.
+Engaña con clases desequilibradas. ([M1](../notebooks/01_fundamentos_aprendizaje/teoria.qmd#la-matriz-de-confusión))
+
+**Fuera de la bolsa** (*out-of-bag*). Casos que una muestra bootstrap no
+incluye, en promedio un 37 %; sirven para estimar el error de un *bagging* sin
+un conjunto aparte. ([M6](../notebooks/06_combinacion_modelos/teoria.qmd#bagging))
+
+**Fuga de información** (*data leakage*). Uso, al entrenar o al elegir un
+modelo, de información que no estará disponible al predecir. Aparece al
+decidir algo mirando la prueba, al ajustar el preprocesamiento con todos los
+datos antes de separarlos o al incluir variables que contienen el desenlace.
+Produce estimaciones optimistas [@kaufman2012leakage]. ([M1](../notebooks/01_fundamentos_aprendizaje/teoria.qmd#entrenamiento-y-prueba);
+por la variable objetivo, [M2](../notebooks/02_preparacion_datos/teoria.qmd#fuga-de-información-por-la-variable-objetivo))
+
+**Hiperparámetro.** Valor que controla la flexibilidad del modelo y no se
+aprende de los datos al ajustarlo (el número de vecinos, la profundidad de un
+árbol, $C$ en una SVM). Se elige con validación cruzada en el entrenamiento.
+([M1](../notebooks/01_fundamentos_aprendizaje/teoria.qmd#sobreajuste-e-infraajuste);
+[M5](../notebooks/05_modelos_supervisados/teoria.qmd#elegir-hiperparámetros-con-el-entrenamiento))
+
+**k-means.** Agrupamiento que busca $k$ centros y asigna cada caso al más
+cercano, minimizando la inercia. Favorece grupos compactos y de tamaño
+parecido. ([M4](../notebooks/04_agrupamiento/teoria.qmd#k-means))
+
+**KNN** (*k-nearest neighbors*). Clasificador que puntúa cada caso con la
+proporción de positivos entre sus $k$ vecinos más próximos del entrenamiento.
+Necesita variables escaladas. ([M5](../notebooks/05_modelos_supervisados/teoria.qmd#k-vecinos-más-próximos-knn))
+
+**Matriz de confusión.** Tabla con los recuentos de verdaderos positivos,
+falsos positivos, falsos negativos y verdaderos negativos para un umbral.
+([M1](../notebooks/01_fundamentos_aprendizaje/teoria.qmd#la-matriz-de-confusión))
+
+## P–R
+
+**PCA** (*principal component analysis*). Proyección de los datos sobre las
+direcciones de máxima varianza, las componentes principales. Con variables en
+unidades distintas, se aplica a variables estandarizadas. ([M3](../notebooks/03_reduccion_dimensionalidad/teoria.qmd#análisis-de-componentes-principales-pca))
+
+***Pipeline***. Cadena de pasos de preprocesamiento y modelo que se ajusta
+como una unidad. Garantiza que todo lo que aprende de los datos (imputar,
+codificar, escalar, remuestrear) se ajuste solo con el entrenamiento de cada
+partición. ([M2](../notebooks/02_preparacion_datos/teoria.qmd#qué-se-guarda-en-el-conjunto-preparado-y-qué-va-en-el-pipeline))
+
+**Precisión** (*precision*). Proporción de casos predichos como positivos que
+lo son: $VP/(VP+FP)$. Depende de la prevalencia.
+([M1](../notebooks/01_fundamentos_aprendizaje/teoria.qmd#la-matriz-de-confusión))
+
+**Precisión media** (*average precision*, AP). Resumen de la curva de
+precisión frente a sensibilidad para todos los umbrales; se centra en la clase
+positiva. Su referencia es la prevalencia: un modelo que puntúa al azar tiene
+una AP igual a la proporción de positivos. En el curso es la métrica principal
+para comparar modelos con clases desequilibradas [@saito2015precision].
+([M5](../notebooks/05_modelos_supervisados/teoria.qmd#métricas-ligadas-a-la-tarea-y-referencias-sencillas))
+
+**Predicción fuera de pliegue** (*out-of-fold prediction*). Predicción de un
+caso de entrenamiento hecha por un modelo que se ajustó sin ese caso, en una
+validación cruzada (`cross_val_predict`). Imita lo que el modelo hará con
+casos nuevos; se usa para entrenar el metamodelo de un *stacking* y para fijar
+umbrales sin mirar la prueba. ([M6](../notebooks/06_combinacion_modelos/teoria.qmd#stacking))
+
+**Prevalencia.** Proporción de positivos en una población o en un conjunto de
+datos (un 7 % de accidentes graves en los datos sintéticos). La precisión
+depende de ella; la sensibilidad y la especificidad, no.
+([M1](../notebooks/01_fundamentos_aprendizaje/teoria.qmd#el-test-médico-visto-como-clasificador))
+
+**Random Forest** (bosque aleatorio). *Bagging* de árboles en el que cada
+división solo puede elegir entre un subconjunto aleatorio de variables, lo que
+reduce la correlación entre árboles [@breiman2001random].
+([M6](../notebooks/06_combinacion_modelos/teoria.qmd#random-forest))
+
+**Referencia sencilla** (*baseline*). Lo que se obtiene sin aprender nada:
+puntuar todos los casos con la prevalencia, en clasificación, o predecir la
+media, en regresión. Un modelo solo aporta lo que mejora a su referencia.
+([M5](../notebooks/05_modelos_supervisados/teoria.qmd#métricas-ligadas-a-la-tarea-y-referencias-sencillas))
+
+**Ruido** (en agrupamiento; *noise*). Observaciones que un método de densidad
+no asigna a ningún grupo, con la etiqueta $-1$ en `scikit-learn`. La
+proporción de ruido es parte del resultado y debe informarse; las siluetas de
+dos métodos solo se comparan sobre los mismos puntos.
+([M4](../notebooks/04_agrupamiento/teoria.qmd#dbscan))
+
+## S–V
+
+**Sensibilidad** (*recall*, tasa de verdaderos positivos). Proporción de
+positivos reales que el modelo detecta: $VP/(VP+FN)$. No depende de la
+prevalencia. ([M1](../notebooks/01_fundamentos_aprendizaje/teoria.qmd#la-matriz-de-confusión))
+
+**Silueta** (*silhouette*). Medida, entre −1 y 1, de si cada punto está más
+cerca de su grupo que del grupo más próximo. Favorece los grupos convexos.
+([M4](../notebooks/04_agrupamiento/teoria.qmd#la-silueta))
+
+**SMOTE.** Sobremuestreo que crea casos sintéticos de la clase minoritaria
+interpolando entre un caso y uno de sus vecinos minoritarios. Con variables
+categóricas codificadas produce valores sin sentido.
+([M2](../notebooks/02_preparacion_datos/teoria.qmd#clases-desequilibradas))
+
+**Sobreajuste** (*overfitting*). El modelo rinde claramente mejor en
+entrenamiento que en datos no vistos: ha aprendido particularidades de la
+muestra. ([M1](../notebooks/01_fundamentos_aprendizaje/teoria.qmd#sobreajuste-e-infraajuste))
+
+***Stacking*** (apilamiento). Combinación de modelos distintos mediante un
+**metamodelo** que aprende cuánto fiarse de cada uno a partir de sus
+predicciones fuera de pliegue [@wolpert1992stacked]. Para evaluarlo, todo se
+repite dentro de cada partición externa. ([M6](../notebooks/06_combinacion_modelos/teoria.qmd#stacking))
+
+**SVM** (*support vector machine*, máquina de vectores de soporte).
+Clasificador que busca la frontera con mayor margen; con un núcleo RBF admite
+fronteras no lineales. Necesita variables escaladas.
+([M5](../notebooks/05_modelos_supervisados/teoria.qmd#máquinas-de-vectores-de-soporte-svm))
+
+**TF-IDF.** Representación de un texto que pondera cada término por su
+frecuencia en el documento y por lo raro que es en el conjunto de documentos.
+([M4](../notebooks/04_agrupamiento/teoria.qmd#agrupar-textos-con-tf-idf))
+
+**t-SNE y UMAP.** Métodos no lineales que dibujan un mapa en dos dimensiones
+conservando las vecindades. Las distancias entre grupos y sus tamaños en el
+mapa no se interpretan. ([M3](../notebooks/03_reduccion_dimensionalidad/teoria.qmd#cómo-leer-un-mapa-no-lineal))
+
+**Umbral de decisión.** Valor de la puntuación a partir del cual un caso se
+clasifica como positivo. Se elige con el entrenamiento, según la tarea, y se
+aplica sin cambios a la prueba. ([M1](../notebooks/01_fundamentos_aprendizaje/teoria.qmd#umbrales-y-curva-roc))
+
+**Validación cruzada** (*cross-validation*). Dividir el entrenamiento en $k$
+partes, entrenar $k$ veces con todas menos una y evaluar con la restante; la
+estimación es la media de las $k$ evaluaciones. En clasificación se usa la
+versión **estratificada**, que conserva la proporción de clases en cada parte.
+Sirve para elegir modelos e hiperparámetros, no sustituye a la prueba.
+([M1](../notebooks/01_fundamentos_aprendizaje/teoria.qmd#validación-cruzada))
+
+**Varianza explicada.** Proporción de la varianza total que recoge una
+componente principal. Mucha varianza explicada no implica utilidad para
+predecir. ([M3](../notebooks/03_reduccion_dimensionalidad/teoria.qmd#direcciones-principales-y-varianza-explicada))

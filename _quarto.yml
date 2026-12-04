@@ -1,0 +1,112 @@
+project:
+  type: book
+  output-dir: _book
+  # Páginas que se renderizan, declaradas una a una: el libro no debe incluir
+  # nada de las carpetas «Bloque *» (material original) ni otros archivos del
+  # repositorio. Cada módulo nuevo se añade aquí y en book.chapters.
+  render:
+    - index.qmd
+    - notebooks/01_fundamentos_aprendizaje/teoria.qmd
+    - notebooks/01_fundamentos_aprendizaje/practica.ipynb
+    - notebooks/02_preparacion_datos/teoria.qmd
+    - notebooks/02_preparacion_datos/practica.ipynb
+    - notebooks/03_reduccion_dimensionalidad/teoria.qmd
+    - notebooks/03_reduccion_dimensionalidad/practica.ipynb
+    - notebooks/04_agrupamiento/teoria.qmd
+    - notebooks/04_agrupamiento/practica.ipynb
+    - notebooks/05_modelos_supervisados/teoria.qmd
+    - notebooks/05_modelos_supervisados/practica.ipynb
+    - notebooks/06_combinacion_modelos/teoria.qmd
+    - notebooks/06_combinacion_modelos/practica.ipynb
+    - notebooks/07_proyecto_integrador/practica.ipynb
+    - apendices/que_modelo_usar.qmd
+    - apendices/lectura_critica.qmd
+    - apendices/notacion.qmd
+    - apendices/glosario.qmd
+  resources:
+    - assets/curso.js   # cuestionarios y progreso, cargado por navegacion.html
+
+lang: es
+
+book:
+  title: "Aprendizaje Automático"
+  author: "Julio Úbeda Quesada"
+  date: today
+  page-navigation: true
+  repo-url: "https://github.com/JulioUQ/curso-aprendizaje-automatico"
+  # Solo «issue» por ahora: «edit» enlazaría a archivos que todavía no están
+  # en main (404). Se añadirá al publicar, como en la Parte 1.
+  repo-actions: [issue]
+  sidebar:
+    logo: assets/logo.svg
+    logo-alt: "Logotipo del curso: dos grupos de puntos separados por una frontera de decisión"
+    collapse-level: 1
+  # El proyecto integrador es una parte sin número, como en la Parte 1; el menú
+  # solo enlaza a páginas que ya existen. Tras el número de
+  # cada parte va un espacio de no separación, como en la Parte 1: styles.css
+  # pinta la primera letra como insignia.
+  chapters:
+    - href: index.qmd
+      text: "Inicio"
+    - part: "1 Fundamentos del aprendizaje automático"
+      chapters:
+        - href: notebooks/01_fundamentos_aprendizaje/teoria.qmd
+          text: "Teoría"
+        - href: notebooks/01_fundamentos_aprendizaje/practica.ipynb
+          text: "Práctica"
+    - part: "2 Preparación de datos"
+      chapters:
+        - href: notebooks/02_preparacion_datos/teoria.qmd
+          text: "Teoría"
+        - href: notebooks/02_preparacion_datos/practica.ipynb
+          text: "Práctica"
+    - part: "3 Reducción de dimensionalidad"
+      chapters:
+        - href: notebooks/03_reduccion_dimensionalidad/teoria.qmd
+          text: "Teoría"
+        - href: notebooks/03_reduccion_dimensionalidad/practica.ipynb
+          text: "Práctica"
+    - part: "4 Agrupamiento"
+      chapters:
+        - href: notebooks/04_agrupamiento/teoria.qmd
+          text: "Teoría"
+        - href: notebooks/04_agrupamiento/practica.ipynb
+          text: "Práctica"
+    - part: "5 Modelos supervisados"
+      chapters:
+        - href: notebooks/05_modelos_supervisados/teoria.qmd
+          text: "Teoría"
+        - href: notebooks/05_modelos_supervisados/practica.ipynb
+          text: "Práctica"
+    - part: "6 Combinación de modelos"
+      chapters:
+        - href: notebooks/06_combinacion_modelos/teoria.qmd
+          text: "Teoría"
+        - href: notebooks/06_combinacion_modelos/practica.ipynb
+          text: "Práctica"
+    - part: "Proyecto integrador"
+      chapters:
+        - href: notebooks/07_proyecto_integrador/practica.ipynb
+          text: "Gravedad en accidentes sintéticos"
+  appendices:
+    - href: apendices/que_modelo_usar.qmd
+      text: "¿Qué modelo usar?"
+    - href: apendices/lectura_critica.qmd
+      text: "Lectura crítica"
+    - href: apendices/notacion.qmd
+      text: "Notación"
+    - href: apendices/glosario.qmd
+      text: "Glosario"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    number-sections: true
+    code-fold: true
+    css: styles.css
+    include-after-body: assets/navegacion.html
+
+execute:
+  freeze: auto
+
+bibliography: references.bib

@@ -4,9 +4,9 @@
 
 # Aprendizaje automático con Python
 
-Proyectos de machine learning con la teoría necesaria para resolverlos: preparación de datos, aprendizaje no supervisado, modelos supervisados y combinación de modelos.
+Curso de aprendizaje automático con Python, escrito como libro web: seis módulos de teoría y práctica, un proyecto integrador, cuatro apéndices y una librería propia con tests.
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white) ![pandas](https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white) ![Plotly](https://img.shields.io/badge/Plotly-3F4F75?style=flat-square&logo=plotly&logoColor=white) ![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=flat-square&logo=jupyter&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![Quarto](https://img.shields.io/badge/Quarto-39729E?style=flat-square&logo=quarto&logoColor=white) ![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=flat-square&logo=jupyter&logoColor=white) ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white) ![pandas](https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
 
 <sub>Ruta de ciencia de datos: [1. Estadística básica](https://github.com/JulioUQ/Curso-de-Estadistica-Basica) → **2. Aprendizaje automático** → [3. Deep learning](https://github.com/JulioUQ/curso-deep-learning)</sub>
 
@@ -16,45 +16,97 @@ Proyectos de machine learning con la teoría necesaria para resolverlos: prepara
 
 ## Descripción general
 
-Segundo paso de la ruta de ciencia de datos, después de [estadística básica](https://github.com/JulioUQ/Curso-de-Estadistica-Basica). Cada bloque reúne la teoría del tema y un proyecto resuelto en un cuaderno de Jupyter con datos reales.
+Curso práctico para aprender aprendizaje automático, de la preparación de los datos a la evaluación de modelos combinados. Cada módulo combina un capítulo de teoría (intuición, definiciones, ejemplos y una autoevaluación) con un cuaderno de práctica con ejercicios y soluciones. El hilo conductor es un caso de accidentes de tráfico **sintéticos**, generado con semilla fija: sobre él se comparan procedimientos con reglas fijadas de antemano y se evalúa siempre con datos que no intervinieron en ninguna decisión.
+
+Es el segundo paso de la ruta de ciencia de datos, después de [estadística básica](https://github.com/JulioUQ/Curso-de-Estadistica-Basica), y continúa con [deep learning](https://github.com/JulioUQ/curso-deep-learning).
 
 ## Contenido
 
-| Bloque | Proyecto | Técnicas |
+| Módulo | Temas | Caso práctico |
 | --- | --- | --- |
-| [1. Introducción](Bloque%201%20-%20Introducci%C3%B3n%20al%20aprendizaje%20autom%C3%A1tico) | Accidentes de tráfico en Barcelona combinados con la climatología diaria de AEMET | Integración y limpieza de fuentes, creación de variables, desbalanceo de clases (imbalanced-learn), mapas con Folium |
-| [2. Métodos no supervisados](Bloque%202%20-%20M%C3%A9todos%20no%20supervisados) | Agrupamiento de miles de recetas | Embeddings de texto (sentence-transformers), UMAP, HDBSCAN, k-means y DBSCAN con distancia de Jaccard |
-| [3. Métodos supervisados](Bloque%203%20-%20M%C3%A9todos%20supervisados) | Exploración y caso práctico de clasificación | KNN, SVM, árboles de decisión, optimización de métricas |
-| [4. Combinación de modelos](Bloque%204%20-%20Combinaci%C3%B3n-de-modelos) | Ensembles sobre un problema de clasificación | Bagging, boosting, stacking y cascading |
-| [5. Estado del arte](Bloque%205%20-%20Lectura%20de%20articulos%20del%20estado%20del%20arte) | Lectura crítica de artículos | Síntesis y presentación |
+| [1. Fundamentos del aprendizaje automático](notebooks/01_fundamentos_aprendizaje/teoria.qmd) | Tipos de tareas, entrenamiento y prueba, validación cruzada, sobreajuste, matriz de confusión, curva ROC | [Iris como tarea binaria](notebooks/01_fundamentos_aprendizaje/practica.ipynb): *versicolor* frente a las otras especies, con KNN |
+| [2. Preparación de datos](notebooks/02_preparacion_datos/teoria.qmd) | Unidad de observación, claves y uniones, duplicados, ausentes, codificación, escalado, *pipelines*, fuga de información, clases desequilibradas | [Cuatro tablas sintéticas de accidentes](notebooks/02_preparacion_datos/practica.ipynb) (accidentes, personas, vehículos y meteorología) unidas en una fila por accidente |
+| [3. Reducción de dimensionalidad](notebooks/03_reduccion_dimensionalidad/teoria.qmd) | PCA, varianza explicada y cargas, t-SNE, UMAP | [Accidentes preparados en el Módulo 2](notebooks/03_reduccion_dimensionalidad/practica.ipynb): seis variables numéricas proyectadas y mapeadas |
+| [4. Agrupamiento](notebooks/04_agrupamiento/teoria.qmd) | k-means, jerárquico, DBSCAN, HDBSCAN, silueta, TF-IDF | [Tres escenarios sintéticos](notebooks/04_agrupamiento/practica.ipynb) (nubes, lunas con ruido y datos sin estructura) y un corpus original de 36 descripciones de recetas redactadas para el curso |
+| [5. Modelos supervisados](notebooks/05_modelos_supervisados/teoria.qmd) | KNN, SVM, árboles de decisión, escalado, hiperparámetros, precisión media (AP), evaluación de una regresión | [Gravedad de los accidentes sintéticos](notebooks/05_modelos_supervisados/practica.ipynb) y una relación no lineal simulada para la regresión |
+| [6. Combinación de modelos](notebooks/06_combinacion_modelos/teoria.qmd) | *Bagging*, Random Forest, *boosting*, *stacking* y cascada | [Los mismos accidentes y particiones](notebooks/06_combinacion_modelos/practica.ipynb), con el criterio de selección y el umbral fijados antes de abrir la prueba |
 
-Cada bloque tiene una carpeta `Teoria/` con los apuntes y otra con el proyecto.
+Además:
+
+- Un [**proyecto integrador**](notebooks/07_proyecto_integrador/practica.ipynb) que aplica los seis módulos al caso de accidentes: elige el procedimiento con un lote de desarrollo de 2400 accidentes y lo evalúa una sola vez con un lote nuevo de 1200, generado con otra semilla del mismo simulador.
+- Cuatro **apéndices**: [¿Qué modelo usar?](apendices/que_modelo_usar.qmd), [lectura crítica de artículos](apendices/lectura_critica.qmd) (aplicada al artículo de XGBoost), [notación](apendices/notacion.qmd) y [glosario](apendices/glosario.qmd).
+
+Los datos de accidentes imitan la estructura de los datos abiertos de la Guardia Urbana de Barcelona, pero ningún valor procede de ellos: no permiten sacar conclusiones sobre accidentes reales. Su origen y cómo se regeneran se explican en [`notebooks/02_preparacion_datos/data/README.md`](notebooks/02_preparacion_datos/data/README.md).
 
 ## Tecnologías y herramientas
 
 | Ámbito | Herramientas |
 | --- | --- |
-| Modelado | scikit-learn, imbalanced-learn, HDBSCAN, UMAP, sentence-transformers |
-| Datos | pandas, NumPy |
-| Visualización | matplotlib, seaborn, Plotly, Folium |
-| Entorno | Jupyter |
+| Publicación | Quarto (libro web), Mermaid |
+| Modelado | scikit-learn, imbalanced-learn, UMAP |
+| Datos y cálculo | Python, NumPy, pandas, SciPy |
+| Visualización | matplotlib, seaborn |
+| Calidad | pytest, ejecución de las prácticas y comprobación del sitio con GitHub Actions |
+
+## Estructura del proyecto
+
+```text
+.
+├── _quarto.yml                  # Configuración del libro: capítulos y páginas que se publican
+├── index.qmd                    # Portada
+├── references.bib               # Bibliografía de los apéndices
+├── styles.css, assets/          # Estilos, logotipo y script de cuestionarios
+├── notebooks/
+│   ├── 01_fundamentos_aprendizaje/ … 06_combinacion_modelos/   # teoria.qmd + practica.ipynb
+│   ├── 02_preparacion_datos/data/   # CSV sintéticos, generador y README de los datos
+│   └── 07_proyecto_integrador/
+├── apendices/                   # Qué modelo usar, lectura crítica, notación y glosario
+├── src/ml_toolkit/              # Librería del curso (preparación de los datos)
+├── tests/                       # Tests de ml_toolkit y del generador
+├── .github/workflows/           # ci-check.yml (valida cada pull request)
+└── Bloque 1 - … / … / Bloque 5 - …   # Material anterior, excluido del libro Quarto
+```
+
+Las carpetas `Bloque *` conservan el material con el que empezó el repositorio. El libro no las usa: `_quarto.yml` declara una a una las páginas que se publican, y el flujo de comprobación verifica que el sitio no incluye nada de ellas.
 
 ## Instalación y uso
 
-Con Python 3 y Jupyter:
+Requisitos: [Quarto CLI](https://quarto.org/docs/get-started/) y [Python](https://www.python.org/downloads/) 3.12, la versión que usa la integración continua.
 
-```bash
-pip install numpy pandas scikit-learn imbalanced-learn matplotlib seaborn plotly folium umap-learn hdbscan sentence-transformers
-jupyter lab
+La estructura del curso (`_quarto.yml`, `notebooks/`, `apendices/` y `src/`) todavía no está en la rama `main` de GitHub, que conserva el material anterior. Mientras no se fusione, clonar el repositorio no permite abrir el libro: los pasos siguientes parten de una copia local que ya contiene el curso. Desde su carpeta raíz, en Windows PowerShell:
+
+```powershell
+py -3.12 -m venv venv
+.\venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+quarto preview
 ```
 
-Abre el cuaderno del bloque que quieras; los datos de cada proyecto están en su propia carpeta. Algunos conjuntos grandes se guardan con Git LFS.
+`py -3.12` usa el lanzador de Python para Windows y crea el entorno con esa versión aunque haya otras instaladas. Una vez activado el entorno, `python` es el del entorno. `quarto preview` renderiza el libro y lo abre en el navegador con recarga automática; `quarto render` genera el sitio en `_book/`. Para ejecutar los tests:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Para comprobar que el conjunto preparado del Módulo 2 coincide con el que se regenera desde sus tablas de entrada:
+
+```powershell
+python notebooks/02_preparacion_datos/data/regenerar_preparados.py --comprobar
+```
+
+**Google Colab.** Cada práctica empieza con un apartado «Ejecutar este cuaderno» que explica cómo usarla en Colab: se sube el cuaderno con *Archivo › Subir cuaderno* y, si lee datos, también su carpeta `data/`; el proyecto integrador pide además un `.zip` con las carpetas que indica. Los enlaces directos a Colab se añadirán cuando el curso esté en `main`. Este procedimiento todavía no se ha probado en Colab.
+
+Los cambios se trabajan en la rama `test` y llegan a `main` mediante pull request. El flujo `ci-check.yml` valida cada pull request antes de fusionar.
 
 ## Aspectos técnicos destacados
 
-- Integración de fuentes heterogéneas (registros municipales y climatología) antes de modelar.
-- Aprendizaje no supervisado sobre texto: de las recetas a embeddings, reducción de dimensionalidad y clustering por densidad.
-- Comparación sistemática de clasificadores y de estrategias de ensemble.
+- **Prácticas ejecutables.** Los siete cuadernos guardan sus salidas y se ejecutan de principio a fin desde su carpeta, sin errores, con el mismo procedimiento que el flujo de integración continua.
+- **Datos derivados comprobables.** `regenerar_preparados.py --comprobar` reconstruye el conjunto preparado del Módulo 2 en un directorio temporal y exige que coincida byte a byte con el versionado. El generador de las tablas de entrada reproduce los CSV versionados con sus valores por defecto y tiene tests de regresión.
+- **Evaluación separada en el proyecto.** El lote de evaluación se genera durante la ejecución, con otra semilla y otro prefijo de expediente, en una carpeta temporal que se borra al terminar. No interviene en ninguna decisión hasta la última tarea.
+- **Flujo de comprobación.** `ci-check.yml` instala las dependencias con Python 3.12, ejecuta pytest, comprueba el CSV derivado, ejecuta todas las prácticas, renderiza el libro y verifica que el sitio no contiene datos ni material de las carpetas `Bloque *`.
+
+Estas comprobaciones se han ejecutado en local (Windows, Python 3.12.8 y Quarto 1.10.18): los tests, la comprobación del CSV, la ejecución de las siete prácticas, `quarto render` y el control del sitio. El flujo todavía no se ha ejecutado en GitHub, porque aún no hay ningún pull request con el curso.
 
 ## Autor
 
