@@ -1,0 +1,236 @@
+---
+title: "Combinación de Modelos"
+---
+
+::: {.callout-note appearance="simple"}
+## Objetivos del módulo
+
+- Explicar por qué combinar modelos diversos puede reducir el error y cuándo deja de hacerlo.
+- Describir cómo se entrenan, qué predicciones combinan y cómo deciden *bagging*, Random Forest, *boosting*, *stacking* y la combinación en cascada.
+- Relacionar *bagging* con el bootstrap y el voto mayoritario con la distribución binomial, sin olvidar el supuesto de independencia.
+- Explicar por qué el metamodelo de un *stacking* se entrena con predicciones fuera de pliegue.
+- Diseñar la regla de derivación de una cascada e identificar los errores que introduce.
+- Separar los efectos de combinar modelos, tratar el desequilibrio de clases y cambiar el umbral de decisión.
+:::
+
+## Introducción
+
+En el [Módulo 5](../05_modelos_supervisados/teoria.qmd) comparamos KNN, una SVM y un árbol de decisión, y vimos dos debilidades: el árbol es **inestable** (pequeños cambios en los datos cambian sus preguntas) y las diferencias entre modelos eran del mismo orden que la variación entre particiones. Este módulo plantea otra estrategia: en lugar de buscar el mejor modelo, **combinar varios**.
+
+Usaremos dos ideas de la Parte 1. El [bootstrap](https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/04_inferencia/teoria.html#intervalos-bootstrap), que remuestrea los datos con reemplazamiento para imitar la variación entre muestras, y la [distribución binomial](https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/03_distribuciones/teoria.html#binomial), que cuenta éxitos en ensayos independientes y nos servirá para entender el voto mayoritario.
+
+El mapa resume el recorrido.
+
+```{mermaid}
+flowchart TD
+    D[Entrenamiento] --> Q[¿Cómo se combinan<br/>los modelos?]
+    Q --> F["En paralelo: bagging<br/>y Random Forest<br/>En secuencia: boosting<br/>Con metamodelo: stacking<br/>Con una regla: cascada"]
+    F --> U[Puntuación<br/>combinada]
+    U --> T[Umbral fijado con<br/>el entrenamiento]
+    T --> E[Evaluación final<br/>en la prueba]
+```
+
+## Por qué combinar: diversidad e independencia
+
+**Intuición.** Si varios expertos se equivocan en casos distintos, preguntar a todos y quedarse con la mayoría corrige muchos errores individuales. Si todos se equivocan en los mismos casos, preguntar a más no sirve de nada. Lo que aporta una combinación es la **diversidad** de sus errores.
+
+**Ejemplo con la binomial.** Supongamos 25 clasificadores que aciertan cada uno con probabilidad 0,6 y que se equivocan de forma **independiente**. El número de aciertos en un caso sigue una $\text{Binomial}(25,\ 0{,}6)$, y el voto mayoritario acierta si al menos 13 aciertan:
+
+$$
+P(X \ge 13) = \sum_{k=13}^{25} \binom{25}{k}\, 0{,}6^k\, 0{,}4^{25-k} \approx 0{,}846 .
+$$
+
+Con 11 clasificadores sería 0,753. El voto convierte clasificadores mediocres en uno bastante bueno.
+
+**El supuesto que casi nunca se cumple.** El cálculo exige que los errores sean independientes. Los árboles de un bosque se entrenan con los mismos datos (remuestreados) y con las mismas variables, así que suelen equivocarse en los mismos casos: sus errores están **correlacionados**. Para la media de $B$ puntuaciones con varianza $\sigma^2$ y correlación $\rho$ entre cada par,
+
+$$
+\operatorname{Var}\!\left(\frac{1}{B}\sum_{b=1}^{B} f_b\right) = \rho\,\sigma^2 + \frac{1-\rho}{B}\,\sigma^2 .
+$$
+
+Al añadir modelos, solo desaparece el segundo término: el primero, $\rho\,\sigma^2$, queda por mucho que crezca $B$. Por eso las combinaciones buscan reducir la correlación entre sus modelos, y por eso una combinación mejora a un modelo inestable mucho más que a uno estable.
+
+**Formas de combinar.** Las predicciones pueden combinarse por voto (cada modelo da una clase), por promedio de probabilidades o puntuaciones, por suma ponderada, con un **metamodelo** que aprende cómo combinarlas o con una **regla de derivación** que decide qué modelo responde a cada caso.
+
+## Bagging
+
+**Intuición.** Un árbol cambia mucho con los datos. Si entrenamos muchos árboles con versiones ligeramente distintas de los datos y promediamos, esa variación se compensa.
+
+**Cómo se entrena.** *Bagging* (*bootstrap aggregating*) genera $B$ muestras bootstrap del entrenamiento: $n$ casos extraídos **con reemplazamiento**, igual que en la Parte 1. En cada una se ajusta un modelo, normalmente un árbol. Cada muestra deja fuera, en promedio, una proporción $(1 - 1/n)^n \approx e^{-1} \approx 0{,}37$ de los casos (los casos **fuera de la bolsa**), que pueden usarse para estimar el error sin un conjunto aparte.
+
+**Qué se combina y cómo se decide.** Para un caso nuevo, cada árbol da su probabilidad de la clase positiva; `scikit-learn` las **promedia**, y la decisión final compara esa media con un umbral.
+
+**Interpretación.** *Bagging* reduce sobre todo la **varianza**: el promedio es más estable que cada árbol. No corrige el sesgo: si cada árbol es demasiado simple para captar un patrón, el promedio tampoco lo capta.
+
+## Random Forest
+
+**Cómo se entrena.** Un bosque aleatorio es *bagging* de árboles con un ingrediente más: en cada división, el árbol solo puede elegir entre un **subconjunto aleatorio de variables** (`max_features`, por ejemplo la raíz cuadrada del número de variables). Si una variable domina, en *bagging* todos los árboles empiezan preguntando por ella y se parecen mucho; en un bosque, muchos árboles no la tienen disponible en algunas divisiones y exploran otras.
+
+**Qué se combina y cómo se decide.** Igual que en *bagging*: promedio de las probabilidades de los árboles y umbral.
+
+**Interpretación.** El subconjunto de variables **reduce la correlación** $\rho$ entre árboles, a costa de que cada árbol sea algo peor. Funciona bien con pocos ajustes y es una referencia habitual. Con clases desequilibradas, `class_weight` cambia el peso de cada clase en cada árbol, y `"balanced_subsample"` lo recalcula en cada muestra bootstrap.
+
+## Boosting
+
+**Intuición.** En lugar de muchos modelos independientes, *boosting* construye una secuencia de modelos simples en la que **cada uno se concentra en lo que los anteriores hacen mal**.
+
+**Cómo se entrena.** En el *gradient boosting*, el modelo empieza con una puntuación constante y añade árboles pequeños uno a uno. Cada árbol se ajusta a la dirección en que hay que corregir las puntuaciones actuales para reducir la pérdida (en clasificación, la pérdida logarítmica). Su contribución se multiplica por una **tasa de aprendizaje** $\eta$ pequeña:
+
+$$
+F_m(\mathbf{x}) = F_{m-1}(\mathbf{x}) + \eta\, h_m(\mathbf{x}) .
+$$
+
+AdaBoost, una variante anterior, consigue algo parecido aumentando el peso de los casos mal clasificados en cada paso.
+
+**Qué se combina y cómo se decide.** Se **suman** las contribuciones de todos los árboles en una puntuación, que se convierte en probabilidad con la función logística; la decisión, de nuevo, aplica un umbral.
+
+**Interpretación.** *Boosting* reduce sobre todo el **sesgo**: muchos árboles pequeños sumados captan relaciones que ninguno capta solo. A cambio, puede sobreajustar si se añaden demasiados árboles o si la tasa de aprendizaje es alta; el número de iteraciones, la profundidad y $\eta$ se eligen con validación cruzada. `HistGradientBoostingClassifier` es la implementación rápida de `scikit-learn`. Para leer con criterio un artículo que presenta un sistema de *boosting* (qué afirma, con qué se compara y qué puedes comprobar en la práctica de este módulo), consulta la [guía de lectura crítica](../../apendices/lectura_critica.qmd), aplicada al artículo de XGBoost.
+
+## Stacking
+
+**Intuición.** Si tenemos modelos de tipos distintos (lineales, de vecinos, de árboles), cada uno capta cosas diferentes. Un *stacking* (apilamiento) entrena un **metamodelo** que aprende cuánto fiarse de cada uno.
+
+**Cómo se entrena.** En dos niveles:
+
+1. Para cada modelo base, se obtienen **predicciones fuera de pliegue** del entrenamiento: se divide el entrenamiento en $K$ partes y la predicción de cada caso la hace un modelo ajustado sin ese caso.
+2. El metamodelo, a menudo una regresión logística, se entrena con esas predicciones como variables y la respuesta real como objetivo.
+
+Después, los modelos base se reajustan con todo el entrenamiento para predecir casos nuevos.
+
+**Por qué fuera de pliegue.** Si el metamodelo aprendiera con las predicciones de modelos que ya han visto esos casos, vería que un modelo sobreajustado (un árbol profundo, un KNN que se predice a sí mismo) «acierta» casi siempre, y le daría todo el peso. En casos nuevos, ese modelo no acierta tanto. Las predicciones fuera de pliegue imitan lo que cada modelo hará con casos que no ha visto.
+
+**Qué se combina y cómo se decide.** El metamodelo combina las probabilidades de los modelos base en una probabilidad final, a la que se aplica un umbral.
+
+**Interpretación.** Si se quiere **evaluar** un *stacking* con validación cruzada, todo esto ocurre dentro de cada partición externa: las predicciones fuera de pliegue para el metamodelo se generan con una validación cruzada interna del entrenamiento de esa partición, y el preprocesamiento de cada modelo base se ajusta dentro de sus propios pliegues. `StackingClassifier` de `scikit-learn` lo hace así cuando se le pasan `Pipeline` como modelos base.
+
+## Combinación en cascada
+
+**Intuición.** No todos los casos necesitan el mismo esfuerzo. Una **cascada** usa un primer modelo, rápido o barato, para resolver los casos claros, y deriva solo los dudosos a un segundo modelo, más costoso.
+
+**Cómo se entrena.** Se fija una **regla de derivación** sobre la puntuación del primer modelo, por ejemplo: «si la probabilidad es menor que $u_1$, decidir *no grave*; si no, pasar el caso al segundo modelo». El umbral $u_1$ se elige con predicciones fuera de pliegue del entrenamiento, según cuántos positivos se acepta perder en el filtro. El segundo modelo se entrena con los casos de entrenamiento que la regla le derivaría, porque son los únicos que verá.
+
+**Qué se combina y cómo se decide.** No se promedian predicciones: **cada caso recibe la decisión de un solo modelo**, el primero o el segundo, según la regla.
+
+**Interpretación.** Una cascada puede ahorrar coste (el segundo modelo procesa menos casos) o especializar al segundo modelo en los casos difíciles. Pero introduce un error propio: un positivo que el primer modelo descarta **ya no puede recuperarse**, por bueno que sea el segundo. Cuántos casos se derivan y cuántos positivos se pierden en el filtro son parte del resultado y hay que informarlos.
+
+| | *Stacking* | Cascada |
+|---|---|---|
+| Qué modelos ven cada caso | Todos | El primero; el segundo, solo los derivados |
+| Cómo se combinan | Un metamodelo pondera sus predicciones | Una regla elige qué modelo decide |
+| Qué se aprende con predicciones fuera de pliegue | El metamodelo | El umbral de derivación |
+| Error característico | Sobreajuste del metamodelo si no se usan predicciones fuera de pliegue | Positivos descartados en el filtro, sin posibilidad de recuperación |
+
+## Combinar, equilibrar y fijar el umbral son decisiones distintas
+
+En el Módulo 2 tratamos el desequilibrio con pesos de clase, y en el Módulo 5 fijamos un umbral para alcanzar una sensibilidad. Al combinar modelos conviene no mezclar estos tres efectos:
+
+| Decisión | Qué cambia | Qué métrica lo refleja |
+|---|---|---|
+| Combinar modelos | El **orden** de los casos según su puntuación | AP, AUC (independientes del umbral) |
+| Pesos de clase o remuestreo | La **escala** de las puntuaciones, y a veces algo el orden | Sobre todo las métricas con umbral; la AP puede cambiar poco |
+| Umbral | Qué puntuaciones se convierten en alarma | Sensibilidad, precisión, exactitud; **no** la AP |
+
+Por eso una mejora en una métrica no garantiza una mejora en las demás. Un bosque sin pesos de clase puede tener una AP parecida a la de uno con pesos y, sin embargo, no dar ninguna alarma con el umbral de 0,5, porque sus probabilidades rara vez lo superan. Bajar el umbral aumenta la sensibilidad y reduce la precisión sin cambiar la AP. Y una combinación puede mejorar la AP media en validación sin cambiar casi nada en la sensibilidad con un umbral dado. Al comparar, conviene cambiar **un solo elemento cada vez**.
+
+::: {.callout-tip}
+## Ideas clave
+
+- Una combinación ayuda cuando sus modelos se equivocan en casos distintos; la correlación entre sus errores limita la mejora.
+- El voto mayoritario de clasificadores independientes mejora según la binomial, pero los árboles de un bosque no son independientes.
+- *Bagging* promedia árboles entrenados con muestras bootstrap y reduce la varianza; Random Forest añade un subconjunto aleatorio de variables en cada división para reducir la correlación.
+- *Boosting* suma árboles pequeños que corrigen los errores de los anteriores y reduce el sesgo; la tasa de aprendizaje y el número de árboles controlan el sobreajuste.
+- *Stacking* entrena un metamodelo con predicciones fuera de pliegue de modelos distintos; para evaluarlo, todo se repite dentro de cada partición externa.
+- Una cascada decide cada caso con un solo modelo según una regla de derivación; los positivos descartados por el primer modelo no se recuperan.
+- Combinar cambia el orden de las puntuaciones; los pesos de clase, su escala; el umbral, las decisiones. Cada efecto se mide con métricas distintas.
+:::
+
+## Autoevaluación
+
+:::: {.eb-cuestionario}
+
+::: {.eb-cuestionario-ayuda}
+Intenta responder cada pregunta antes de desplegar la respuesta.
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**1.** Con 25 clasificadores independientes que aciertan con probabilidad 0,6, el voto mayoritario acierta un 85 % de las veces. Un bosque de 25 árboles con una exactitud individual parecida mejora mucho menos. ¿Por qué?
+
+a. Porque un bosque no usa el voto mayoritario.
+b. Porque los árboles se entrenan con los mismos datos remuestreados y suelen equivocarse en los mismos casos: sus errores no son independientes.
+c. Porque 25 árboles son demasiado pocos para la binomial.
+d. Porque la binomial solo se aplica a variables continuas.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} El cálculo binomial supone ensayos independientes. Los errores de los árboles están correlacionados, y la varianza de su media conserva un término $\rho\,\sigma^2$ que no baja al añadir árboles. Random Forest reduce esa correlación con el subconjunto aleatorio de variables, pero no la elimina.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="d"}
+**2.** En un *stacking*, entrenas el metamodelo con las predicciones que los modelos base hacen sobre los mismos casos con los que se ajustaron. ¿Qué problema aparece?
+
+a. Ninguno: el metamodelo aprende de las mejores predicciones disponibles.
+b. El metamodelo no puede ajustarse porque las predicciones están en otra escala.
+c. Los modelos base dejan de ser diversos.
+d. Los modelos que sobreajustan parecen casi perfectos en esas predicciones, el metamodelo les da demasiado peso y la combinación falla con casos nuevos.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: d.]{.eb-clave} Un modelo que ha memorizado el entrenamiento predice muy bien esos mismos casos, aunque no generalice. Con predicciones fuera de pliegue, cada caso se predice con un modelo que no lo vio, igual que ocurrirá con casos nuevos, y el metamodelo aprende cuánto fiarse de cada modelo en esas condiciones.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="a"}
+**3.** En una cascada, el primer modelo descarta como «no grave» un accidente que en realidad fue grave. ¿Qué ocurre con ese caso?
+
+a. Queda como falso negativo: el segundo modelo nunca lo ve, así que no puede corregirlo.
+b. El segundo modelo lo revisa y lo corrige.
+c. El metamodelo combina las dos predicciones y lo recupera.
+d. Se cuenta como un caso derivado.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: a.]{.eb-clave} En una cascada, cada caso recibe la decisión de un solo modelo. Los positivos que la regla de derivación deja en el primer modelo con la decisión negativa se pierden definitivamente. Por eso la regla se fija con datos de entrenamiento, aceptando de forma explícita cuántos positivos puede perder el filtro.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="c"}
+**4.** Bajas el umbral de un bosque aleatorio de 0,5 a 0,2. ¿Qué esperas?
+
+a. Que la AP aumente, porque se detectan más positivos.
+b. Que la sensibilidad baje y la precisión suba.
+c. Que la AP no cambie, la sensibilidad suba y la precisión tienda a bajar.
+d. Que cambie el orden de los casos según su puntuación.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: c.]{.eb-clave} La AP resume todos los umbrales a la vez y solo depende del orden de las puntuaciones, que el umbral no altera. Con un umbral más bajo, más casos se convierten en alarma: se detectan más positivos y, en general, una proporción mayor de las alarmas es falsa.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**5.** Un bosque con `class_weight="balanced"` y otro sin pesos tienen una AP parecida en validación, pero con el umbral de 0,5 el segundo no da ninguna alarma. ¿Cómo se explica?
+
+a. El bosque sin pesos está mal entrenado.
+b. Los pesos de clase cambian sobre todo la escala de las probabilidades: sin pesos, las probabilidades de grave rara vez superan 0,5, aunque el orden de los casos sea parecido.
+c. La AP está mal calculada en uno de los dos.
+d. Los pesos de clase cambian la prevalencia de los datos de prueba.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} Con un 7 % de positivos, un bosque sin pesos estima probabilidades bajas para casi todos los casos, también para los graves. Ordenarlos es otra cosa: la AP depende del orden, que puede ser parecido. El efecto de los pesos se ve en las métricas con umbral, y un umbral fijado con el entrenamiento puede lograr lo mismo sin pesos.
+:::
+:::
+
+::::
+
+## Cierre
+
+Ya sabes cómo combinan predicciones *bagging*, Random Forest, *boosting*, *stacking* y una cascada, qué supuesto hay detrás del voto mayoritario y cómo separar el efecto de combinar del de equilibrar las clases o mover el umbral. En la [práctica](practica.ipynb) comparamos un árbol, *bagging*, dos bosques, *boosting* y un *stacking* con las mismas particiones del conjunto sintético de accidentes, fijamos de antemano el criterio de selección y el umbral, evaluamos el procedimiento elegido en la prueba y probamos una cascada de dos modelos.
+
+Con este módulo se completan las herramientas del curso. Lo que queda es usarlas juntas: el [proyecto integrador](../07_proyecto_integrador/practica.ipynb) recorre un caso completo, de la preparación de los datos a la comparación y evaluación de modelos, interpretando cada resultado con sus límites.

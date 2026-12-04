@@ -1,0 +1,32 @@
+# Dependencias de ejecución del curso (render de Quarto, ml_toolkit y notebooks).
+# Las de desarrollo (pytest) están en requirements-dev.txt. Las opcionales que
+# solo necesitará algún módulo concreto (sentence-transformers/torch para los
+# embeddings de texto) se añadirán en su incremento, en un archivo aparte.
+#
+# Convención de la Parte 1: solo mínimos, sin máximos. Estado de verificación:
+#   - Versiones resueltas y probadas (pip check + pytest + quarto render) con
+#     Python 3.12.8 y 3.13.7: ver CLAUDE.md, «Entorno».
+#   - Los mínimos de abajo AÚN NO se han verificado en esta Parte 2 instalando
+#     esas versiones exactas; se comprobarán cuando exista código de los módulos
+#     que los use (como en la tarea F1.8 de la Parte 1).
+
+# Cálculo y datos
+numpy>=2.1.3            # mínimo verificado en la Parte 1; numba (umap) limita además el máximo
+pandas>=2.2.3           # mínimo verificado en la Parte 1
+scipy>=1.15.3           # mínimo verificado en la Parte 1
+
+# Aprendizaje automático
+scikit-learn>=1.6       # umap-learn 0.6 exige scikit-learn>=1.6
+imbalanced-learn>=0.14.0  # versión usada en el entorno de la PEC1; depende de sklearn-compat,
+                          # que fija un tope a scikit-learn (0.1.6: scikit-learn<1.10)
+umap-learn>=0.5.7       # trae numba y pynndescent; numba fija un tope a numpy (0.68: numpy<2.6)
+
+# Visualización
+matplotlib>=3.9.4       # mínimo verificado en la Parte 1 (boxplot(tick_labels=) desde 3.9)
+seaborn>=0.13.2
+
+# Ejecución de cuadernos en Quarto / Jupyter / CI
+jupyter                 # incluye nbconvert, que usa el CI para ejecutar las prácticas
+ipykernel
+nbclient
+nbformat

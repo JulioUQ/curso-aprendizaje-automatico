@@ -1,0 +1,249 @@
+---
+title: "Modelos Supervisados"
+---
+
+::: {.callout-note appearance="simple"}
+## Objetivos del módulo
+
+- Distinguir los problemas de clasificación de los de regresión y elegir métricas adecuadas para cada uno.
+- Explicar cómo predicen los k vecinos más próximos (KNN), las máquinas de vectores de soporte (SVM) y los árboles de decisión, y qué decide cada hiperparámetro.
+- Justificar cuándo hay que escalar las variables y por qué un árbol no lo necesita.
+- Elegir hiperparámetros con búsqueda en rejilla y validación cruzada usando solo el conjunto de entrenamiento.
+- Interpretar un resultado frente a una referencia sencilla y con una métrica ligada a la tarea.
+- Evaluar una regresión con el error absoluto medio, los residuos y $R^2$, e interpretar un $R^2$ de prueba negativo.
+:::
+
+## Introducción
+
+En el [Módulo 4](../04_agrupamiento/teoria.qmd) buscamos grupos sin ninguna variable objetivo y vimos lo difícil que es validar un resultado cuando no hay una respuesta con la que compararlo. En este módulo volvemos al aprendizaje **supervisado**: cada observación de entrenamiento lleva su respuesta, y el modelo aprende a predecirla para observaciones nuevas. Ahora sí podemos medir cuánto acierta, y el reto es medirlo de forma honesta.
+
+Partimos de lo visto en módulos anteriores. Del [Módulo 1](../01_fundamentos_aprendizaje/teoria.qmd), la separación entre entrenamiento y prueba, la validación cruzada y las métricas de clasificación; del [Módulo 2](../02_preparacion_datos/teoria.qmd), el `Pipeline` y el tratamiento del desequilibrio de clases. Y de la Parte 1, la [regresión lineal simple](https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/05_regresion/teoria.html#regresión-lineal-simple), su [coeficiente $R^2$](https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/05_regresion/teoria.html#bondad-de-ajuste-r2) y el [diagnóstico de residuos](https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/05_regresion/teoria.html#supuestos-del-modelo-y-diagnóstico-de-residuos).
+
+El mapa resume el recorrido.
+
+```{mermaid}
+flowchart TD
+    P[Problema con<br/>variable objetivo] --> T{¿Qué tipo de<br/>respuesta?}
+    T -->|Categoría| C[Clasificación:<br/>sensibilidad, precisión, AP]
+    T -->|Número| R[Regresión:<br/>MAE, residuos, R²]
+    C --> S[Separar entrenamiento<br/>y prueba]
+    R --> S
+    S --> L[Pipeline: imputar,<br/>codificar y escalar]
+    L --> M[Candidatos: referencia,<br/>KNN, SVM, árbol]
+    M --> G[Rejilla y validación<br/>cruzada en entrenamiento]
+    G --> E[Elegir un procedimiento]
+    E --> F[Evaluarlo una sola vez<br/>con la prueba]
+```
+
+## Clasificación y regresión
+
+**Intuición.** Si la respuesta es una categoría (grave o no grave, spam o no spam), el problema es de **clasificación**. Si es un número (un precio, una temperatura, un tiempo de espera), es de **regresión**. Los mismos algoritmos suelen tener una versión para cada caso, pero las métricas cambian por completo.
+
+**Definición.** Con una variable objetivo $y$ y predictores $\mathbf{x}$, un modelo supervisado aprende una función $\hat f$ a partir de pares $(\mathbf{x}_i, y_i)$ de entrenamiento. En clasificación, $\hat f$ devuelve una clase o una **puntuación** (una probabilidad o un valor de decisión) que se convierte en clase con un **umbral**. En regresión, devuelve directamente un número $\hat y$.
+
+**Interpretación.** Una puntuación no es todavía una decisión. Cambiar el umbral cambia cuántos casos positivos se detectan y cuántas falsas alarmas se producen, sin cambiar el modelo. Por eso conviene evaluar las puntuaciones con métricas que no dependen del umbral y fijar el umbral después, con criterios de la tarea y con datos de entrenamiento.
+
+## k vecinos más próximos (KNN)
+
+**Intuición.** Para predecir un caso nuevo, se buscan los casos de entrenamiento más parecidos y se copia su respuesta: «dime con quién andas y te diré quién eres».
+
+**Definición.** Dado un punto $\mathbf{x}$, KNN localiza sus $k$ vecinos más cercanos $N_k(\mathbf{x})$ según una distancia, normalmente la euclídea. En clasificación, la puntuación de la clase positiva es la proporción de vecinos positivos; en regresión, la predicción es la media de sus respuestas:
+
+$$
+\hat p(\mathbf{x}) = \frac{1}{k}\sum_{i \in N_k(\mathbf{x})} \mathbb{1}(y_i = 1),
+\qquad
+\hat y(\mathbf{x}) = \frac{1}{k}\sum_{i \in N_k(\mathbf{x})} y_i .
+$$
+
+Con `weights="distance"`, los vecinos más cercanos pesan más que los lejanos.
+
+**Ejemplo.** Si los 5 vecinos de un accidente incluyen 1 grave, su puntuación es $1/5 = 0{,}2$. Con $k = 45$ y 6 graves entre los vecinos, sería $6/45 \approx 0{,}13$: la puntuación varía más suavemente, porque promedia más casos.
+
+**Interpretación.** Un $k$ pequeño se adapta a detalles locales y al ruido (sobreajuste); uno grande suaviza demasiado y tiende a predecir la clase mayoritaria. KNN no «aprende» parámetros: guarda los datos y hace todo el trabajo al predecir, lo que lo hace lento con muchos casos. Y, como en el agrupamiento, **depende por completo de la escala**: sin estandarizar, la edad en años dominaría la distancia frente al número de vehículos.
+
+## Máquinas de vectores de soporte (SVM)
+
+**Intuición.** Entre todas las fronteras que separan dos clases, la SVM elige la que deja el **margen** más ancho, la franja vacía más amplia entre las clases. Los casos que tocan el margen, los **vectores de soporte**, son los únicos que determinan la frontera.
+
+**Definición.** Una SVM lineal busca un hiperplano $\mathbf{w}^\top\mathbf{x} + b = 0$. Como las clases rara vez son separables, se usa un margen **blando**: se permite que algunos casos queden dentro del margen o mal clasificados, pagando una penalización. El problema es
+
+$$
+\min_{\mathbf{w},\, b}\ \frac{1}{2}\lVert\mathbf{w}\rVert^2 + C \sum_{i=1}^{n} \max\bigl(0,\ 1 - y_i(\mathbf{w}^\top\mathbf{x}_i + b)\bigr),
+\qquad y_i \in \{-1, 1\},
+$$
+
+donde $C$ controla el equilibrio entre un margen ancho y pocos errores de entrenamiento. Para fronteras curvas se usa un **núcleo**; el más habitual, el gaussiano o RBF, mide la semejanza entre dos casos como $\exp(-\gamma\lVert\mathbf{x}_i - \mathbf{x}_j\rVert^2)$. La salida natural es el **valor de decisión** (con signo y distancia relativa a la frontera), no una probabilidad.
+
+**Ejemplo.** Con $C$ pequeño, la SVM acepta muchos errores a cambio de un margen ancho y una frontera simple; con $C$ grande, se esfuerza en clasificar bien cada caso de entrenamiento y la frontera se retuerce. Con $\gamma$ grande, cada caso solo influye en su entorno inmediato y la frontera puede rodear casos aislados; con $\gamma$ pequeño, la frontera es suave.
+
+**Interpretación.** Valores altos de $C$ y de $\gamma$ llevan al sobreajuste; valores bajos, a una frontera demasiado rígida. Como el núcleo usa distancias, la SVM también **exige escalar** las variables. Con clases desequilibradas, `class_weight="balanced"` encarece los errores en la clase minoritaria, como vimos en el Módulo 2.
+
+## Árboles de decisión
+
+**Intuición.** Un árbol hace preguntas sucesivas del tipo «¿hay algún peatón?» o «¿la hora es anterior a las 7?», y cada respuesta lleva a una nueva pregunta hasta una **hoja**, que da la predicción.
+
+**Definición.** El árbol se construye de arriba abajo: en cada nodo elige la variable y el punto de corte que más reducen la **impureza** de los dos nodos hijos. En clasificación, la impureza de Gini de un nodo con proporción $p$ de positivos es $2p(1-p)$, nula si el nodo es puro; en regresión, se usa el error cuadrático respecto a la media del nodo. La predicción de una hoja es la proporción de positivos (clasificación) o la media de la respuesta (regresión) de sus casos de entrenamiento.
+
+**Ejemplo.** Un nodo con 100 accidentes y 10 graves tiene Gini $2 \cdot 0{,}1 \cdot 0{,}9 = 0{,}18$. Si una pregunta lo divide en un nodo de 20 accidentes con 6 graves y otro de 80 con 4, las impurezas son $0{,}42$ y $0{,}095$, y su media ponderada, $0{,}2 \cdot 0{,}42 + 0{,}8 \cdot 0{,}095 = 0{,}16$, es menor que $0{,}18$: la pregunta ayuda.
+
+**Interpretación.** Sin límites, un árbol crece hasta tener hojas puras y memoriza el entrenamiento. Dos hiperparámetros lo controlan:
+
+- **`max_depth`**, la profundidad máxima: cuántas preguntas encadenadas puede hacer.
+- **`min_samples_leaf`**, el tamaño mínimo de hoja: una hoja con muy pocos casos da proporciones o medias muy inestables.
+
+Un árbol **no necesita escalar** las variables, porque solo compara cada variable con un umbral. Es fácil de leer cuando es pequeño, pero inestable: un cambio pequeño en los datos puede cambiar la primera pregunta y todo lo que cuelga de ella. Sus predicciones son escalones, y fuera del rango de entrenamiento se quedan constantes: un árbol no extrapola.
+
+## La escala de las variables
+
+| Modelo | ¿Necesita escalar? | Por qué |
+|---|---|---|
+| KNN | Sí | La distancia suma diferencias en las unidades de cada variable |
+| SVM con núcleo RBF | Sí | El núcleo y el margen se basan en distancias |
+| Árbol de decisión | No | Cada corte compara una sola variable con un umbral |
+| Regresión lineal | No para predecir; sí para comparar coeficientes o regularizar | Los coeficientes absorben las unidades |
+
+El escalado, como la imputación y la codificación, **aprende** de los datos (medias y desviaciones típicas), así que va dentro del `Pipeline` y se ajusta solo con la parte de entrenamiento de cada partición.
+
+## Elegir hiperparámetros con el entrenamiento
+
+**Búsqueda en rejilla.** Se define una lista pequeña de valores para cada hiperparámetro y se prueban todas las combinaciones. Cada combinación se evalúa con **validación cruzada** sobre el conjunto de entrenamiento: con $K$ particiones, se ajusta $K$ veces con $K-1$ de ellas y se mide en la restante. En `scikit-learn`, `GridSearchCV` lo hace con un `Pipeline` completo, de modo que el preprocesamiento también se ajusta dentro de cada partición.
+
+**Mismas particiones para todos.** Para comparar modelos distintos, todos deben evaluarse sobre las mismas particiones: así las diferencias no se deben a que a uno le tocaran particiones más fáciles.
+
+**El conjunto de prueba se usa al final, una vez.** Se elige el modelo y sus hiperparámetros con la validación cruzada y solo entonces se evalúa el elegido en la prueba. Si se mira la prueba para elegir, la prueba deja de estimar el rendimiento en datos nuevos.
+
+**El mejor valor de la rejilla es optimista.** Al quedarnos con la combinación que mejor puntúa en validación, una parte de su ventaja puede ser suerte de esas particiones, y más cuanto más grande es la rejilla. Por eso conviene usar rejillas pequeñas, mirar la variabilidad entre particiones (la desviación típica) y no dar importancia a diferencias menores que esa variabilidad.
+
+## Métricas ligadas a la tarea y referencias sencillas
+
+**Una referencia sencilla.** Antes de valorar un modelo hay que saber qué se obtiene sin aprender nada. En clasificación, la referencia es predecir siempre la proporción de positivos del entrenamiento (`DummyClassifier`); en regresión, predecir siempre la media (`DummyRegressor`). Un modelo solo aporta lo que mejora a esa referencia.
+
+**La exactitud engaña con clases desequilibradas.** En los accidentes sintéticos del Módulo 2, solo un 7 % son graves. Un modelo que diga siempre «no grave» acierta el 93 % de las veces y no detecta ningún grave: su exactitud es alta y su **sensibilidad** (la proporción de positivos detectados), cero. Como vimos en el Módulo 1, la sensibilidad y la **precisión** (la proporción de alarmas que son positivos reales) describen mejor lo que importa.
+
+**Una métrica que no dependa del umbral.** Para comparar modelos en validación usamos la **precisión media** (AP): resume la curva de precisión frente a sensibilidad para todos los umbrales y se centra en la clase positiva. Su valor de referencia es la **prevalencia**: un modelo que puntúa al azar tiene una AP igual a la proporción de positivos. El área bajo la curva ROC también es independiente del umbral, pero con pocos positivos puede ser alta aunque las alarmas sean casi todas falsas.
+
+**El umbral, también con el entrenamiento.** Si la tarea exige, por ejemplo, detectar al menos el 70 % de los casos graves, el umbral se elige con las puntuaciones de validación cruzada del entrenamiento y después se aplica, sin tocarlo, a la prueba.
+
+## Evaluar una regresión
+
+**Error absoluto medio.** Es la distancia media entre la predicción y el valor real, en las unidades de la respuesta:
+
+$$
+\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} \lvert y_i - \hat y_i \rvert .
+$$
+
+Un MAE de 0,8 significa que, de media, la predicción se desvía 0,8 unidades. Se interpreta comparándolo con el de la referencia (predecir la media).
+
+**Residuos.** Como en la Parte 1, el residuo es $e_i = y_i - \hat y_i$. Un gráfico de residuos frente a la variable explicativa o a la predicción no debería mostrar ningún patrón; si muestra una onda o una curva, el modelo no ha captado parte de la relación.
+
+**$R^2$ en la prueba.** En la Parte 1 definimos
+
+$$
+R^2 = 1 - \frac{\sum_i (y_i - \hat y_i)^2}{\sum_i (y_i - \bar y)^2} .
+$$
+
+En entrenamiento, con una regresión lineal por mínimos cuadrados, $R^2$ está entre 0 y 1. Pero **en la prueba**, $\bar y$ es la media de la prueba y las predicciones vienen de un modelo ajustado con otros datos, así que nada impide que el numerador supere al denominador. Un **$R^2$ de prueba negativo** significa que el modelo predice peor que la constante «media de la prueba», una referencia que ni siquiera podríamos usar sin conocer las respuestas. Incluso predecir la media del **entrenamiento** suele dar un $R^2$ de prueba ligeramente negativo, porque esa media no coincide exactamente con la de la prueba.
+
+::: {.callout-tip}
+## Ideas clave
+
+- Clasificación predice categorías a partir de puntuaciones y un umbral; regresión predice números. Cada una tiene sus métricas.
+- KNN copia la respuesta de los $k$ casos más parecidos; $k$ controla el equilibrio entre detalle y suavidad.
+- La SVM busca la frontera de margen más ancho; $C$ y $\gamma$ controlan su flexibilidad.
+- Un árbol hace preguntas sucesivas; la profundidad y el tamaño mínimo de hoja limitan el sobreajuste. No necesita escalar ni puede extrapolar.
+- KNN y SVM exigen escalar las variables, dentro del `Pipeline`.
+- Los hiperparámetros se eligen con rejilla y validación cruzada sobre el entrenamiento, con las mismas particiones para todos los modelos; la prueba se usa una sola vez al final.
+- Con clases desequilibradas, la exactitud engaña: compara con una referencia sencilla y usa una métrica centrada en la clase positiva, como la AP, cuya referencia es la prevalencia.
+- En regresión, el MAE se lee en las unidades de la respuesta; los residuos muestran lo que el modelo no capta; un $R^2$ de prueba negativo indica un modelo peor que predecir la media de la prueba.
+:::
+
+## Autoevaluación
+
+:::: {.eb-cuestionario}
+
+::: {.eb-cuestionario-ayuda}
+Intenta responder cada pregunta antes de desplegar la respuesta.
+:::
+
+::: {.eb-pregunta data-correcta="c"}
+**1.** En unos datos con un 7 % de casos positivos, un clasificador obtiene una exactitud del 93 % en la prueba. ¿Qué puedes concluir?
+
+a. Que es un buen modelo, porque acierta en más del 90 % de los casos.
+b. Que tiene una sensibilidad del 93 %.
+c. Poco: predecir siempre la clase negativa ya da un 93 % de exactitud, con sensibilidad cero; hay que compararlo con esa referencia y mirar la sensibilidad y la precisión.
+d. Que está sobreajustado.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: c.]{.eb-clave} Con clases desequilibradas, la exactitud está dominada por la clase mayoritaria. La referencia que siempre dice «negativo» obtiene la misma exactitud sin detectar un solo positivo. Las métricas centradas en la clase positiva, como la sensibilidad, la precisión o la AP, muestran si el modelo aporta algo.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="a"}
+**2.** Ajustas KNN con la edad del conductor (en años) y el número de vehículos (de 1 a 3) sin estandarizar. ¿Qué ocurre?
+
+a. Los vecinos se eligen casi solo por la edad, porque sus diferencias dominan la distancia.
+b. Nada: KNN es invariante a la escala.
+c. Los vecinos se eligen casi solo por el número de vehículos, porque es discreto.
+d. KNN no se puede ajustar con variables en unidades distintas.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: a.]{.eb-clave} La distancia euclídea suma diferencias al cuadrado en las unidades de cada variable: 10 años de diferencia pesan 100, y un vehículo de diferencia, 1. Estandarizando dentro del `Pipeline`, cada variable contribuye en una escala comparable. Un árbol, en cambio, no se vería afectado.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="d"}
+**3.** Un modelo de regresión obtiene $R^2 = -0{,}3$ en la prueba. ¿Qué significa?
+
+a. Que hay un error de cálculo, porque $R^2$ está entre 0 y 1.
+b. Que la relación entre las variables es negativa.
+c. Que el modelo explica el 30 % de la varianza en sentido contrario.
+d. Que sus predicciones tienen un error cuadrático mayor que el de predecir siempre la media de la prueba.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: d.]{.eb-clave} En la prueba, $R^2 = 1 - SS_{\text{res}}/SS_{\text{tot}}$ compara el error del modelo con el de la constante «media de la prueba». Si el modelo se equivoca más, el cociente supera 1 y $R^2$ es negativo. Solo en entrenamiento, con mínimos cuadrados, está garantizado que no baje de 0.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**4.** Un árbol sin límite de profundidad obtiene un $R^2$ de 1 en entrenamiento y de 0,58 en la prueba; uno con profundidad 4 obtiene 0,86 y 0,72. ¿Qué explica la diferencia?
+
+a. El árbol profundo es mejor, porque ajusta perfectamente el entrenamiento.
+b. El árbol profundo memoriza el ruido del entrenamiento (sobreajuste); limitar la profundidad o el tamaño mínimo de hoja, elegidos con validación cruzada, lo evita.
+c. El árbol de profundidad 4 está mal ajustado, porque no llega a $R^2 = 1$.
+d. Los árboles no sirven para regresión.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} Sin límites, cada hoja acaba con muy pocos casos y reproduce exactamente sus respuestas, incluido el ruido, así que el ajuste en entrenamiento es perfecto y la generalización empeora. Un árbol menos profundo comete algunos errores en entrenamiento, pero capta la tendencia. La profundidad se elige con validación cruzada en el entrenamiento, no mirando la prueba.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="c"}
+**5.** Con la validación cruzada eliges una SVM. Al evaluar en la prueba, ves que el árbol, que quedó segundo, habría obtenido una AP algo mayor. ¿Qué haces?
+
+a. Cambiar al árbol, porque es mejor en la prueba.
+b. Repetir la búsqueda en rejilla hasta que la SVM gane también en la prueba.
+c. Mantener la SVM e informar de su resultado en la prueba: elegir con la prueba haría que su estimación dejara de ser honesta.
+d. Promediar los resultados de validación y de prueba para decidir.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: c.]{.eb-clave} La prueba estima cómo se comportará el procedimiento elegido en datos nuevos. Si se usa para elegir, se convierte en otra validación y su estimación se vuelve optimista. Además, con pocos casos positivos, una diferencia pequeña en la prueba puede deberse al azar. Lo correcto es decidir con la validación cruzada e informar de la prueba tal como sale.
+:::
+:::
+
+::::
+
+## Cierre
+
+Ya sabes cómo predicen KNN, las SVM y los árboles, qué controla cada hiperparámetro y cómo elegirlos con validación cruzada sin tocar la prueba, comparando siempre con una referencia sencilla. En la [práctica](practica.ipynb) comparamos los tres modelos y la referencia en el conjunto sintético de accidentes del Módulo 2, evaluamos el elegido una sola vez en la prueba y ajustamos una regresión lineal y un árbol de regresión a una relación no lineal.
+
+Los árboles son inestables y una SVM o un KNN bien ajustados pueden quedarse cortos. En el [siguiente módulo](../06_combinacion_modelos/teoria.qmd) veremos cómo **combinar modelos**: promediar muchos árboles (*bagging* y bosques aleatorios), encadenar modelos que corrigen los errores de los anteriores (*boosting*) o apilar modelos distintos, y cómo ajustar el umbral de decisión de la combinación resultante.

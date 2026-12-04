@@ -13,3 +13,11 @@
 # Archivos de GIS o grandes datasets
 *.tif filter=lfs diff=lfs merge=lfs -text
 *.shp filter=lfs diff=lfs merge=lfs -text
+
+# Datos del curso (Modulo 2): archivos Git normales, sin LFS ni conversion de
+# finales de linea, para que el CSV derivado se compare byte a byte.
+notebooks/02_preparacion_datos/data/*.csv !filter !diff !merge -text
+
+# Recursos del libro (assets/): HTML de texto normal, sin LFS, para que el CI
+# (que no descarga objetos LFS) lea el script y no un puntero.
+assets/*.html !filter !diff !merge

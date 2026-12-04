@@ -1,0 +1,98 @@
+name: Validar render (Pull Request)
+
+# Basado en .github/workflows/ci-check.yml de la Parte 1 (Curso de Estadística
+# Básica, commit 2ccde83): misma secuencia (checkout, Quarto, Python 3.12,
+# instalación, pytest, ejecución de las prácticas y render) y mismo nombre de
+# job (render-check). Diferencias:
+#   - el checkout no descarga los objetos LFS del material original (Bloque *);
+#   - las prácticas se ejecutan desde su carpeta y el paso admite que aún no
+#     haya ninguna;
+#   - el CSV derivado del Módulo 2 se regenera en un directorio temporal a
+#     partir de sus entradas versionadas y se compara con el versionado;
+#   - tras el render se comprueba que el sitio no incluye material de Bloque *
+#     (criterio compartido con deploy.yml en .github/scripts/comprobar_sitio.py).
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  render-check:
+    runs-on: ubuntu-latest
+    steps:
+      # Sin LFS: lfs: false evita la descarga explícita y GIT_LFS_SKIP_SMUDGE
+      # impide que el filtro de git-lfs del runner la haga al extraer archivos.
+      # Los archivos LFS de Bloque * quedan como punteros: el curso no los usa.
+      - name: Checkout repositorio (sin objetos LFS)
+        uses: actions/checkout@v4
+        with:
+          lfs: false
+        env:
+          GIT_LFS_SKIP_SMUDGE: "1"
+
+      # Sin versión fijada: instala la última estable de Quarto, como la Parte 1.
+      - name: Configurar Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Tests de ml_toolkit
+        run: python -m pytest
+
+      # Regenera accidentes_preparados.csv (Módulo 2) en $RUNNER_TEMP con
+      # ml_toolkit.preparation a partir de las cuatro tablas de entrada
+      # versionadas, y lo compara con el archivo versionado: mismas columnas,
+      # filas y expedientes, y contenido idéntico byte a byte (sin tolerancia:
+      # los reales se copian de la entrada, no se calculan). Nunca sobrescribe
+      # el archivo versionado; ante cualquier diferencia termina con código 1.
+      - name: Comprobar que el CSV derivado del Módulo 2 coincide con el regenerado
+        run: >-
+          python notebooks/02_preparacion_datos/data/regenerar_preparados.py
+          --comprobar --temporal "$RUNNER_TEMP/derivados"
+
+      # Ejecuta cada práctica (notebooks/*/practica*.ipynb) de principio a fin
+      # desde su propia carpeta, como en local y en Colab. Las copias ejecutadas
+      # se escriben fuera del repositorio, así que las salidas guardadas no
+      # cambian. Si una celda falla, el paso falla. Los cuadernos de Bloque *
+      # no coinciden con el patrón y no se ejecutan.
+      - name: Ejecutar los notebooks de prácticas
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          practicas=(notebooks/*/practica*.ipynb)
+          if [ "${#practicas[@]}" -eq 0 ]; then
+            echo "No hay prácticas que ejecutar (ningún archivo coincide con notebooks/*/practica*.ipynb)."
+            exit 0
+          fi
+          salida="$RUNNER_TEMP/notebooks-ejecutados"
+          for nb in "${practicas[@]}"; do
+            carpeta="$(dirname "$nb")"
+            echo "::group::Ejecutando $nb"
+            mkdir -p "$salida/$carpeta"
+            ( cd "$carpeta" && python -m jupyter nbconvert --to notebook --execute \
+                --ExecutePreprocessor.timeout=600 \
+                --ExecutePreprocessor.kernel_name=python3 \
+                --output-dir "$salida/$carpeta" \
+                "$(basename "$nb")" )
+            echo "::endgroup::"
+          done
+          echo "Prácticas ejecutadas sin errores: ${#practicas[@]}"
+
+      - name: Renderizar el sitio (solo validación, sin publicar)
+        run: quarto render
+
+      # El sitio solo debe contener las páginas declaradas en _quarto.yml y los
+      # recursos de Quarto. El criterio está en .github/scripts/comprobar_sitio.py,
+      # el mismo que aplica deploy.yml antes de publicar.
+      - name: Comprobar que el sitio no incluye material de Bloque *
+        run: python .github/scripts/comprobar_sitio.py
