@@ -1,0 +1,263 @@
+---
+title: "Preparación de Datos"
+---
+
+::: {.callout-note appearance="simple"}
+## Objetivos del módulo
+
+- Identificar la unidad de observación de cada tabla y la cardinalidad de las uniones entre ellas.
+- Validar claves, eliminar duplicados exactos y detectar registros en conflicto.
+- Decidir cómo tratar los valores ausentes sin introducir fugas de información.
+- Codificar variables categóricas y escalar variables numéricas dentro de un *pipeline*.
+- Distinguir las transformaciones deterministas, que pueden guardarse en un conjunto reutilizable, de las que aprenden parámetros de los datos.
+- Tratar clases desequilibradas con pesos o con sobremuestreo (SMOTE, SMOTENC, ADASYN) aplicado solo al entrenamiento.
+:::
+
+## Introducción
+
+En el [Módulo 1](../01_fundamentos_aprendizaje/teoria.qmd) separamos los datos en entrenamiento y prueba, elegimos un modelo con validación cruzada y vimos que una sola decisión tomada con el conjunto de prueba basta para que la evaluación sea optimista. Aquí nos ocupamos de la fase de CRISP-DM que suele llevar más tiempo: pasar de las tablas tal como llegan a una matriz con una fila por caso y una columna por variable, lista para un modelo.
+
+En la Parte 1 ya preparaste un conjunto de datos en la [práctica de preprocesamiento](https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/01_estadistica_descriptiva/practica_preprocesamiento.html): eliminaste duplicados, unificaste categorías e imputaste valores ausentes. Ahora añadimos dos preocupaciones nuevas. La primera: los datos llegan repartidos en **varias tablas** que hay que unir sin perder ni multiplicar filas. La segunda: cuando el objetivo es predecir, cada transformación que **aprende algo de los datos** (una mediana, una media, una lista de categorías, unos vecinos) debe calcularse solo con el entrenamiento.
+
+Usaremos como ejemplo un caso de accidentes de tráfico con cuatro tablas: accidentes, personas implicadas, vehículos implicados y meteorología diaria. Los datos de la práctica son **sintéticos**: imitan la estructura de los datos abiertos de accidentes de Barcelona, pero sus valores son inventados. El mapa resume el recorrido.
+
+```{mermaid}
+flowchart TD
+    E[Tablas de entrada] --> V[Validar claves<br/>y vocabularios]
+    V --> D[Quitar duplicados exactos<br/>y normalizar categorías]
+    D --> A[Agregar las tablas 1:N]
+    A --> U[Unir con cardinalidad<br/>comprobada]
+    U --> C[(Conjunto preparado reutilizable:<br/>solo pasos deterministas)]
+    C --> S[Separar entrenamiento<br/>y prueba]
+    S --> P[Pipeline aprendido solo con<br/>entrenamiento: imputar, codificar,<br/>escalar y remuestrear]
+    P --> M[Modelo]
+```
+
+## La unidad de observación
+
+**Intuición.** Antes de unir tablas hay que saber qué representa cada fila. Si queremos predecir si un accidente será grave, cada fila de la matriz final debe ser **un accidente**, no una persona ni un vehículo.
+
+**Definición.** La **unidad de observación** de una tabla es la entidad que describe cada fila. Su **clave** es la columna, o combinación de columnas, que identifica cada fila sin repetirse.
+
+| Tabla | Unidad de observación | Clave |
+|---|---|---|
+| Accidentes | un accidente | `expediente` |
+| Personas | una persona implicada en un accidente | `expediente`, `persona` |
+| Vehículos | un vehículo implicado en un accidente | `expediente`, `vehiculo` |
+| Meteorología | un día | `fecha` |
+
+**Interpretación.** La unidad de observación del modelo es la del problema: un accidente. Las tablas de personas y de vehículos tienen una unidad más fina y habrá que **resumirlas** por accidente antes de unirlas; la meteorología tiene una unidad más gruesa (un día para muchos accidentes) y se puede unir directamente.
+
+## Claves y cardinalidad de las uniones
+
+**Intuición.** Una unión que parece inocente puede multiplicar filas. Si un accidente tiene 3 personas y 2 vehículos y unimos las tres tablas directamente, ese accidente aparece $3 \times 2 = 6$ veces: contar vehículos o calcular la proporción de accidentes graves sobre esa tabla daría resultados falsos.
+
+**Definición.** La **cardinalidad** de una unión describe cuántas filas de cada tabla pueden corresponder a una de la otra:
+
+| Cardinalidad | Ejemplo | Efecto en las filas |
+|---|---|---|
+| 1:1 | accidente ↔ su resumen de vehículos | se conservan |
+| 1:N | accidente → sus personas | cada accidente se repite tantas veces como personas |
+| N:1 | accidentes → meteorología del día | se conservan (cada accidente recibe su día) |
+| N:M | personas ↔ vehículos a través del accidente | producto: $n_{\text{personas}} \times n_{\text{vehículos}}$ filas por accidente |
+
+**Ejemplo.** Para obtener una fila por accidente resumimos primero cada tabla 1:N (número de personas, si hay algún peatón, número de vehículos, si hay alguna moto…), de modo que cada resumen tenga una fila por expediente. Después unimos con cardinalidad 1:1 con esos resúmenes y N:1 con la meteorología. En pandas, el argumento `validate` de `merge` (`"one_to_one"`, `"many_to_one"`) lanza un error si la cardinalidad real no es la esperada.
+
+**Interpretación.** Comprueba siempre el número de filas antes y después de cada unión. Una unión por la izquierda (*left join*) conserva todos los accidentes aunque falte su día de meteorología: esos accidentes tendrán valores ausentes, que es mejor que perderlos sin darse cuenta. También conviene buscar **huérfanos**: personas o vehículos cuyo expediente no existe en la tabla de accidentes.
+
+## Duplicados
+
+**Intuición.** Una misma fila puede aparecer dos veces por un error al exportar o al concatenar archivos. Otra cosa muy distinta es que dos filas compartan la clave y difieran en algún valor.
+
+**Definición.** Un **duplicado exacto** coincide en todas sus columnas; una **clave repetida** coincide en la clave pero no necesariamente en el resto.
+
+- Los duplicados exactos se pueden eliminar sin elegir nada: todas las copias son iguales.
+- Las claves repetidas con valores distintos son **registros en conflicto**. No hay una regla automática correcta (¿la primera?, ¿la más reciente?, ¿la más completa?): hay que investigar su origen. Un procedimiento reproducible debe detectarlas y detenerse, no elegir una al azar.
+
+**Interpretación.** Si el resultado depende del orden en que llegan las filas («quédate con la primera»), dos ejecuciones con los mismos datos desordenados pueden dar conjuntos distintos. Ordenar por la clave y no resolver conflictos de forma silenciosa hace que la preparación sea **reproducible**.
+
+## Valores ausentes
+
+**Intuición.** Un valor ausente no siempre es un descuido aleatorio: que falte la hora de un accidente puede ser más frecuente en ciertos tipos de accidente. Como viste en el [Módulo 1 de la Parte 1](https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/01_estadistica_descriptiva/teoria.html), el mecanismo que produce las ausencias importa: si faltan completamente al azar (MCAR), al azar condicionado a otras variables observadas (MAR) o por motivos relacionados con el propio valor (MNAR).
+
+**Definición.** Las opciones principales son:
+
+- **Eliminar** filas o columnas: sencillo, pero reduce la muestra y puede sesgarla si las ausencias no son MCAR.
+- **Imputar** con un valor calculado: la mediana o la moda del entrenamiento, o un valor estimado a partir de otras variables (por ejemplo, con los vecinos más próximos).
+- **Añadir un indicador** de ausencia (una columna 0/1), para que el modelo pueda aprender si el hecho de que falte el dato es informativo.
+
+**Interpretación.** La imputación **aprende un parámetro** (la mediana, la moda, los vecinos) y por tanto pertenece al *pipeline*: se calcula con el entrenamiento y se aplica igual a validación y prueba. Imputar con la mediana de todos los datos antes de separar filtra información de la prueba. Recuerda además lo visto en la Parte 1: la imputación simple reduce la variabilidad y puede distorsionar las relaciones entre variables.
+
+## Codificación de variables categóricas
+
+**Intuición.** La mayoría de los modelos trabajan con números. Una variable como el distrito no se puede escribir como 1, 2, 3… sin inventar un orden y unas distancias que no existen.
+
+**Definición.**
+
+- **Codificación *one-hot***: una columna 0/1 por categoría. Es la opción por defecto para variables nominales. Con $k$ categorías añade $k$ columnas (o $k-1$ si se elimina una de referencia, como en la regresión con variables ficticias).
+- **Codificación ordinal**: un entero por categoría, solo cuando las categorías tienen un orden natural (por ejemplo, «ileso < herido leve < herido grave < fallecido»).
+
+El codificador **aprende la lista de categorías** del entrenamiento. Si en la prueba aparece una categoría nueva, debe decidirse qué hacer: `OneHotEncoder(handle_unknown="ignore")` la codifica como una fila de ceros.
+
+**Interpretación.** Las categorías con muchas modalidades generan muchas columnas casi vacías. Esta es una de las razones por las que, en el siguiente módulo, querremos **reducir la dimensión** de los datos.
+
+## Escalado de variables numéricas
+
+**Intuición.** En el Módulo 1, el clasificador de vecinos medía distancias. Si una variable se mide en milímetros de lluvia (de 0 a 40) y otra en número de vehículos (de 1 a 3), la primera domina la distancia solo por su escala.
+
+**Definición.** La **estandarización** transforma cada variable en $z = (x - \bar x_{\text{train}})/s_{\text{train}}$: es la tipificación que viste en el Módulo 3 de la Parte 1, con la media y la desviación típica **del entrenamiento**. El **escalado mín-máx** lleva cada variable al intervalo $[0, 1]$ con el mínimo y el máximo del entrenamiento.
+
+**Interpretación.** El escalado importa en los modelos basados en distancias (vecinos, SVM, agrupamiento), en los modelos regularizados y en la reducción de dimensionalidad con PCA; los árboles de decisión, en cambio, no le son sensibles. Como aprende parámetros, va dentro del *pipeline*.
+
+## Qué se guarda en el conjunto preparado y qué va en el *pipeline*
+
+La distinción clave del módulo es esta:
+
+| Transformación | ¿Aprende de los datos? | Dónde va |
+|---|---|---|
+| Validar claves y vocabularios | No | Conjunto preparado |
+| Quitar duplicados exactos | No | Conjunto preparado |
+| Normalizar categorías mal escritas a una lista fija | No | Conjunto preparado |
+| Agregar tablas 1:N y unir por clave | No | Conjunto preparado |
+| Derivar el mes o el día de la semana de una fecha | No | Conjunto preparado |
+| Imputar con la mediana o la moda | Sí | *Pipeline* (solo entrenamiento) |
+| Codificar con la lista de categorías observadas | Sí | *Pipeline* |
+| Estandarizar o escalar | Sí | *Pipeline* |
+| Sobremuestrear o submuestrear | Sí | *Pipeline* de entrenamiento |
+
+Las transformaciones **deterministas** dan el mismo resultado para cada fila con independencia de qué otras filas haya: pueden calcularse una vez y guardarse en un archivo reutilizable, que además puede regenerarse y comprobarse. Las transformaciones **aprendidas** dependen del conjunto con el que se ajustan y deben ajustarse dentro de cada partición de entrenamiento. Por eso el archivo preparado conserva los valores ausentes y las categorías como texto.
+
+### Fuga de información por la variable objetivo
+
+Hay otra forma de fuga que no depende de cómo se separan los datos: incluir variables que **contienen el desenlace**. Si el objetivo es «hubo algún herido grave o fallecido», el número de heridos graves no es una variable explicativa sino el propio objetivo con otro nombre. Toda variable que no estaría disponible en el momento de hacer la predicción debe quedar fuera.
+
+## Clases desequilibradas
+
+**Intuición.** Cuando la clase positiva es rara, un modelo puede alcanzar una exactitud alta sin detectarla, como el clasificador que declaraba sano a todo el mundo en el Módulo 1. Además, muchos algoritmos optimizan un error global en el que la clase minoritaria pesa poco.
+
+**Definición.** Hay tres familias de soluciones:
+
+- **Pesos de clase**: dar más peso a los errores de la clase minoritaria al ajustar el modelo (`class_weight="balanced"` en scikit-learn). No crea ni elimina filas.
+- **Submuestreo** de la clase mayoritaria: descarta información.
+- **Sobremuestreo** de la clase minoritaria: duplicar casos al azar o crear casos sintéticos.
+
+**SMOTE** (*Synthetic Minority Over-sampling Technique*) crea cada caso sintético en el segmento que une un caso minoritario $x_i$ con uno de sus $k$ vecinos minoritarios $x_{nn}$:
+
+$$
+x_{\text{nuevo}} = x_i + \lambda\,(x_{nn} - x_i), \qquad \lambda \sim U(0, 1).
+$$
+
+Por ejemplo, con $x_i = (2, 4)$, $x_{nn} = (4, 8)$ y $\lambda = 0{,}25$ se obtiene $(2{,}5;\ 5)$. **ADASYN** sigue la misma idea, pero genera más casos alrededor de los minoritarios difíciles, rodeados de casos mayoritarios.
+
+**Variables categóricas.** Interpolar una variable codificada con *one-hot* produce valores como 0,25, que no corresponden a ninguna categoría. **SMOTENC** interpola solo las variables numéricas y asigna a las categóricas la categoría más frecuente entre los vecinos. Esa votación tiene un coste: una categoría poco frecuente entre los casos minoritarios (por ejemplo, «hay un peatón» si solo aparece en uno de cada cinco) pierde casi todas las votaciones y apenas aparece en los casos sintéticos, que dejan de parecerse a los reales. SMOTE y ADASYN están pensados para variables numéricas.
+
+**Interpretación.** Tres reglas evitan resultados engañosos:
+
+1. **Remuestrea solo el entrenamiento.** Los casos sintéticos no son observaciones reales: evaluar sobre ellos infla las métricas. La validación y la prueba conservan la proporción real de clases.
+2. **Con validación cruzada, remuestrea dentro de cada partición.** Si se sobremuestrea antes de dividir en particiones, los casos sintéticos de una partición de validación se han generado a partir de casos de entrenamiento (y al revés), y la estimación es optimista. El `Pipeline` de `imbalanced-learn` aplica el remuestreo solo al ajustar, nunca al predecir.
+3. **Comprueba los recuentos antes de remuestrear.** SMOTE necesita al menos $k+1$ casos minoritarios en cada partición de entrenamiento; con muy pocos casos, los sintéticos se parecen demasiado entre sí.
+
+Ninguna de estas técnicas añade información: cambian cómo el modelo reparte sus errores entre las clases, y su efecto se parece al de mover el umbral de decisión. Compáralas con validación cruzada usando métricas de la clase positiva (sensibilidad, precisión, área bajo la curva precisión-sensibilidad), no con la exactitud.
+
+::: {.callout-tip}
+## Ideas clave
+
+- Define primero la unidad de observación del problema y la clave de cada tabla.
+- Resume las tablas 1:N antes de unirlas y comprueba la cardinalidad y el número de filas en cada unión.
+- Elimina los duplicados exactos; trata las claves repetidas con valores distintos como conflictos que hay que investigar, no resolver al azar.
+- Guarda en un conjunto reutilizable solo transformaciones deterministas; imputación, codificación, escalado y remuestreo aprenden parámetros y van en el *pipeline*.
+- Excluye las variables que contienen el desenlace que quieres predecir.
+- Con clases desequilibradas, compara pesos de clase y sobremuestreo con métricas de la clase positiva; remuestrea solo el entrenamiento, dentro de cada partición.
+- Con variables categóricas, SMOTE interpola valores sin sentido: usa SMOTENC o pesos de clase.
+:::
+
+## Autoevaluación
+
+:::: {.eb-cuestionario}
+
+::: {.eb-cuestionario-ayuda}
+Intenta responder cada pregunta antes de desplegar la respuesta.
+:::
+
+::: {.eb-pregunta data-correcta="c"}
+**1.** Un accidente tiene 4 personas y 3 vehículos. Unes directamente la tabla de accidentes con la de personas y el resultado con la de vehículos, todas por `expediente`. ¿Cuántas filas tendrá ese accidente?
+
+a. 1, porque la clave es el expediente.
+b. 7, la suma de personas y vehículos.
+c. 12, el producto de personas y vehículos.
+d. 4, porque se conserva la tabla más grande.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: c.]{.eb-clave} Cada una de las 4 filas de personas se combina con cada una de las 3 de vehículos: $4 \times 3 = 12$ filas. Es una relación N:M a través del accidente. Para obtener una fila por accidente hay que agregar cada tabla por expediente antes de unirlas.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**2.** Dos filas de la tabla de accidentes tienen el mismo expediente, pero una indica la hora 8 y la otra la hora 18. ¿Qué hace un procedimiento de preparación reproducible?
+
+a. Quedarse con la primera fila, porque ambas tienen el mismo expediente.
+b. Detenerse e informar del conflicto, porque no son duplicados exactos y no hay una regla segura para elegir.
+c. Calcular la media de las horas (13).
+d. Eliminar las dos filas sin avisar.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} Solo los duplicados exactos pueden eliminarse sin decidir nada. Si dos filas con la misma clave difieren, elegir la primera hace que el resultado dependa del orden de las filas, y promediar inventa un valor. Lo correcto es detectar el conflicto e investigar su origen.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="a"}
+**3.** ¿Cuál de estas transformaciones puede guardarse en un conjunto preparado reutilizable, antes de separar entrenamiento y prueba?
+
+a. Unificar «EIXAMPLE» y «eixample » en «Eixample» comparando con la lista oficial de distritos.
+b. Imputar la hora ausente con la mediana de todas las horas.
+c. Estandarizar la precipitación con su media y su desviación típica.
+d. Aplicar SMOTE para igualar las clases.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: a.]{.eb-clave} Normalizar una categoría contra una lista fija es determinista: el resultado de cada fila no depende del resto de los datos. La mediana, la media, la desviación típica y los vecinos de SMOTE se aprenden de los datos y deben ajustarse solo con el entrenamiento, dentro del *pipeline*.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="d"}
+**4.** Aplicas SMOTE a todo el conjunto de entrenamiento y después haces validación cruzada sobre el resultado. La sensibilidad estimada es mucho mayor que con SMOTE dentro de un `Pipeline`. ¿Por qué?
+
+a. Porque SMOTE mejora el modelo en cualquier caso.
+b. Porque la validación cruzada no funciona con clases desequilibradas.
+c. Porque el `Pipeline` desactiva SMOTE.
+d. Porque los casos sintéticos de las particiones de validación se han generado a partir de casos minoritarios que están en las de entrenamiento, y son fáciles de acertar.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: d.]{.eb-clave} Un caso sintético está en el segmento entre dos casos reales. Si uno de ellos está en entrenamiento y el sintético en validación, el modelo «ha visto» casi la respuesta: es una fuga de información. Dentro de un `Pipeline` de `imbalanced-learn`, el remuestreo se hace solo con la parte de entrenamiento de cada partición, y la validación conserva casos reales.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**5.** Quieres predecir si un accidente tendrá algún herido grave o fallecido. ¿Cuál de estas variables debes excluir del modelo?
+
+a. El número de vehículos implicados.
+b. El número de heridos graves del accidente.
+c. Si llovía ese día.
+d. El distrito.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} El número de heridos graves define el propio objetivo: un modelo que lo use acertará casi siempre durante la evaluación y no servirá para predecir, porque ese dato no se conoce hasta después. Es una fuga de información por la variable objetivo.
+:::
+:::
+
+::::
+
+## Cierre
+
+Ya sabes convertir varias tablas en un conjunto con una fila por caso, comprobando claves y cardinalidades, y separar lo que puede prepararse una vez de lo que debe aprenderse en cada entrenamiento. En la [práctica](practica.ipynb) integramos las cuatro tablas sintéticas de accidentes, construimos el conjunto preparado y comparamos, con validación cruzada, un modelo sin tratamiento del desequilibrio, uno con pesos de clase y uno con SMOTENC, incluido el error de remuestrear antes de validar.
+
+El conjunto preparado tiene ya 17 columnas, y al codificar el distrito y el día de la semana pasan a ser más de 30. En el [siguiente módulo](../03_reduccion_dimensionalidad/teoria.qmd) veremos cómo **reducir la dimensionalidad**: resumir muchas variables en unas pocas componentes con el análisis de componentes principales (PCA), que se apoya en la covarianza que estudiaste en la Parte 1, y visualizar datos de muchas dimensiones con técnicas como t-SNE y UMAP.

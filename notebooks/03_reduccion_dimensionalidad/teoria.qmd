@@ -1,0 +1,289 @@
+---
+title: "Reducción de Dimensionalidad"
+---
+
+::: {.callout-note appearance="simple"}
+## Objetivos del módulo
+
+- Explicar qué se gana y qué información se pierde al proyectar datos de muchas variables en pocas dimensiones.
+- Relacionar el análisis de componentes principales (PCA) con la varianza, la covarianza y la correlación.
+- Interpretar la varianza explicada y las cargas de las componentes, y elegir cuántas conservar según el objetivo.
+- Distinguir la varianza que explica una componente de su utilidad para predecir.
+- Describir cómo construyen un mapa t-SNE y UMAP y qué cambia al variar la perplejidad o el número de vecinos.
+- Leer un mapa no lineal sin sobreinterpretar sus ejes, tamaños, separaciones y distancias.
+- Separar una visualización exploratoria de un flujo predictivo, en el que imputación, escalado y proyección se ajustan solo con el entrenamiento.
+:::
+
+## Introducción
+
+En el [Módulo 2](../02_preparacion_datos/teoria.qmd) construimos un conjunto con una fila por accidente y 17 columnas, y vimos que la imputación y el escalado aprenden parámetros de los datos y deben ajustarse solo con el entrenamiento. Al codificar las variables categóricas, el número de columnas crece todavía más. Con tantas columnas no podemos dibujar los datos, muchas variables repiten información y algunos métodos que se basan en distancias empiezan a funcionar peor.
+
+**Reducir la dimensionalidad** es describir cada observación con menos números conservando lo que nos interesa de ella. Este módulo presenta dos familias de técnicas con propósitos distintos:
+
+- el **análisis de componentes principales** (PCA), lineal, que conserva la mayor varianza posible y se puede aplicar a observaciones nuevas;
+- **t-SNE** y **UMAP**, no lineales, que construyen un mapa en dos dimensiones donde los vecinos cercanos siguen cerca, útiles sobre todo para explorar.
+
+PCA se apoya en conceptos de la Parte 1: la [varianza](https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/01_estadistica_descriptiva/teoria.html#varianza-y-desviación-estándar), que mide cuánto se dispersa una variable, y la [covarianza y la correlación](https://juliouq.github.io/Curso-de-Estadistica-Basica/notebooks/05_regresion/teoria.html#covarianza-y-correlación), que miden cuánto varían juntas dos variables. El mapa resume el recorrido.
+
+```{mermaid}
+flowchart TD
+    D[(Conjunto preparado)] --> V[Elegir variables:<br/>sin identificadores<br/>ni variable objetivo]
+    V --> X{¿Para qué<br/>proyectar?}
+    X -->|Explorar| I[Imputar y escalar<br/>con toda la muestra]
+    I --> P[PCA: varianza<br/>explicada y cargas]
+    I --> N[t-SNE y UMAP:<br/>mapas de vecindades]
+    P --> M[Mapa en 2D:<br/>hipótesis que comprobar]
+    N --> M
+    X -->|Predecir| S[Separar entrenamiento<br/>y prueba]
+    S --> T[Pipeline ajustado solo<br/>con entrenamiento: imputar,<br/>escalar, PCA o UMAP]
+    T --> E[Modelo y evaluación<br/>con datos no vistos]
+```
+
+## Qué se gana y qué se pierde al proyectar
+
+**Intuición.** Una fotografía es una proyección de una escena en tres dimensiones sobre un plano. Desde un buen ángulo se reconocen las formas; desde otro, dos objetos alejados parecen superpuestos. Al reducir la dimensionalidad elegimos un «ángulo» y aceptamos perder parte de la información.
+
+**Definición.** Una **proyección** asigna a cada observación $\mathbf{x}_i \in \mathbb{R}^p$, descrita por $p$ variables, un punto $\mathbf{z}_i \in \mathbb{R}^q$ con $q < p$.
+
+| Qué se gana | Qué se pierde o se arriesga |
+|---|---|
+| Poder dibujar los datos en dos o tres dimensiones | La información de las direcciones descartadas |
+| Resumir variables redundantes (muy correlacionadas) en una sola | La lectura directa de cada variable original |
+| Menos columnas para los modelos y menos coste de cálculo | Parte de las distancias: dos puntos cercanos en el mapa pueden estar lejos en el espacio original |
+| Atenuar el ruido de las direcciones con poca variación | La garantía de conservar lo que sirve para predecir: una dirección con poca varianza puede ser la importante |
+
+**Interpretación.** No existe una proyección «correcta» en abstracto: cada técnica decide qué conservar. PCA conserva la varianza global; t-SNE y UMAP conservan las vecindades locales. Antes de proyectar hay que saber para qué: visualizar, comprimir o preparar las variables de un modelo.
+
+## Análisis de componentes principales (PCA)
+
+### Centrar y escalar
+
+**Intuición.** PCA busca las direcciones en las que los datos varían más. Si una variable se mide en años y otra en número de vehículos, la primera tiene una varianza mucho mayor solo por su unidad, y dominará cualquier dirección de «máxima varianza».
+
+**Definición.** PCA siempre **centra** cada variable (le resta su media), de modo que las componentes pasan por el centro de los datos. Además, si las variables tienen unidades o escalas distintas, conviene **estandarizarlas**: restar la media y dividir por la desviación típica, $\tilde x_{ij} = (x_{ij} - \bar x_j)/s_j$. Con datos centrados, PCA trabaja sobre la **matriz de covarianzas** $\mathbf{S}$; con datos estandarizados, sobre la **matriz de correlaciones** $\mathbf{R}$, porque la covarianza de dos variables estandarizadas es su correlación de Pearson.
+
+**Ejemplo.** En los accidentes, la edad mínima del conductor tiene una desviación típica de unos 12 años, y el número de vehículos, de 0,6. Sin estandarizar, la primera componente es casi exactamente la edad; estandarizando, cada variable empieza con varianza 1 y las componentes reflejan cómo se relacionan.
+
+**Interpretación.** Estandarizar no es obligatorio: si todas las variables comparten unidad y su varianza importa (por ejemplo, intensidades medidas con el mismo instrumento), se puede usar la matriz de covarianzas. Pero, con unidades distintas, el resultado sin estandarizar depende de la unidad elegida, igual que el coeficiente de variación de la Parte 1 dependía del origen de la escala. La media y la desviación típica se **aprenden** de los datos: en un flujo predictivo se calculan con el entrenamiento.
+
+### Direcciones principales y varianza explicada
+
+**Intuición.** La primera componente principal es la recta, por el centro de los datos, sobre la que los puntos proyectados quedan más dispersos. La segunda es la de mayor dispersión entre las direcciones perpendiculares a la primera, y así sucesivamente.
+
+**Definición.** Sea $\mathbf{S}$ la matriz de covarianzas de los datos centrados (o $\mathbf{R}$, si están estandarizados). La primera dirección principal es el vector unitario $\mathbf{v}_1$ que maximiza la varianza de las proyecciones:
+
+$$
+\mathbf{v}_1 = \arg\max_{\lVert \mathbf{v} \rVert = 1} \operatorname{Var}(\mathbf{v}^\top \tilde{\mathbf{x}}) = \arg\max_{\lVert \mathbf{v} \rVert = 1} \mathbf{v}^\top \mathbf{S}\, \mathbf{v}.
+$$
+
+La solución es el **autovector** de $\mathbf{S}$ con mayor **autovalor** $\lambda_1$, y la varianza de las proyecciones es precisamente $\lambda_1$. Las siguientes direcciones son los demás autovectores, ordenados de mayor a menor autovalor, y son perpendiculares entre sí. La **puntuación** de la observación $i$ en la componente $k$ es $z_{ik} = \mathbf{v}_k^\top \tilde{\mathbf{x}}_i$, y las puntuaciones de componentes distintas están incorreladas.
+
+La suma de los autovalores es la varianza total (con datos estandarizados, $\sum_k \lambda_k = p$). La **proporción de varianza explicada** por la componente $k$ y la acumulada por las $q$ primeras son
+
+$$
+\frac{\lambda_k}{\sum_{j=1}^{p} \lambda_j}
+\qquad\text{y}\qquad
+\frac{\sum_{k=1}^{q} \lambda_k}{\sum_{j=1}^{p} \lambda_j}.
+$$
+
+La varianza de los autovalores descartados, $\lambda_{q+1} + \dots + \lambda_p$, es la que se pierde: mide cuánto se alejan, en promedio, los datos de su reconstrucción a partir de las $q$ componentes conservadas.
+
+**Ejemplo.** Tomemos dos variables estandarizadas con correlación $r$. Su matriz de correlaciones y sus componentes son
+
+$$
+\mathbf{R} = \begin{pmatrix} 1 & r \\ r & 1 \end{pmatrix},
+\qquad
+\lambda_1 = 1 + r,\quad \mathbf{v}_1 = \tfrac{1}{\sqrt 2}(1,\ 1),
+\qquad
+\lambda_2 = 1 - r,\quad \mathbf{v}_2 = \tfrac{1}{\sqrt 2}(1,\ -1).
+$$
+
+En los accidentes, el número de vehículos y el número de personas tienen una correlación de $r = 0{,}64$. La primera componente, su suma estandarizada, explica $(1 + 0{,}64)/2 = 82\ \%$ de la varianza de las dos; la segunda, su diferencia, el 18 % restante. Si en cambio $r = 0$, cada componente explica el 50 % y PCA no resume nada: no hay redundancia que aprovechar.
+
+**Interpretación.** PCA comprime bien cuando las variables están correlacionadas. Con $p$ variables estandarizadas e incorreladas, cada componente explicaría $1/p$ de la varianza; esa es una referencia útil para juzgar si una componente resume algo. Cuando dos autovalores son casi iguales, sus direcciones están mal determinadas: una pequeña variación en los datos puede girarlas, y conviene no interpretarlas una por una.
+
+### Cargas: qué representa cada componente
+
+**Definición.** Los coeficientes del vector $\mathbf{v}_k$ indican cuánto pesa cada variable en la componente $k$. En este curso los llamamos **cargas**, como hace `scikit-learn` en el atributo `components_`. Algunos textos llaman cargas a $\mathbf{v}_k \sqrt{\lambda_k}$, que con datos estandarizados es la correlación entre cada variable y la componente; el signo y el orden de importancia son los mismos.
+
+**Ejemplo.** En el ejemplo de dos variables, las cargas de la primera componente son $(0{,}71,\ 0{,}71)$: las dos variables pesan igual y en el mismo sentido, así que la componente se lee como «tamaño del accidente». Las de la segunda, $(0{,}71,\ -0{,}71)$, contraponen las dos variables: valores altos indican más vehículos que personas en relación con lo habitual.
+
+**Interpretación.** Para leer una componente, se miran las cargas grandes en valor absoluto y sus signos. El signo global de una componente es arbitrario: multiplicar $\mathbf{v}_k$ por $-1$ da la misma componente, y distintas versiones de una biblioteca pueden devolver signos opuestos. Una carga describe una asociación lineal en estos datos, no una causa.
+
+### ¿Cuántas componentes conservar?
+
+No hay un umbral de varianza válido para todos los problemas. Un 80 % puede ser mucho en datos con variables casi independientes y poco en datos muy redundantes. El criterio depende del objetivo:
+
+- **Visualizar:** dos o tres componentes, informando de cuánta varianza recogen para que el lector sepa qué parte de los datos ve.
+- **Comprimir o eliminar ruido:** el gráfico de varianza explicada (gráfico de sedimentación) ayuda a ver dónde dejan de aportar las componentes; la comparación con $1/p$ indica si una componente resume más que una variable aislada.
+- **Predecir:** el número de componentes es un hiperparámetro y se elige con validación cruzada, como el $k$ de los vecinos en el Módulo 1.
+
+### Varianza explicada no es utilidad predictiva
+
+PCA no mira la variable objetivo: ordena las direcciones por su varianza, no por su relación con lo que queremos predecir. Una componente con mucha varianza puede no tener nada que ver con la gravedad de un accidente, y una dirección con poca varianza puede contener justo la señal que importa. Por eso, sustituir las variables por las primeras componentes puede empeorar un modelo, y la única forma de saberlo es compararlo con validación cruzada.
+
+PCA tiene además limitaciones que conviene recordar: solo capta relaciones **lineales**; es sensible a los valores atípicos, porque la varianza lo es; y con variables binarias o categóricas codificadas, sus componentes son más difíciles de interpretar (existen variantes como el análisis de correspondencias múltiples, que no tratamos aquí).
+
+## t-SNE y UMAP: mapas de vecindades
+
+PCA proyecta sobre un plano fijo. Si los datos se organizan en estructuras curvadas o en grupos que no se separan con una recta, ninguna proyección lineal los muestra bien. t-SNE y UMAP renuncian a una fórmula lineal y buscan directamente una posición en dos dimensiones para cada observación, de modo que **los vecinos cercanos en el espacio original sigan siendo vecinos en el mapa**.
+
+### t-SNE
+
+**Intuición.** Para cada punto, t-SNE (*t-distributed stochastic neighbor embedding*) reparte una «probabilidad de ser su vecino» entre los demás puntos, alta para los cercanos y casi nula para los lejanos. Después coloca los puntos en el plano y los mueve hasta que esas probabilidades se parezcan a las del espacio original.
+
+**Definición.** En el espacio original, la afinidad de $j$ con $i$ es
+
+$$
+p_{j\mid i} = \frac{\exp\!\left(-\lVert \mathbf{x}_i - \mathbf{x}_j \rVert^2 / 2\sigma_i^2\right)}{\sum_{k \ne i} \exp\!\left(-\lVert \mathbf{x}_i - \mathbf{x}_k \rVert^2 / 2\sigma_i^2\right)},
+$$
+
+donde la anchura $\sigma_i$ se ajusta para cada punto de modo que su distribución de vecinos tenga una **perplejidad** fijada, que se interpreta como el **número efectivo de vecinos** que se tienen en cuenta. En el mapa, las afinidades $q_{ij}$ se calculan con una distribución t de Student de un grado de libertad, de colas pesadas, y las posiciones se ajustan minimizando la divergencia de Kullback-Leibler entre ambas distribuciones. Las colas pesadas permiten que los puntos no vecinos se separen mucho en el mapa, lo que forma grupos nítidos.
+
+**Qué cambia con la perplejidad.** Con una perplejidad baja (por ejemplo, 5), cada punto solo atiende a unos pocos vecinos: el mapa muestra estructura muy local y puede fragmentar un grupo real en muchos grupitos. Con una perplejidad alta (por ejemplo, 100), cada punto atiende a muchos vecinos: el mapa refleja agrupaciones más amplias, pero puede fundir grupos pequeños y el cálculo es más lento. La perplejidad debe ser menor que el número de observaciones; los valores habituales van de 5 a 50.
+
+**Observaciones nuevas.** La implementación de `scikit-learn` (`sklearn.manifold.TSNE`) solo ofrece `fit_transform`: calcula las posiciones de las observaciones con las que se ajusta, pero **no tiene un método `transform`** para colocar observaciones nuevas en un mapa ya construido. Para incluirlas habría que recalcular el mapa completo, que cambiaría. Por eso, en este curso, t-SNE es una herramienta de exploración, no un paso de un flujo predictivo.
+
+### UMAP
+
+**Intuición.** UMAP (*uniform manifold approximation and projection*) construye un grafo que une cada observación con sus vecinos más cercanos y después busca una disposición en el plano que conserve ese grafo: los puntos unidos se atraen y los no unidos se repelen.
+
+**Definición.** Los parámetros principales son:
+
+- `n_neighbors`: cuántos vecinos se usan para construir el grafo. Con pocos vecinos (5) el mapa preserva sobre todo la estructura muy local y puede romperse en fragmentos; con muchos (100) da más peso a la estructura global, a costa del detalle.
+- `min_dist`: la distancia mínima entre puntos en el mapa. Valores bajos concentran los puntos en grupos compactos; valores altos los reparten más.
+
+**Observaciones nuevas.** A diferencia de t-SNE en `scikit-learn`, UMAP tiene un método `transform`: coloca cada observación nueva cerca de sus vecinos entre las observaciones de ajuste, sin mover el mapa. Es una aproximación, pero permite usar UMAP dentro de un `Pipeline`.
+
+**Aleatoriedad.** Ambas técnicas parten de una posición inicial y la optimizan con pasos aleatorios. Hay que fijar la semilla para reproducir un mapa, y aun así el resultado puede variar ligeramente entre versiones de las bibliotecas o entre equipos. En UMAP, fijar `random_state` obliga a usar un solo hilo de cálculo (`n_jobs=1`).
+
+### Cómo leer un mapa no lineal
+
+Un mapa t-SNE o UMAP es una herramienta para generar preguntas, no para responderlas. Antes de concluir nada, conviene recordar:
+
+- **Los ejes no tienen significado.** A diferencia de las componentes de PCA, no son combinaciones de variables: solo importa qué puntos quedan cerca de cuáles. Girar o reflejar el mapa no cambia nada.
+- **El tamaño de un grupo no indica su dispersión real.** t-SNE tiende a dar a los grupos densos y a los dispersos tamaños parecidos.
+- **La distancia entre grupos separados apenas significa algo.** Que dos grupos estén lejos en el mapa no indica que sean muy distintos, ni que el más cercano sea el más parecido.
+- **Una separación visual puede ser un artefacto.** Una variable discreta (por ejemplo, el número de vehículos, que solo toma tres valores) puede formar «islas» que solo reflejan sus valores, no subpoblaciones interesantes. Para entender un grupo, hay que volver a las variables originales y colorear el mapa con ellas.
+- **Cambiar un parámetro cambia el mapa.** Una estructura que solo aparece con un valor concreto de perplejidad o de vecinos es poco fiable; una que se mantiene con varios valores y con varias semillas lo es más.
+- **Colorear con la variable objetivo es descriptivo.** Si el objetivo no se ha usado para construir el mapa, colorearlo después muestra si los casos se concentran en alguna zona, pero no mide cuánto se podrá predecir.
+
+## Exploración frente a flujo predictivo
+
+Las proyecciones se usan con dos propósitos que siguen reglas distintas:
+
+| | Visualización exploratoria | Flujo predictivo |
+|---|---|---|
+| Pregunta | ¿Qué estructura tienen los datos? | ¿Mejora la proyección un modelo para datos nuevos? |
+| Datos de ajuste | Toda la muestra que se explora | Solo el entrenamiento; con validación cruzada, la parte de entrenamiento de cada partición |
+| Técnicas | PCA, t-SNE, UMAP | PCA o UMAP, que transforman observaciones nuevas |
+| Resultado | Un mapa y hipótesis que comprobar | Una estimación del rendimiento en datos no vistos |
+
+**Fuga de información.** Si se estandariza y se ajusta PCA con todos los datos antes de separar la prueba, las medias, las desviaciones típicas y las direcciones principales han visto la prueba. Con PCA el efecto suele ser pequeño, pero el procedimiento ya no es una evaluación honesta, y con técnicas más flexibles, como UMAP, puede ser grande. Igual que con la imputación en el Módulo 2, la solución es un `Pipeline` que encadena imputación, escalado, proyección y modelo, ajustado solo con el entrenamiento y dentro de cada partición de la validación cruzada.
+
+Un mapa exploratorio ajustado sobre toda la muestra, aunque muestre los casos graves concentrados en una zona, **no es una evaluación de generalización**: el mapa se ha construido viendo esas mismas observaciones.
+
+::: {.callout-tip}
+## Ideas clave
+
+- Reducir la dimensionalidad gana legibilidad y compacidad a cambio de perder información; cada técnica decide qué conservar.
+- PCA centra los datos y busca las direcciones de máxima varianza, que son los autovectores de la matriz de covarianzas; con unidades distintas, se estandariza y se trabaja con la matriz de correlaciones.
+- La varianza explicada de una componente es su autovalor dividido por la varianza total; las cargas indican qué variables la forman y su signo global es arbitrario.
+- No hay un umbral universal de varianza: el número de componentes depende del objetivo y, para predecir, se elige con validación cruzada.
+- PCA no mira la variable objetivo: mucha varianza no implica utilidad predictiva.
+- t-SNE y UMAP conservan vecindades locales; la perplejidad y el número de vecinos controlan la escala de la estructura que muestran.
+- En un mapa no lineal, los ejes, los tamaños de los grupos y las distancias entre ellos no se interpretan; una separación puede deberse a una variable discreta.
+- t-SNE de `scikit-learn` no transforma observaciones nuevas; PCA y UMAP sí.
+- En un flujo predictivo, imputación, escalado y proyección se ajustan solo con el entrenamiento, dentro de cada partición.
+:::
+
+## Autoevaluación
+
+:::: {.eb-cuestionario}
+
+::: {.eb-cuestionario-ayuda}
+Intenta responder cada pregunta antes de desplegar la respuesta.
+:::
+
+::: {.eb-pregunta data-correcta="d"}
+**1.** Aplicas PCA sin estandarizar a la edad del conductor (desviación típica de 12 años), la temperatura (6 °C) y el número de vehículos (0,6). ¿Qué esperas de la primera componente?
+
+a. Que pese igual las tres variables, porque PCA trata todas las variables por igual.
+b. Que se parezca sobre todo al número de vehículos, porque es la variable más concentrada.
+c. Que no cambie si después expresas la edad en meses.
+d. Que se parezca sobre todo a la edad, porque es la variable con más varianza en sus unidades.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: d.]{.eb-clave} Sin estandarizar, PCA maximiza la varianza en las unidades originales, y la edad tiene una varianza de unos 144 años², muy superior a las demás. Expresarla en meses multiplicaría su varianza por 144 y la dominancia sería aún mayor: el resultado depende de las unidades. Estandarizar da a cada variable varianza 1.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="a"}
+**2.** Las dos primeras componentes de un PCA explican el 47 % de la varianza de seis variables. ¿Qué puedes concluir sobre su utilidad para predecir si un accidente es grave?
+
+a. Nada por sí solo: PCA no usa la variable objetivo, y la utilidad predictiva hay que comprobarla con validación cruzada.
+b. Que son poco útiles, porque no llegan al 80 %.
+c. Que son las dos mejores variables posibles para predecir la gravedad.
+d. Que el modelo acertará el 47 % de los casos.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: a.]{.eb-clave} La varianza explicada describe cuánto de la dispersión de las variables recogen las componentes, no su relación con la gravedad. Una dirección con poca varianza puede contener la señal predictiva. El 80 % no es un umbral universal, y la varianza explicada no es una tasa de aciertos.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="c"}
+**3.** En un mapa t-SNE aparecen dos grupos muy separados, y uno ocupa el doble de superficie que el otro. ¿Qué interpretación es correcta?
+
+a. El grupo grande tiene el doble de dispersión que el pequeño en el espacio original.
+b. Los dos grupos son muy distintos, porque están lejos en el mapa.
+c. Ni la superficie ni la distancia entre los grupos se interpretan directamente; hay que comprobar con las variables originales qué los distingue.
+d. El primer eje del mapa separa los grupos, así que es la variable más importante.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: c.]{.eb-clave} t-SNE conserva vecindades locales: tiende a igualar los tamaños de los grupos y no conserva las distancias entre grupos separados. Sus ejes no son variables. Lo correcto es colorear el mapa con las variables originales o comparar los grupos en el espacio original, y comprobar si la estructura se mantiene al cambiar la perplejidad y la semilla.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="b"}
+**4.** Has construido un mapa en dos dimensiones con los accidentes de entrenamiento y quieres situar en él los accidentes de prueba sin volver a calcularlo. ¿Qué opción lo permite con las bibliotecas del curso?
+
+a. t-SNE de `scikit-learn`, con su método `transform`.
+b. PCA o UMAP ajustados con el entrenamiento, con su método `transform`.
+c. Cualquiera de las tres, ajustándola de nuevo con entrenamiento y prueba juntos.
+d. Ninguna: una proyección nunca se puede aplicar a datos nuevos.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: b.]{.eb-clave} PCA aplica a cada observación nueva la misma combinación lineal aprendida, y UMAP la coloca cerca de sus vecinos de entrenamiento. `TSNE` de `scikit-learn` solo tiene `fit_transform`. Ajustar de nuevo con la prueba cambiaría el mapa y haría que la prueba influyera en él.
+:::
+:::
+
+::: {.eb-pregunta data-correcta="a"}
+**5.** Para evaluar un modelo con validación cruzada, estandarizas las variables y ajustas PCA con todos los datos, y después validas el modelo sobre las componentes. ¿Qué problema tiene el procedimiento?
+
+a. Las medias, las desviaciones típicas y las direcciones principales se han calculado con datos de validación: hay fuga de información, y deberían ajustarse en un `Pipeline` dentro de cada partición.
+b. Ninguno, porque PCA no usa la variable objetivo.
+c. Que PCA solo se puede aplicar a la prueba, nunca al entrenamiento.
+d. Que la validación cruzada no admite variables transformadas.
+
+::: {.callout-tip collapse="true"}
+## Respuesta
+
+[Respuesta correcta: a.]{.eb-clave} Aunque PCA no use el objetivo, aprende parámetros de los datos. Si los aprende con las observaciones de validación, la evaluación ya no simula datos nuevos. Con PCA el efecto suele ser pequeño, pero el procedimiento correcto es el mismo que con la imputación: todo lo que aprende de los datos va en el `Pipeline`.
+:::
+:::
+
+::::
+
+## Cierre
+
+Ya sabes resumir muchas variables en pocas componentes, leer su varianza explicada y sus cargas, y explorar la estructura de unos datos con mapas no lineales sin sobreinterpretarlos. En la [práctica](practica.ipynb) aplicamos PCA a seis variables del conjunto de accidentes del Módulo 2, comparamos los mapas de PCA, t-SNE y UMAP con varios parámetros y, por separado, proyectamos observaciones nuevas con un flujo ajustado solo con el entrenamiento.
+
+Los mapas de este módulo muestran a veces grupos de observaciones. En el [siguiente módulo](../04_agrupamiento/teoria.qmd) estudiaremos el **agrupamiento**: métodos que forman esos grupos de forma explícita, como k-means, el agrupamiento jerárquico y los métodos basados en densidad, y criterios para decidir si los grupos encontrados son reales y útiles.
