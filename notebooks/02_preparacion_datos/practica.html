@@ -359,7 +359,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#ejercicios-propuestos" id="toc-ejercicios-propuestos" class="nav-link" data-scroll-target="#ejercicios-propuestos"><span class="header-section-number">5.12</span> Ejercicios propuestos</a></li>
   <li><a href="#soluciones" id="toc-soluciones" class="nav-link" data-scroll-target="#soluciones"><span class="header-section-number">5.13</span> Soluciones</a></li>
   </ul>
-<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+<div class="toc-actions"><ul><li><a href="https://github.dev/JulioUQ/curso-aprendizaje-automatico/blob/main/notebooks/02_preparacion_datos/practica.ipynb" class="toc-action"><i class="bi bi-github"></i>Editar esta página</a></li><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi empty"></i>Informar sobre problema</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -414,36 +414,53 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 </div>
 <div class="callout-body-container callout-body">
+<ul>
+<li><a href="https://colab.research.google.com/github/JulioUQ/curso-aprendizaje-automatico/blob/main/notebooks/02_preparacion_datos/practica.ipynb">Abrir en Google Colab</a></li>
+<li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/blob/main/notebooks/02_preparacion_datos/practica.ipynb">Ver o descargar el cuaderno en GitHub</a> (botón <em>Download raw file</em>)</li>
+</ul>
 <p>El cuaderno lee cinco archivos de su subcarpeta <code>data/</code>: <code>accidentes.csv</code>, <code>personas.csv</code>, <code>vehiculos.csv</code>, <code>meteo_diaria.csv</code> y <code>accidentes_preparados.csv</code>. No necesita conexión ni la librería del curso.</p>
 <ul>
 <li><strong>En tu ordenador:</strong> con una copia local del repositorio del curso, crea un entorno con Python 3.12 o superior, instala las dependencias con <code>pip install -r requirements.txt</code> desde la raíz y abre este cuaderno con Jupyter. Si lo copias fuera del repositorio, conserva la estructura: el cuaderno y, a su lado, la carpeta <code>data/</code> con los cinco archivos.</li>
-<li><strong>En Google Colab:</strong> entra en <a href="https://colab.research.google.com">colab.research.google.com</a>, elige <em>Archivo › Subir cuaderno</em> y sube este archivo. Después, en el panel <em>Archivos</em>, crea una carpeta <code>data</code> y sube a ella los cinco CSV.</li>
+<li><strong>En Google Colab:</strong> usa el enlace «Abrir en Google Colab». Colab abre solo el cuaderno, sin los datos: la celda siguiente descarga de la rama <code>main</code> una copia parcial del repositorio (solo <code>notebooks/</code> y <code>src/</code>) en <code>/content/curso-aprendizaje-automatico</code> y se sitúa en la carpeta de este cuaderno, con la misma estructura que en tu ordenador. Si prefieres no descargar nada, sube el cuaderno con <em>Archivo › Subir cuaderno</em>, crea en el panel <em>Archivos</em> una carpeta <code>data</code> y sube a ella los cinco CSV antes de ejecutar la celda: si los encuentra, no descarga la copia.</li>
 </ul>
-<p>Los enlaces directos para abrir el cuaderno en Colab y en GitHub se añadirán cuando esté publicado en la rama principal del <a href="https://github.com/JulioUQ/curso-aprendizaje-automatico">repositorio del curso</a>.</p>
-<p>La celda siguiente solo actúa en Google Colab: comprueba que están los datos y que <code>imbalanced-learn</code> está instalado (si falta, lo instala). En tu ordenador no hace nada.</p>
+<p>La celda siguiente solo actúa en Google Colab: busca los datos (y, si faltan, prepara la copia de <code>main</code>) y comprueba que <code>imbalanced-learn</code> está instalado (si falta, lo instala). Puede ejecutarse varias veces: la copia se descarga una sola vez. En tu ordenador no hace nada.</p>
 </div>
 </div>
 <div id="dd2e892d" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Código</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solo en Google Colab: comprueba los datos y la biblioteca imbalanced-learn.</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Este cuaderno no clona el repositorio. En otro entorno no hace nada.</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">"google.colab"</span> <span class="kw">in</span> sys.modules:</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> importlib.util</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> subprocess</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    necesarios <span class="op">=</span> [<span class="st">"accidentes.csv"</span>, <span class="st">"personas.csv"</span>, <span class="st">"vehiculos.csv"</span>, <span class="st">"meteo_diaria.csv"</span>,</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"accidentes_preparados.csv"</span>]</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    faltan <span class="op">=</span> [n <span class="cf">for</span> n <span class="kw">in</span> necesarios <span class="cf">if</span> <span class="kw">not</span> (Path(<span class="st">"data"</span>) <span class="op">/</span> n).exists()]</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> faltan:</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Faltan archivos en la carpeta data/:"</span>, <span class="st">", "</span>.join(faltan))</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Créala en el panel Archivos, sube los CSV y vuelve a ejecutar esta celda."</span>)</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> importlib.util.find_spec(<span class="st">"imblearn"</span>) <span class="kw">is</span> <span class="va">None</span>:</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        subprocess.run([sys.executable, <span class="st">"-m"</span>, <span class="st">"pip"</span>, <span class="st">"install"</span>, <span class="st">"-q"</span>, <span class="st">"imbalanced-learn"</span>], check<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Se ha instalado imbalanced-learn."</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solo en Google Colab: busca los datos y, si faltan, prepara una copia parcial</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># de la rama main del repositorio y se sitúa en la carpeta de este cuaderno.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Comprueba también la biblioteca imbalanced-learn. En otro entorno no hace nada.</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">"google.colab"</span> <span class="kw">in</span> sys.modules:</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> importlib.util</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> os</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> subprocess</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    necesarios <span class="op">=</span> [<span class="st">"accidentes.csv"</span>, <span class="st">"personas.csv"</span>, <span class="st">"vehiculos.csv"</span>, <span class="st">"meteo_diaria.csv"</span>,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"accidentes_preparados.csv"</span>]</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="bu">all</span>((Path(<span class="st">"data"</span>) <span class="op">/</span> n).exists() <span class="cf">for</span> n <span class="kw">in</span> necesarios):</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        repo <span class="op">=</span> Path(<span class="st">"/content/curso-aprendizaje-automatico"</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> (repo <span class="op">/</span> <span class="st">".git"</span>).is_dir():</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Copia parcial de main: solo notebooks/ y src/, sin el material antiguo</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>            <span class="co"># ni sus objetos LFS.</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>            entorno <span class="op">=</span> <span class="bu">dict</span>(os.environ, GIT_LFS_SKIP_SMUDGE<span class="op">=</span><span class="st">"1"</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>            subprocess.run([<span class="st">"git"</span>, <span class="st">"clone"</span>, <span class="st">"--depth"</span>, <span class="st">"1"</span>, <span class="st">"--filter=blob:none"</span>, <span class="st">"--sparse"</span>,</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"https://github.com/JulioUQ/curso-aprendizaje-automatico.git"</span>, <span class="bu">str</span>(repo)],</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>                           check<span class="op">=</span><span class="va">True</span>, env<span class="op">=</span>entorno)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>            subprocess.run([<span class="st">"git"</span>, <span class="st">"-C"</span>, <span class="bu">str</span>(repo), <span class="st">"sparse-checkout"</span>, <span class="st">"set"</span>, <span class="st">"notebooks"</span>, <span class="st">"src"</span>],</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>                           check<span class="op">=</span><span class="va">True</span>, env<span class="op">=</span>entorno)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        os.chdir(repo <span class="op">/</span> <span class="st">"notebooks"</span> <span class="op">/</span> <span class="st">"02_preparacion_datos"</span>)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Carpeta de trabajo:"</span>, os.getcwd())</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    faltan <span class="op">=</span> [n <span class="cf">for</span> n <span class="kw">in</span> necesarios <span class="cf">if</span> <span class="kw">not</span> (Path(<span class="st">"data"</span>) <span class="op">/</span> n).exists()]</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> faltan:</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Faltan archivos en la carpeta data/:"</span>, <span class="st">", "</span>.join(faltan))</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> importlib.util.find_spec(<span class="st">"imblearn"</span>) <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>        subprocess.run([sys.executable, <span class="st">"-m"</span>, <span class="st">"pip"</span>, <span class="st">"install"</span>, <span class="st">"-q"</span>, <span class="st">"imbalanced-learn"</span>], check<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Se ha instalado imbalanced-learn."</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div id="3ee90989" class="cell" data-execution_count="2">
@@ -1834,4 +1851,4 @@ if (document.readyState === "loading") {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.dev/JulioUQ/curso-aprendizaje-automatico/blob/main/notebooks/02_preparacion_datos/practica.ipynb" class="toc-action"><i class="bi bi-github"></i>Editar esta página</a></li><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi empty"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>

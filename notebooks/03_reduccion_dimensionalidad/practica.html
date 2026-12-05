@@ -383,7 +383,7 @@ window.Quarto = {
   <li><a href="#ejercicios-propuestos" id="toc-ejercicios-propuestos" class="nav-link" data-scroll-target="#ejercicios-propuestos"><span class="header-section-number">7.10</span> Ejercicios propuestos</a></li>
   <li><a href="#soluciones" id="toc-soluciones" class="nav-link" data-scroll-target="#soluciones"><span class="header-section-number">7.11</span> Soluciones</a></li>
   </ul>
-<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+<div class="toc-actions"><ul><li><a href="https://github.dev/JulioUQ/curso-aprendizaje-automatico/blob/main/notebooks/03_reduccion_dimensionalidad/practica.ipynb" class="toc-action"><i class="bi bi-github"></i>Editar esta página</a></li><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi empty"></i>Informar sobre problema</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -438,32 +438,52 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
+<ul>
+<li><a href="https://colab.research.google.com/github/JulioUQ/curso-aprendizaje-automatico/blob/main/notebooks/03_reduccion_dimensionalidad/practica.ipynb">Abrir en Google Colab</a></li>
+<li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/blob/main/notebooks/03_reduccion_dimensionalidad/practica.ipynb">Ver o descargar el cuaderno en GitHub</a> (botón <em>Download raw file</em>)</li>
+</ul>
 <p>El cuaderno lee un solo archivo, <code>accidentes_preparados.csv</code>, el conjunto preparado del Módulo 2. Lo busca primero en su posición en el repositorio del curso, la carpeta <code>data/</code> del Módulo 2 (la ruta relativa es <code>../02_preparacion_datos/data/</code>), y, si no está, junto al cuaderno. No necesita conexión ni la librería del curso.</p>
 <ul>
 <li><strong>En tu ordenador:</strong> con una copia local del repositorio del curso, crea un entorno con Python 3.12 o superior, instala las dependencias con <code>pip install -r requirements.txt</code> desde la raíz y abre este cuaderno con Jupyter desde su carpeta. Si lo copias fuera del repositorio, conserva la estructura: junto a la carpeta de este cuaderno debe estar la carpeta <code>02_preparacion_datos</code>, con el CSV dentro de su subcarpeta <code>data/</code>. También puedes colocar el CSV junto al cuaderno.</li>
-<li><strong>En Google Colab:</strong> entra en <a href="https://colab.research.google.com">colab.research.google.com</a>, elige <em>Archivo › Subir cuaderno</em> y sube este archivo. Después, en el panel <em>Archivos</em>, sube <code>accidentes_preparados.csv</code> a la carpeta de trabajo (<code>/content</code>), junto al cuaderno.</li>
+<li><strong>En Google Colab:</strong> usa el enlace «Abrir en Google Colab». Colab abre solo el cuaderno, sin el CSV: la celda siguiente descarga de la rama <code>main</code> una copia parcial del repositorio (solo <code>notebooks/</code> y <code>src/</code>) en <code>/content/curso-aprendizaje-automatico</code> y se sitúa en la carpeta de este cuaderno, con la misma estructura que en tu ordenador. Si prefieres no descargar nada, sube el cuaderno con <em>Archivo › Subir cuaderno</em> y <code>accidentes_preparados.csv</code> en el panel <em>Archivos</em>, a la carpeta de trabajo (<code>/content</code>), antes de ejecutar la celda: si lo encuentra, no descarga la copia.</li>
 </ul>
-<p>Los enlaces directos para abrir el cuaderno en Colab y en GitHub se añadirán cuando esté publicado en la rama principal del <a href="https://github.com/JulioUQ/curso-aprendizaje-automatico">repositorio del curso</a>.</p>
-<p>La celda siguiente solo actúa en Google Colab: comprueba que está el CSV y que <code>umap-learn</code> está instalado (si falta, lo instala). En tu ordenador no hace nada.</p>
+<p>La celda siguiente solo actúa en Google Colab: busca el CSV (y, si falta, prepara la copia de <code>main</code>) y comprueba que <code>umap-learn</code> está instalado (si falta, lo instala). Puede ejecutarse varias veces: la copia se descarga una sola vez. En tu ordenador no hace nada.</p>
 </div>
 </div>
 <div id="33853824" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Código</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solo en Google Colab: comprueba el CSV y la biblioteca umap-learn.</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Este cuaderno no clona el repositorio. En otro entorno no hace nada.</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">"google.colab"</span> <span class="kw">in</span> sys.modules:</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> importlib.util</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> subprocess</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> Path(<span class="st">"accidentes_preparados.csv"</span>).exists():</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Falta accidentes_preparados.csv: súbelo en el panel Archivos y vuelve a ejecutar esta celda."</span>)</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> importlib.util.find_spec(<span class="st">"umap"</span>) <span class="kw">is</span> <span class="va">None</span>:</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        subprocess.run([sys.executable, <span class="st">"-m"</span>, <span class="st">"pip"</span>, <span class="st">"install"</span>, <span class="st">"-q"</span>, <span class="st">"umap-learn"</span>], check<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Se ha instalado umap-learn."</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solo en Google Colab: busca el CSV y, si falta, prepara una copia parcial de</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># la rama main del repositorio y se sitúa en la carpeta de este cuaderno.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Comprueba también la biblioteca umap-learn. En otro entorno no hace nada.</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">"google.colab"</span> <span class="kw">in</span> sys.modules:</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> importlib.util</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> os</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> subprocess</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    rutas <span class="op">=</span> [Path(<span class="st">"../02_preparacion_datos/data/accidentes_preparados.csv"</span>),</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>             Path(<span class="st">"accidentes_preparados.csv"</span>)]</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="bu">any</span>(r.exists() <span class="cf">for</span> r <span class="kw">in</span> rutas):</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>        repo <span class="op">=</span> Path(<span class="st">"/content/curso-aprendizaje-automatico"</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> (repo <span class="op">/</span> <span class="st">".git"</span>).is_dir():</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>            <span class="co"># Copia parcial de main: solo notebooks/ y src/, sin el material antiguo</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>            <span class="co"># ni sus objetos LFS.</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>            entorno <span class="op">=</span> <span class="bu">dict</span>(os.environ, GIT_LFS_SKIP_SMUDGE<span class="op">=</span><span class="st">"1"</span>)</span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>            subprocess.run([<span class="st">"git"</span>, <span class="st">"clone"</span>, <span class="st">"--depth"</span>, <span class="st">"1"</span>, <span class="st">"--filter=blob:none"</span>, <span class="st">"--sparse"</span>,</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>                            <span class="st">"https://github.com/JulioUQ/curso-aprendizaje-automatico.git"</span>, <span class="bu">str</span>(repo)],</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>                           check<span class="op">=</span><span class="va">True</span>, env<span class="op">=</span>entorno)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>            subprocess.run([<span class="st">"git"</span>, <span class="st">"-C"</span>, <span class="bu">str</span>(repo), <span class="st">"sparse-checkout"</span>, <span class="st">"set"</span>, <span class="st">"notebooks"</span>, <span class="st">"src"</span>],</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>                           check<span class="op">=</span><span class="va">True</span>, env<span class="op">=</span>entorno)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>        os.chdir(repo <span class="op">/</span> <span class="st">"notebooks"</span> <span class="op">/</span> <span class="st">"03_reduccion_dimensionalidad"</span>)</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Carpeta de trabajo:"</span>, os.getcwd())</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> <span class="bu">any</span>(r.exists() <span class="cf">for</span> r <span class="kw">in</span> rutas):</span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"No se encuentra accidentes_preparados.csv."</span>)</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> importlib.util.find_spec(<span class="st">"umap"</span>) <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>        subprocess.run([sys.executable, <span class="st">"-m"</span>, <span class="st">"pip"</span>, <span class="st">"install"</span>, <span class="st">"-q"</span>, <span class="st">"umap-learn"</span>], check<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Se ha instalado umap-learn."</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <div id="b4303c84" class="cell" data-execution_count="2">
@@ -2175,4 +2195,4 @@ if (document.readyState === "loading") {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.dev/JulioUQ/curso-aprendizaje-automatico/blob/main/notebooks/03_reduccion_dimensionalidad/practica.ipynb" class="toc-action"><i class="bi bi-github"></i>Editar esta página</a></li><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi empty"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>

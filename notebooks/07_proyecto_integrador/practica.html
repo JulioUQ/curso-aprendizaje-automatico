@@ -381,7 +381,7 @@ window.Quarto = {
   <li><a href="#tarea-7.-evaluación-final-con-un-lote-nuevo-módulos-1-2-y-5" id="toc-tarea-7.-evaluación-final-con-un-lote-nuevo-módulos-1-2-y-5" class="nav-link" data-scroll-target="#tarea-7.-evaluación-final-con-un-lote-nuevo-módulos-1-2-y-5"><span class="header-section-number">14.8</span> Tarea 7. Evaluación final con un lote nuevo (Módulos 1, 2 y 5)</a></li>
   <li><a href="#tarea-8.-síntesis-y-límites" id="toc-tarea-8.-síntesis-y-límites" class="nav-link" data-scroll-target="#tarea-8.-síntesis-y-límites"><span class="header-section-number">14.9</span> Tarea 8. Síntesis y límites</a></li>
   </ul>
-<div class="toc-actions"><ul><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></nav>
+<div class="toc-actions"><ul><li><a href="https://github.dev/JulioUQ/curso-aprendizaje-automatico/blob/main/notebooks/07_proyecto_integrador/practica.ipynb" class="toc-action"><i class="bi bi-github"></i>Editar esta página</a></li><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi empty"></i>Informar sobre problema</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -489,6 +489,10 @@ window.Quarto = {
 </div>
 </div>
 <div class="callout-body-container callout-body">
+<ul>
+<li><a href="https://colab.research.google.com/github/JulioUQ/curso-aprendizaje-automatico/blob/main/notebooks/07_proyecto_integrador/practica.ipynb">Abrir en Google Colab</a></li>
+<li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/blob/main/notebooks/07_proyecto_integrador/practica.ipynb">Ver o descargar el cuaderno en GitHub</a> (botón <em>Download raw file</em>)</li>
+</ul>
 <p>A diferencia de las prácticas de los módulos, el proyecto usa la librería del curso y el generador de datos, porque prepara el lote nuevo con la misma lógica que el conjunto del Módulo 2. Necesita esta estructura de carpetas, la del repositorio del curso:</p>
 <pre class="text"><code>notebooks/
   02_preparacion_datos/data/
@@ -503,32 +507,47 @@ src/
 <p>No necesita conexión. El lote de evaluación se genera en una carpeta temporal que se borra al terminar: no se guarda ningún CSV nuevo.</p>
 <ul>
 <li><strong>En tu ordenador:</strong> con una copia local del repositorio del curso, crea un entorno con Python 3.12 o superior, instala las dependencias con <code>pip install -r requirements.txt</code> desde la raíz y abre este cuaderno con Jupyter desde su carpeta.</li>
-<li><strong>En Google Colab:</strong> comprime en un archivo <code>.zip</code> las carpetas <code>notebooks/02_preparacion_datos/data</code>, <code>notebooks/07_proyecto_integrador</code> y <code>src/ml_toolkit</code> conservando sus rutas (o una copia completa del repositorio), sube el cuaderno con <em>Archivo › Subir cuaderno</em> y el <code>.zip</code> al panel <em>Archivos</em> (<code>/content</code>). La celda siguiente descomprime el archivo y se sitúa en la carpeta del proyecto.</li>
+<li><strong>En Google Colab:</strong> usa el enlace «Abrir en Google Colab». Colab abre solo el cuaderno: la celda siguiente descarga de la rama <code>main</code> una copia parcial del repositorio (solo <code>notebooks/</code> y <code>src/</code>) en <code>/content/curso-aprendizaje-automatico</code> y se sitúa en la carpeta del proyecto, con la estructura anterior. Puede ejecutarse varias veces: la copia se descarga una sola vez.</li>
+<li><strong>En Google Colab, sin descargar el repositorio:</strong> comprime en un archivo <code>.zip</code> las carpetas <code>notebooks/02_preparacion_datos/data</code>, <code>notebooks/07_proyecto_integrador</code> y <code>src/ml_toolkit</code> conservando sus rutas, sube el cuaderno con <em>Archivo › Subir cuaderno</em> y el <code>.zip</code> al panel <em>Archivos</em> (<code>/content</code>) antes de ejecutar la celda siguiente: si encuentra un <code>.zip</code>, lo descomprime y lo usa en lugar de descargar la copia.</li>
 </ul>
-<p>Los enlaces directos para abrir el cuaderno en Colab y en GitHub se añadirán cuando esté publicado en la rama principal del <a href="https://github.com/JulioUQ/curso-aprendizaje-automatico">repositorio del curso</a>.</p>
 </div>
 </div>
 <div id="f9933078" class="cell" data-execution_count="1">
 <details class="code-fold">
 <summary>Código</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solo en Google Colab: descomprime el .zip subido y se sitúa en la carpeta del proyecto.</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># En otro entorno no hace nada.</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">"google.colab"</span> <span class="kw">in</span> sys.modules:</span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> os</span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> zipfile</span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> archivo <span class="kw">in</span> Path(<span class="st">"/content"</span>).glob(<span class="st">"*.zip"</span>):</span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">with</span> zipfile.ZipFile(archivo) <span class="im">as</span> z:</span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>            z.extractall(<span class="st">"/content"</span>)</span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    carpetas <span class="op">=</span> [p <span class="cf">for</span> p <span class="kw">in</span> Path(<span class="st">"/content"</span>).rglob(<span class="st">"07_proyecto_integrador"</span>) <span class="cf">if</span> p.is_dir()]</span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> carpetas:</span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        os.chdir(carpetas[<span class="dv">0</span>])</span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Carpeta de trabajo:"</span>, carpetas[<span class="dv">0</span>])</span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"No se encuentra notebooks/07_proyecto_integrador: sube el .zip con la estructura indicada."</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Solo en Google Colab: se sitúa en la carpeta del proyecto. Usa el .zip subido si</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># lo hay; si no, prepara una copia parcial de la rama main del repositorio.</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># En otro entorno no hace nada.</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sys</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">"google.colab"</span> <span class="kw">in</span> sys.modules:</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> os</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> subprocess</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="im">import</span> zipfile</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    repo <span class="op">=</span> Path(<span class="st">"/content/curso-aprendizaje-automatico"</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    zips <span class="op">=</span> <span class="bu">sorted</span>(Path(<span class="st">"/content"</span>).glob(<span class="st">"*.zip"</span>))</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> archivo <span class="kw">in</span> zips:</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">with</span> zipfile.ZipFile(archivo) <span class="im">as</span> z:</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>            z.extractall(<span class="st">"/content/proyecto_zip"</span>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    carpetas <span class="op">=</span> <span class="bu">sorted</span>(p <span class="cf">for</span> p <span class="kw">in</span> Path(<span class="st">"/content/proyecto_zip"</span>).rglob(<span class="st">"07_proyecto_integrador"</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>                      <span class="cf">if</span> p.is_dir())</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> carpetas <span class="kw">and</span> <span class="kw">not</span> (repo <span class="op">/</span> <span class="st">".git"</span>).is_dir():</span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Copia parcial de main: solo notebooks/ y src/, sin el material antiguo</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>        <span class="co"># ni sus objetos LFS.</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>        entorno <span class="op">=</span> <span class="bu">dict</span>(os.environ, GIT_LFS_SKIP_SMUDGE<span class="op">=</span><span class="st">"1"</span>)</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>        subprocess.run([<span class="st">"git"</span>, <span class="st">"clone"</span>, <span class="st">"--depth"</span>, <span class="st">"1"</span>, <span class="st">"--filter=blob:none"</span>, <span class="st">"--sparse"</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>                        <span class="st">"https://github.com/JulioUQ/curso-aprendizaje-automatico.git"</span>, <span class="bu">str</span>(repo)],</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>                       check<span class="op">=</span><span class="va">True</span>, env<span class="op">=</span>entorno)</span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>        subprocess.run([<span class="st">"git"</span>, <span class="st">"-C"</span>, <span class="bu">str</span>(repo), <span class="st">"sparse-checkout"</span>, <span class="st">"set"</span>, <span class="st">"notebooks"</span>, <span class="st">"src"</span>],</span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>                       check<span class="op">=</span><span class="va">True</span>, env<span class="op">=</span>entorno)</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    destino <span class="op">=</span> carpetas[<span class="dv">0</span>] <span class="cf">if</span> carpetas <span class="cf">else</span> repo <span class="op">/</span> <span class="st">"notebooks"</span> <span class="op">/</span> <span class="st">"07_proyecto_integrador"</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> destino.is_dir():</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>        os.chdir(destino)</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"Carpeta de trabajo:"</span>, destino)</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span>:</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>        <span class="bu">print</span>(<span class="st">"No se encuentra notebooks/07_proyecto_integrador."</span>)</span></code></pre></div><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <section id="preparación" class="level2" data-number="14.1">
@@ -1850,4 +1869,4 @@ if (document.readyState === "loading") {
 
 
 
-<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi bi-github"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>
+<footer class="footer"><div class="nav-footer"><div class="nav-footer-center"><div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.dev/JulioUQ/curso-aprendizaje-automatico/blob/main/notebooks/07_proyecto_integrador/practica.ipynb" class="toc-action"><i class="bi bi-github"></i>Editar esta página</a></li><li><a href="https://github.com/JulioUQ/curso-aprendizaje-automatico/issues/new" class="toc-action"><i class="bi empty"></i>Informar sobre problema</a></li></ul></div></div></div></footer></body></html>
