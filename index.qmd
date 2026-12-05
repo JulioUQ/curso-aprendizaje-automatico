@@ -228,7 +228,7 @@ El material del curso está en el [repositorio de la Parte 2](https://github.com
 ::: {.eb-resource-body}
 #### Apéndices {.unnumbered .unlisted}
 
-[¿Qué modelo usar?](apendices/que_modelo_usar.qmd), [lectura crítica de artículos](apendices/lectura_critica.qmd), [notación](apendices/notacion.qmd) y [glosario](apendices/glosario.qmd). Por ahora son páginas provisionales.
+[¿Qué modelo usar?](apendices/que_modelo_usar.qmd), [lectura crítica de artículos](apendices/lectura_critica.qmd), [notación](apendices/notacion.qmd) y [glosario](apendices/glosario.qmd).
 :::
 :::
 :::
