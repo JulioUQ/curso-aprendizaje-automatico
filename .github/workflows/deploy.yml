@@ -13,9 +13,9 @@ name: Deploy Quarto site to GitHub Pages
 # Requisitos de GitHub (no los crea este archivo):
 #   - El GITHUB_TOKEN necesita contents: write para empujar a gh-pages; se pide
 #     abajo, en el propio workflow.
+#   - La rama gh-pages debe existir antes del primer despliegue: la acción de
+#     Quarto no la crea y falla si falta (aquí se creó vacía, como en la Parte 1).
 #   - GitHub Pages debe servir la rama gh-pages, carpeta / (Settings › Pages).
-#     La primera ejecución crea la rama; si Pages no queda activado, se
-#     configura a mano esa fuente.
 
 on:
   push:

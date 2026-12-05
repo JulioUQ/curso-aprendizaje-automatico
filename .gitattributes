@@ -21,3 +21,7 @@ notebooks/02_preparacion_datos/data/*.csv !filter !diff !merge -text
 # Recursos del libro (assets/): HTML de texto normal, sin LFS, para que el CI
 # (que no descarga objetos LFS) lea el script y no un puntero.
 assets/*.html !filter !diff !merge
+
+# Captura del README: imagen normal, sin LFS, para que GitHub la muestre y los
+# clones sin LFS la reciban completa.
+docs/captura-curso.png !filter !diff !merge -text
