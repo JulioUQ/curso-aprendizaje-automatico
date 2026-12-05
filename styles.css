@@ -8,7 +8,9 @@
    test@2ccde83) para mantener la misma identidad visual. Cambios:
      - comentarios de cabecera y de la portada;
      - selector del rótulo «Módulos» (sección 1): 01_fundamentos_aprendizaje;
-     - sección 0b: tarjetas «Próximamente» e ilustración de la portada.
+     - sección 0b: tarjetas «Próximamente» e ilustración de la portada;
+     - código en línea de los avisos de Colab (callout-note): se parte la
+       línea para no desbordar a 375 px.
    La sección 1c (laboratorio) se conserva sin uso: sus selectores solo
    actúan si existe laboratorio.html.
    ============================================================ */
@@ -1503,6 +1505,16 @@ main .cell-output-display img.figure-img {
 /* Nombres de funciones largos en tablas y títulos: permitir el salto de línea */
 main table code,
 main :is(h1, h2, h3, h4) code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Código en línea de los avisos «Ejecutar este cuaderno» (callout-note de las
+ * prácticas): rutas largas sin espacios, como /content/curso-aprendizaje-automatico,
+ * desbordaban la página a 375 px. Solo se parte la línea al mostrarla; el texto
+ * copiado es la ruta completa. No afecta a los bloques de código ni a las salidas:
+ * su código está dentro de pre, no es hijo directo de p o li. */
+main .callout-note .callout-body :is(p, li) > code {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
