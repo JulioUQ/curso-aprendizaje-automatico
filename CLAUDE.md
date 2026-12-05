@@ -21,7 +21,8 @@ el código: verifica y actualiza este archivo.
   `05_modelos_supervisados`, `06_combinacion_modelos`; proyecto en
   `07_proyecto_integrador/practica.ipynb`.
 - Apéndices: `apendices/que_modelo_usar.qmd`, `lectura_critica.qmd` (el antiguo
-  Bloque 5), `notacion.qmd`, `glosario.qmd` (hoy provisionales).
+  Bloque 5), `notacion.qmd`, `glosario.qmd`. Los cuatro están completos y
+  publicados.
 - Librería del curso en `src/ml_toolkit/` (no instalable). Los cuadernos la
   importan con `sys.path.append("../../src")` desde su carpeta, como
   `stats_toolkit` en la Parte 1; `tests/conftest.py` replica ese mecanismo.
@@ -29,6 +30,10 @@ el código: verifica y actualiza este archivo.
   teoría; callout y celda de Colab, ejercicios y soluciones plegables en cada
   práctica; `#| fig-alt` en todas las figuras; identificadores en inglés y
   texto en español; docstrings estilo NumPy.
+- Decisión del autor (diferencia deliberada con la Parte 1): las teorías se
+  centran en la explicación (intuición, definiciones, interpretación, mapa
+  Mermaid) y no tienen bloques `{python}` ni figuras. El código ejecutable y
+  los gráficos están en las prácticas, que se ejecutan y validan en el CI.
 
 ## Identidad visual y navegación
 
@@ -57,12 +62,18 @@ el código: verifica y actualiza este archivo.
   dato antes de usarlo.
 - `.gitattributes` aplica LFS a `*.csv`, `*.png`, `*.html`, `*.mp4`, `*.pkl`…
   en todo el repositorio. No modificarlo sin decisión del autor; tenerlo en
-  cuenta antes de añadir datos o imágenes nuevas. Única excepción (autorizada
-  en el Módulo 2), al final del archivo:
-  `notebooks/02_preparacion_datos/data/*.csv !filter !diff !merge -text`. Esos
-  CSV son archivos Git normales, sin LFS ni conversión de finales de línea,
-  para que el derivado se compare byte a byte; las reglas LFS del legado no
-  cambian.
+  cuenta antes de añadir datos o imágenes nuevas. Excepciones vigentes, al
+  final del archivo, cada una autorizada por el autor; las reglas LFS del
+  legado no cambian:
+  - `notebooks/02_preparacion_datos/data/*.csv !filter !diff !merge -text`
+    (Módulo 2): CSV como archivos Git normales, sin LFS ni conversión de
+    finales de línea, para que el derivado se compare byte a byte.
+  - `assets/*.html !filter !diff !merge`: el HTML de navegación
+    (`assets/navegacion.html`) es texto normal, para que el CI, que no
+    descarga objetos LFS, lea el script y no un puntero.
+  - `docs/captura-curso.png !filter !diff !merge -text`: la captura del README
+    es una imagen normal, para que GitHub la muestre y los clones sin LFS la
+    reciban completa.
 
 ## Entorno
 
