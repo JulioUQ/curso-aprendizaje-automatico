@@ -34,9 +34,7 @@ book:
   date: today
   page-navigation: true
   repo-url: "https://github.com/JulioUQ/curso-aprendizaje-automatico"
-  # Solo «issue» por ahora: «edit» enlazaría a archivos que todavía no están
-  # en main (404). Se añadirá al publicar, como en la Parte 1.
-  repo-actions: [issue]
+  repo-actions: [edit, issue]
   sidebar:
     logo: assets/logo.svg
     logo-alt: "Logotipo del curso: dos grupos de puntos separados por una frontera de decisión"
