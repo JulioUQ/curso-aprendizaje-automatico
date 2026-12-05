@@ -6,9 +6,13 @@
 
 Curso de aprendizaje automático con Python, escrito como libro web: seis módulos de teoría y práctica, un proyecto integrador, cuatro apéndices y una librería propia con tests.
 
+[![Curso en vivo: Abrir el libro](https://img.shields.io/badge/CURSO_EN_VIVO-Abrir_el_libro-2EA043?style=for-the-badge&logo=googlechrome&logoColor=white)](https://juliouq.github.io/curso-aprendizaje-automatico/)
+
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![Quarto](https://img.shields.io/badge/Quarto-39729E?style=flat-square&logo=quarto&logoColor=white) ![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=flat-square&logo=jupyter&logoColor=white) ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white) ![pandas](https://img.shields.io/badge/pandas-150458?style=flat-square&logo=pandas&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
 
 <sub>Ruta de ciencia de datos: [1. Estadística básica](https://github.com/JulioUQ/Curso-de-Estadistica-Basica) → **2. Aprendizaje automático** → [3. Deep learning](https://github.com/JulioUQ/curso-deep-learning)</sub>
+
+<img src="docs/captura-curso.png" alt="Portada del curso publicado: menú de módulos y presentación del curso con sus accesos" width="100%" />
 
 </div>
 
@@ -42,7 +46,7 @@ Los datos de accidentes imitan la estructura de los datos abiertos de la Guardia
 
 | Ámbito | Herramientas |
 | --- | --- |
-| Publicación | Quarto (libro web), Mermaid |
+| Publicación | Quarto (libro web), Mermaid, GitHub Pages |
 | Modelado | scikit-learn, imbalanced-learn, UMAP |
 | Datos y cálculo | Python, NumPy, pandas, SciPy |
 | Visualización | matplotlib, seaborn |
@@ -56,6 +60,7 @@ Los datos de accidentes imitan la estructura de los datos abiertos de la Guardia
 ├── index.qmd                    # Portada
 ├── references.bib               # Bibliografía de los apéndices
 ├── styles.css, assets/          # Estilos, logotipo y script de cuestionarios
+├── docs/                        # Captura de la portada para este README
 ├── notebooks/
 │   ├── 01_fundamentos_aprendizaje/ … 06_combinacion_modelos/   # teoria.qmd + practica.ipynb
 │   ├── 02_preparacion_datos/data/   # CSV sintéticos, generador y README de los datos
@@ -63,7 +68,7 @@ Los datos de accidentes imitan la estructura de los datos abiertos de la Guardia
 ├── apendices/                   # Qué modelo usar, lectura crítica, notación y glosario
 ├── src/ml_toolkit/              # Librería del curso (preparación de los datos)
 ├── tests/                       # Tests de ml_toolkit y del generador
-├── .github/workflows/           # ci-check.yml (valida cada pull request)
+├── .github/workflows/           # ci-check.yml (valida cada pull request) y deploy.yml (publica)
 └── Bloque 1 - … / … / Bloque 5 - …   # Material anterior, excluido del libro Quarto
 ```
 
@@ -73,16 +78,19 @@ Las carpetas `Bloque *` conservan el material con el que empezó el repositorio.
 
 Requisitos: [Quarto CLI](https://quarto.org/docs/get-started/) y [Python](https://www.python.org/downloads/) 3.12, la versión que usa la integración continua.
 
-La estructura del curso (`_quarto.yml`, `notebooks/`, `apendices/` y `src/`) todavía no está en la rama `main` de GitHub, que conserva el material anterior. Mientras no se fusione, clonar el repositorio no permite abrir el libro: los pasos siguientes parten de una copia local que ya contiene el curso. Desde su carpeta raíz, en Windows PowerShell:
+El curso está en la rama `main`. Las carpetas `Bloque *` guardan sus archivos grandes en Git LFS y el curso no los necesita, así que se puede clonar sin descargarlos. En Windows PowerShell:
 
 ```powershell
+$env:GIT_LFS_SKIP_SMUDGE = "1"
+git clone https://github.com/JulioUQ/curso-aprendizaje-automatico.git
+cd curso-aprendizaje-automatico
 py -3.12 -m venv venv
 .\venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 quarto preview
 ```
 
-`py -3.12` usa el lanzador de Python para Windows y crea el entorno con esa versión aunque haya otras instaladas. Una vez activado el entorno, `python` es el del entorno. `quarto preview` renderiza el libro y lo abre en el navegador con recarga automática; `quarto render` genera el sitio en `_book/`. Para ejecutar los tests:
+`GIT_LFS_SKIP_SMUDGE` hace que Git LFS deje en esas carpetas solo los punteros, en lugar de los archivos; sin Git LFS instalado, el clon queda igual. `py -3.12` usa el lanzador de Python para Windows y crea el entorno con esa versión aunque haya otras instaladas. Una vez activado el entorno, `python` es el del entorno. `quarto preview` renderiza el libro y lo abre en el navegador con recarga automática; `quarto render` genera el sitio en `_book/`. Para ejecutar los tests:
 
 ```powershell
 python -m pip install -r requirements-dev.txt
@@ -95,9 +103,9 @@ Para comprobar que el conjunto preparado del Módulo 2 coincide con el que se re
 python notebooks/02_preparacion_datos/data/regenerar_preparados.py --comprobar
 ```
 
-**Google Colab.** Cada práctica empieza con un apartado «Ejecutar este cuaderno» que explica cómo usarla en Colab: se sube el cuaderno con *Archivo › Subir cuaderno* y, si lee datos, también su carpeta `data/`; el proyecto integrador pide además un `.zip` con las carpetas que indica. Los enlaces directos a Colab se añadirán cuando el curso esté en `main`. Este procedimiento todavía no se ha probado en Colab.
+**Google Colab.** Cada práctica empieza con un apartado «Ejecutar este cuaderno» con dos enlaces directos a su versión en `main`: abrirla en Colab y verla o descargarla en GitHub. Colab abre solo el cuaderno; en las prácticas que leen datos (módulos 2, 3, 5 y 6) y en el proyecto integrador, la celda siguiente descarga una copia parcial del repositorio (solo `notebooks/` y `src/`, sin las carpetas `Bloque *`) y se sitúa en la carpeta del cuaderno. El apartado explica también cómo subir los archivos a mano sin descargar el repositorio.
 
-Los cambios se trabajan en la rama `test` y llegan a `main` mediante pull request. El flujo `ci-check.yml` valida cada pull request antes de fusionar.
+Los cambios se trabajan en la rama `test` y llegan a `main` mediante pull request. El flujo `ci-check.yml` valida cada pull request antes de fusionar, y `deploy.yml` publica el libro en [GitHub Pages](https://juliouq.github.io/curso-aprendizaje-automatico/) cada vez que se integra uno en `main`.
 
 ## Aspectos técnicos destacados
 
@@ -105,8 +113,9 @@ Los cambios se trabajan en la rama `test` y llegan a `main` mediante pull reques
 - **Datos derivados comprobables.** `regenerar_preparados.py --comprobar` reconstruye el conjunto preparado del Módulo 2 en un directorio temporal y exige que coincida byte a byte con el versionado. El generador de las tablas de entrada reproduce los CSV versionados con sus valores por defecto y tiene tests de regresión.
 - **Evaluación separada en el proyecto.** El lote de evaluación se genera durante la ejecución, con otra semilla y otro prefijo de expediente, en una carpeta temporal que se borra al terminar. No interviene en ninguna decisión hasta la última tarea.
 - **Flujo de comprobación.** `ci-check.yml` instala las dependencias con Python 3.12, ejecuta pytest, comprueba el CSV derivado, ejecuta todas las prácticas, renderiza el libro y verifica que el sitio no contiene datos ni material de las carpetas `Bloque *`.
+- **Se publica lo que se ha comprobado.** `deploy.yml` vuelve a renderizar el libro, le aplica el mismo control y publica exactamente ese sitio en la rama `gh-pages`, sin renderizar de nuevo.
 
-Estas comprobaciones se han ejecutado en local (Windows, Python 3.12.8 y Quarto 1.10.18): los tests, la comprobación del CSV, la ejecución de las siete prácticas, `quarto render` y el control del sitio. El flujo todavía no se ha ejecutado en GitHub, porque aún no hay ningún pull request con el curso.
+Estas comprobaciones se ejecutan en local (Windows, Python 3.12.8 y Quarto 1.10.18) y en GitHub Actions (Ubuntu, Python 3.12 y la última versión de Quarto).
 
 ## Autor
 
