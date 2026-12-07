@@ -231,4 +231,13 @@ El material del curso está en el [repositorio de la Parte 2](https://github.com
 [¿Qué modelo usar?](apendices/que_modelo_usar.qmd), [lectura crítica de artículos](apendices/lectura_critica.qmd), [notación](apendices/notacion.qmd) y [glosario](apendices/glosario.qmd).
 :::
 :::
+::: {.eb-resource}
+[<i class="bi bi-signpost-2" aria-hidden="true"></i>]{.eb-icon .eb-icon-sm}
+
+::: {.eb-resource-body}
+#### Siguiente paso de la ruta {.unnumbered .unlisted}
+
+Al terminar, continúa con [Deep Learning con Python · Parte 3](https://juliouq.github.io/curso-deep-learning/): redes neuronales, convolucionales y recurrentes, *transformers* y modelos generativos con PyTorch.
+:::
+:::
 :::
