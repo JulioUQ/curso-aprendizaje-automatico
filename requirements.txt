@@ -5,7 +5,7 @@
 #
 # Convención de la Parte 1: solo mínimos, sin máximos. Estado de verificación:
 #   - Versiones resueltas y probadas (pip check + pytest + quarto render) con
-#     Python 3.12.8 y 3.13.7: ver CLAUDE.md, «Entorno».
+#     Python 3.12.8 y 3.13.7.
 #   - Los mínimos de abajo AÚN NO se han verificado en esta Parte 2 instalando
 #     esas versiones exactas; se comprobarán cuando exista código de los módulos
 #     que los use (como en la tarea F1.8 de la Parte 1).
