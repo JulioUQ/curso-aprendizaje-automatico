@@ -24,7 +24,7 @@
     "href": "index.html#requisitos-y-recursos",
     "title": "Aprendizaje Automático",
     "section": "Requisitos y recursos",
-    "text": "Requisitos y recursos\n\n\n\n\nConocimientos previos\nLo visto en el curso de Estadística Básica: estadística descriptiva, probabilidad, inferencia y regresión, además de cierta soltura con Python.\n\n\n\n\n\nCódigo en GitHub\nEl material del curso está en el repositorio de la Parte 2; el de la Parte 1, en su propio repositorio.\n\n\n\n\n\nApéndices\n¿Qué modelo usar?, lectura crítica de artículos, notación y glosario.",
+    "text": "Requisitos y recursos\n\n\n\n\nConocimientos previos\nLo visto en el curso de Estadística Básica: estadística descriptiva, probabilidad, inferencia y regresión, además de cierta soltura con Python.\n\n\n\n\n\nCódigo en GitHub\nEl material del curso está en el repositorio de la Parte 2; el de la Parte 1, en su propio repositorio.\n\n\n\n\n\nApéndices\n¿Qué modelo usar?, lectura crítica de artículos, notación y glosario.\n\n\n\n\n\nSiguiente paso de la ruta\nAl terminar, continúa con Deep Learning con Python · Parte 3: redes neuronales, convolucionales y recurrentes, transformers y modelos generativos con PyTorch.",
     "crumbs": [
       "<span class='chapter-number'>1</span>  <span class='chapter-title'>Inicio</span>"
     ]
@@ -1343,7 +1343,7 @@
     "href": "notebooks/06_combinacion_modelos/teoria.html#cierre",
     "title": "12  Combinación de Modelos",
     "section": "12.10 Cierre",
-    "text": "12.10 Cierre\nYa sabes cómo combinan predicciones bagging, Random Forest, boosting, stacking y una cascada, qué supuesto hay detrás del voto mayoritario y cómo separar el efecto de combinar del de equilibrar las clases o mover el umbral. En la práctica comparamos un árbol, bagging, dos bosques, boosting y un stacking con las mismas particiones del conjunto sintético de accidentes, fijamos de antemano el criterio de selección y el umbral, evaluamos el procedimiento elegido en la prueba y probamos una cascada de dos modelos.\nCon este módulo se completan las herramientas del curso. Lo que queda es usarlas juntas: el proyecto integrador recorre un caso completo, de la preparación de los datos a la comparación y evaluación de modelos, interpretando cada resultado con sus límites.",
+    "text": "12.10 Cierre\nYa sabes cómo combinan predicciones bagging, Random Forest, boosting, stacking y una cascada, qué supuesto hay detrás del voto mayoritario y cómo separar el efecto de combinar del de equilibrar las clases o mover el umbral. En la práctica comparamos un árbol, bagging, dos bosques, boosting y un stacking con las mismas particiones del conjunto sintético de accidentes, fijamos de antemano el criterio de selección y el umbral, evaluamos el procedimiento elegido en la prueba y probamos una cascada de dos modelos.\nCon este módulo se completan las herramientas del curso. Lo que queda es usarlas juntas: el proyecto integrador recorre un caso completo, de la preparación de los datos a la comparación y evaluación de modelos, interpretando cada resultado con sus límites.\nLo que has practicado aquí, separar entrenamiento, validación y prueba y fijar de antemano el criterio de selección y el umbral sin mirar la prueba, es la misma disciplina que necesita el entrenamiento de redes neuronales, donde además la validación decide cuándo dejar de entrenar. Es el punto de partida de Deep Learning con Python · Parte 3.",
     "crumbs": [
       "6 Combinación de modelos",
       "<span class='chapter-number'>12</span>  <span class='chapter-title'>Teoría</span>"
